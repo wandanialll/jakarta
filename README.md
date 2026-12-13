@@ -16,6 +16,8 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 
 ## Using this repo with an AI assistant
 
+**Sharing with friends:** send them https://wandanialll.github.io/jakarta/ and tell them to paste it into their AI chat. The page shows the plan as plain text and points the assistant to the full context. When they want a change, their assistant gives them a pre-filled issue link: they tap Submit (needs a free GitHub account) and the orchestrator reviews it.
+
 **Chat apps (ChatGPT, Claude.ai, Gemini web, phone apps)**
 1. Start the chat with:
    > Read https://raw.githubusercontent.com/wandanialll/jakarta/main/CONTEXT.md and follow the instructions at the top. Then help me with: …
