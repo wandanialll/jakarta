@@ -1,7 +1,7 @@
 # Money
 
 
-Budget about RM400–650 per person for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM230–350) for street food, Thamrin City-style stalls and tips; use card, Grab or MAE QR for the rest. RM1 is about Rp4,350, so check the rate before changing money.
+Budget about RM400–650 per person for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM230–350) for street food, Thamrin City-style stalls and tips; use card, Grab or MAE QR for the rest. RM1 is about Rp4,430 (Dec 2026), so check the rate before changing money. A checked cost breakdown is in [checks.md](checks.md).
 
 | Item | Per person (Rp) | Notes |
 | --- | --- | --- |

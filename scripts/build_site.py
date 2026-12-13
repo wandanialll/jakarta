@@ -24,4 +24,5 @@ for d in trip["days"]:
     parts.append("</ul>")
 parts.append("<h2>Confirm before you go</h2><ul>" + "".join(f"<li>{'[x]' if t['done'] else '[ ]'} {e(t['text'])}</li>" for t in todo) + "</ul>")
 page = ROOT / "site/index.html"
+assert "<!--STATIC-->" in page.read_text(), "site/index.html is already rendered; restore it with git checkout"
 page.write_text(page.read_text().replace("<!--STATIC-->", "\n".join(parts)))

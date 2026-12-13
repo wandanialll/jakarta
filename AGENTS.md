@@ -18,6 +18,7 @@ Whatever chat you are in, read here first and write back here before you finish.
 | `plan/itinerary.md` | Day-by-day stops with times, transport, Maps links | People |
 | `plan/money.md` | Budget and cash | People |
 | `plan/getting-around.md` | Apps, cards, transit | People |
+| `plan/checks.md` | Verified claims, hours, costs, travel times, what to bring | People |
 | `plan/sources.md` | Links behind the facts | People |
 | `todo.md` | Open tasks as `- [ ]` checkboxes | People + tools |
 | `decisions.md` | Decision log, newest first | People + tools |

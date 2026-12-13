@@ -12,3 +12,8 @@
 - [ ] National Museum and mangrove park foreigner prices
 - [ ] eSIM bought; Grab and Gojek set up
 - [ ] Rupiah cash for Friday night (Kebon Sirih is cash only)
+- [ ] Decide: move the Monas tower to the 7 pm session (see plan/checks.md)
+- [ ] Travel insurance with flight-disruption cover
+- [ ] Plug adapters (Indonesia: Type C/F)
+- [ ] Check each person's bank app supports DuitNow QR in Indonesia
+- [ ] Mangrove park foreigner price

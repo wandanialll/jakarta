@@ -9,7 +9,7 @@ We land in Friday rush hour, so the airport train beats the roads, which can tak
 | 6:10 pm | [Soekarno-Hatta Airport](https://maps.google.com/?cid=14888084557501466220) | Flight from KLIA | Immigration with the All Indonesia QR code, 45–60 min. Skytrain to the airport train |
 | 8:00 pm | [BNI City station](https://maps.google.com/?cid=3477371175840375572) | Airport train, about 48 min | Rp70,000–85,000; pay by card at the machine |
 | 8:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or GrabCar, 3 km | Check in |
-| 9:15 pm | [Nasi Goreng Kambing Kebon Sirih](https://maps.google.com/?cid=13646187905219215065) | GrabBike, 10 min | Open until midnight; order and pay first, cash only |
+| 9:15 pm | [Nasi Goreng Kambing Kebon Sirih](https://maps.google.com/?cid=13646187905219215065) | GrabBike, 10 min | Open about 10 am–1 am; order and pay first, cash only |
 
 After eating, walk back along Thamrin past Bundaran HI and Grand Indonesia. Other late-night options on Jalan Sabang: Sate Sabang Pak Heri (chicken skin satay), Sate Lamongan Jaya Agung, Bubur Ayam Bang Roby; hours are from older reviews, so check Google Maps.
 
@@ -25,8 +25,8 @@ Church and lunch at Pacific Place, then the National Museum, Istiqlal, the Cathe
 | 9:20 am | [Jakarta Central Church, Pacific Place](https://maps.google.com/?cid=14170022843724530636) |  | Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors) |
 | 2:00 pm | [National Museum of Indonesia](https://maps.google.com/?cid=11823428236222683373) | GrabCar, 20–30 min | Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow 2–3 hours |
 | 4:30 pm | [Istiqlal Mosque](https://maps.google.com/?cid=14626266909679815788) | Short Grab | Free; dress modestly |
-| 5:00 pm | [Jakarta Cathedral](https://maps.google.com/?cid=282879771502902393) | Walk across the road | Open until 8 pm |
-| 5:45 pm | [Monas](https://maps.google.com/?cid=4407571450964851912) | Walk or short Grab | Park free; tower Rp24,000, paid only by JakCard (Rp50,000 card, shareable) |
+| 5:00 pm | [Jakarta Cathedral](https://maps.google.com/?cid=282879771502902393) | Walk across the road | Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free |
+| 5:45 pm | [Monas](https://maps.google.com/?cid=4407571450964851912) | Walk or short Grab | Park free. Tower Rp24,000 by JakCard only (Rp50,000 card, shareable). Tower sessions 8 am–4 pm and 7–10 pm: closed at 5:45 pm, see plan/checks.md |
 | 7:30 pm | [Grand Indonesia](https://maps.google.com/?cid=14770901448424878510) | GrabCar, 10 min | Dinner, then walk home |
 
 ### Church options
@@ -47,7 +47,7 @@ Take the KRL commuter train to Bogor for Southeast Asia's oldest botanical garde
 
 | Time | Stop | Getting there | Notes |
 | --- | --- | --- | --- |
-| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or walk 1.5 km | Optional quick look at Car Free Day on Jalan Thamrin |
+| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or walk 1.5 km | Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am) |
 | 7:30 am | [Sudirman KRL station](https://maps.google.com/?cid=1439186108916047583) | KRL, change at Manggarai to the red Bogor line | About 1.5 hours; tap the e-money card in and out |
 | 9:00 am | [Bogor Station](https://maps.google.com/?cid=834902125833036) | Walk 10–15 min or short Grab |  |
 | 9:15 am | [Bogor Botanical Gardens](https://maps.google.com/?cid=8498921878229057253) |  | Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire |

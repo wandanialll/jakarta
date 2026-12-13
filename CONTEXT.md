@@ -107,6 +107,11 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 - [ ] National Museum and mangrove park foreigner prices
 - [ ] eSIM bought; Grab and Gojek set up
 - [ ] Rupiah cash for Friday night (Kebon Sirih is cash only)
+- [ ] Decide: move the Monas tower to the 7 pm session (see plan/checks.md)
+- [ ] Travel insurance with flight-disruption cover
+- [ ] Plug adapters (Indonesia: Type C/F)
+- [ ] Check each person's bank app supports DuitNow QR in Indonesia
+- [ ] Mangrove park foreigner price
 
 ---
 
@@ -162,7 +167,7 @@ We land in Friday rush hour, so the airport train beats the roads, which can tak
 | 6:10 pm | [Soekarno-Hatta Airport](https://maps.google.com/?cid=14888084557501466220) | Flight from KLIA | Immigration with the All Indonesia QR code, 45–60 min. Skytrain to the airport train |
 | 8:00 pm | [BNI City station](https://maps.google.com/?cid=3477371175840375572) | Airport train, about 48 min | Rp70,000–85,000; pay by card at the machine |
 | 8:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or GrabCar, 3 km | Check in |
-| 9:15 pm | [Nasi Goreng Kambing Kebon Sirih](https://maps.google.com/?cid=13646187905219215065) | GrabBike, 10 min | Open until midnight; order and pay first, cash only |
+| 9:15 pm | [Nasi Goreng Kambing Kebon Sirih](https://maps.google.com/?cid=13646187905219215065) | GrabBike, 10 min | Open about 10 am–1 am; order and pay first, cash only |
 
 After eating, walk back along Thamrin past Bundaran HI and Grand Indonesia. Other late-night options on Jalan Sabang: Sate Sabang Pak Heri (chicken skin satay), Sate Lamongan Jaya Agung, Bubur Ayam Bang Roby; hours are from older reviews, so check Google Maps.
 
@@ -178,8 +183,8 @@ Church and lunch at Pacific Place, then the National Museum, Istiqlal, the Cathe
 | 9:20 am | [Jakarta Central Church, Pacific Place](https://maps.google.com/?cid=14170022843724530636) |  | Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors) |
 | 2:00 pm | [National Museum of Indonesia](https://maps.google.com/?cid=11823428236222683373) | GrabCar, 20–30 min | Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow 2–3 hours |
 | 4:30 pm | [Istiqlal Mosque](https://maps.google.com/?cid=14626266909679815788) | Short Grab | Free; dress modestly |
-| 5:00 pm | [Jakarta Cathedral](https://maps.google.com/?cid=282879771502902393) | Walk across the road | Open until 8 pm |
-| 5:45 pm | [Monas](https://maps.google.com/?cid=4407571450964851912) | Walk or short Grab | Park free; tower Rp24,000, paid only by JakCard (Rp50,000 card, shareable) |
+| 5:00 pm | [Jakarta Cathedral](https://maps.google.com/?cid=282879771502902393) | Walk across the road | Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free |
+| 5:45 pm | [Monas](https://maps.google.com/?cid=4407571450964851912) | Walk or short Grab | Park free. Tower Rp24,000 by JakCard only (Rp50,000 card, shareable). Tower sessions 8 am–4 pm and 7–10 pm: closed at 5:45 pm, see plan/checks.md |
 | 7:30 pm | [Grand Indonesia](https://maps.google.com/?cid=14770901448424878510) | GrabCar, 10 min | Dinner, then walk home |
 
 ### Church options
@@ -200,7 +205,7 @@ Take the KRL commuter train to Bogor for Southeast Asia's oldest botanical garde
 
 | Time | Stop | Getting there | Notes |
 | --- | --- | --- | --- |
-| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or walk 1.5 km | Optional quick look at Car Free Day on Jalan Thamrin |
+| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or walk 1.5 km | Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am) |
 | 7:30 am | [Sudirman KRL station](https://maps.google.com/?cid=1439186108916047583) | KRL, change at Manggarai to the red Bogor line | About 1.5 hours; tap the e-money card in and out |
 | 9:00 am | [Bogor Station](https://maps.google.com/?cid=834902125833036) | Walk 10–15 min or short Grab |  |
 | 9:15 am | [Bogor Botanical Gardens](https://maps.google.com/?cid=8498921878229057253) |  | Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire |
@@ -231,7 +236,7 @@ Check out, store bags at By The Sea, see PIK, and Grab to the airport, which is 
 # Money
 
 
-Budget about RM400–650 per person for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM230–350) for street food, Thamrin City-style stalls and tips; use card, Grab or MAE QR for the rest. RM1 is about Rp4,350, so check the rate before changing money.
+Budget about RM400–650 per person for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM230–350) for street food, Thamrin City-style stalls and tips; use card, Grab or MAE QR for the rest. RM1 is about Rp4,430 (Dec 2026), so check the rate before changing money. A checked cost breakdown is in [checks.md](checks.md).
 
 | Item | Per person (Rp) | Notes |
 | --- | --- | --- |
@@ -259,8 +264,8 @@ Grab or Gojek cars cover most trips; the airport train and KRL skip the traffic.
 | Gojek | GoCar, GoRide (motorbike), GoCar XL, GoBluebird; sign up before flying |
 | Google Maps | Directions, transit routes, live traffic |
 | Access by KAI | Airport train tickets (optional) |
-| Contactless credit card | Airport train machine; tap in and out on the MRT, one card per person |
-| E-money card | Mandiri e-Money or BCA Flazz from Indomaret or Alfamart; needed for the KRL to Bogor |
+| Contactless credit card | MRT since 29 Jul 2026: tap in and out with the same card, one per person |
+| E-money card | Mandiri e-Money, BCA Flazz or BRI Brizzi from Indomaret or Alfamart; needed for KRL and Transjakarta (Transjakarta fare rises on 1 Jan 2027) |
 | JakCard | Bought at Monas, Rp50k; the only way to pay for the Monas tower |
 | eSIM or roaming | Data on landing so Grab works right away |
 
@@ -273,7 +278,7 @@ Grab or Gojek cars cover most trips; the airport train and KRL skip the traffic.
 
 - [Jakarta Travel Guide: airport train](https://jakartatravelguide.com/jakarta-airport-train-guide/)
 - [Airport Transfer Portal: CGK fares](https://www.airporttransferportal.com/en/airport-guides/cgk)
-- [VOI: MRT Jakarta contactless cards](https://voi.id/en/news/587092)
+- [CNN Indonesia: MRT accepts credit cards (29 Jul 2026)](https://www.cnnindonesia.com/ekonomi/20260729123029-92-1386137/bayar-mrt-kini-bisa-pakai-kartu-kredit)
 - [Expat.or.id: Jakarta Central Church](https://expat.or.id/daily-life/jakarta-central-church/)
 - [Expat.or.id: JISDAC](https://expat.or.id/daily-life/jakarta-international-seventh-day-adventist-church-jisdac/)
 - [CNN Indonesia: National Museum tickets 2026](https://www.cnnindonesia.com/gaya-hidup/20260106121120-269-1314016/museum-nasional-gratiskan-tiket-masuk-untuk-9-kalangan-ini/amp)
@@ -284,6 +289,7 @@ Grab or Gojek cars cover most trips; the airport train and KRL skip the traffic.
 - [The Jakarta Post: Jalan Sabang warungs](https://www.thejakartapost.com/life/2017/01/29/five-must-visit-warungs-on-jl-sabang)
 - [Pluang: MYR to IDR rate](https://pluang.com/en/tools/currency-converter/myr-idr)
 - [Destination Asia: All Indonesia arrival card](https://www.destination-asia.com/news/indonesia-streamlines-arrivals-with-new-digital-entry-system/)
+- Full checks with sources for every claim: [checks.md](checks.md)
 
 ---
 
@@ -298,3 +304,18 @@ All files created: split the doc into `plan/`, `todo.md`, `decisions.md`, `data/
 ## Open questions
 - Trip year assumed 2027 (Fri 8 Jan); confirm.
 - `travellers: 4` inferred from the budget's "share of 4 per car"; confirm.
+
+---
+
+<!-- file: notes/2026-12-13-claude-verification.md -->
+
+# Verification of the itinerary
+- Assistant: Claude (Claude Code)  ·  Date: 2026-12-13
+## Discussed
+Checked every claim, opening hour, price and transport leg against 2026 sources; added costs, travel times and a what-to-bring list.
+## Changed (files)
+plan/checks.md (new), plan/itinerary.md + data/trip.yaml (Cathedral, Monas, Kebon Sirih, CFD notes), plan/money.md (rate), plan/getting-around.md, plan/sources.md, todo.md, AGENTS.md.
+## Open questions
+- Move the Monas tower to the 7 pm session? (proposal in plan/checks.md, not applied)
+- Board the Bogor train at Gondangdia instead of Sudirman to skip the Manggarai change?
+- JCC service time; By The Sea bag drop; mangrove foreigner price; airline and terminal.

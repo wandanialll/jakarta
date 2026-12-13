@@ -25,6 +25,9 @@ stay:
   maps: https://maps.google.com/?cid=11009683291770499837
   check_in: '2027-01-08'
   check_out: '2027-01-11'
+fx:
+  idr_per_myr: 4430
+  as_of: '2026-12-13'
 budget:
   per_person_myr:
   - 400
@@ -57,7 +60,7 @@ days:
     name: Nasi Goreng Kambing Kebon Sirih
     maps: https://maps.google.com/?cid=13646187905219215065
     transport: GrabBike, 10 min
-    notes: Open until midnight; order and pay first, cash only
+    notes: Open about 10 am–1 am; order and pay first, cash only
   date: '2027-01-08'
 - title: 'Saturday 9 January: church and Merdeka Square'
   stops:
@@ -83,12 +86,12 @@ days:
     name: Jakarta Cathedral
     maps: https://maps.google.com/?cid=282879771502902393
     transport: Walk across the road
-    notes: Open until 8 pm
+    notes: Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free
   - time: 5:45 pm
     name: Monas
     maps: https://maps.google.com/?cid=4407571450964851912
     transport: Walk or short Grab
-    notes: Park free; tower Rp24,000, paid only by JakCard (Rp50,000 card, shareable)
+    notes: 'Park free. Tower Rp24,000 by JakCard only (Rp50,000 card, shareable). Tower sessions 8 am–4 pm and 7–10 pm: closed at 5:45 pm, see plan/checks.md'
   - time: 7:30 pm
     name: Grand Indonesia
     maps: https://maps.google.com/?cid=14770901448424878510
@@ -101,7 +104,7 @@ days:
     name: Thamrin Residence
     maps: https://maps.google.com/?cid=11009683291770499837
     transport: GrabBike or walk 1.5 km
-    notes: Optional quick look at Car Free Day on Jalan Thamrin
+    notes: Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am)
   - time: 7:30 am
     name: Sudirman KRL station
     maps: https://maps.google.com/?cid=1439186108916047583
