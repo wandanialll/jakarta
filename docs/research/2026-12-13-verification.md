@@ -227,4 +227,4 @@ Conclusion: no holiday during the trip. Confidence: High.
 | plan/checks.md | New: verified table, costs, travel times, what to bring |
 | todo.md | Five new tasks |
 
-Proposed, not applied: Saturday reorder (Monas tower at 7 pm); boarding the Bogor train at Gondangdia.
+Proposed, then applied the same day at the owner's request: Saturday reorder (Monas tower at 7 pm); boarding the Bogor train at Gondangdia; budget changed to RM375–565 from the checked costs; Whoosh fare range updated.

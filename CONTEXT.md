@@ -108,7 +108,7 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 - [ ] National Museum and mangrove park foreigner prices
 - [ ] eSIM bought; Grab and Gojek set up
 - [ ] Rupiah cash for Friday night (Kebon Sirih is cash only)
-- [ ] Decide: move the Monas tower to the 7 pm session (see plan/checks.md)
+- [x] Decide: move the Monas tower to the 7 pm session (see plan/checks.md)
 - [ ] Travel insurance with flight-disruption cover
 - [ ] Plug adapters (Indonesia: Type C/F)
 - [ ] Check each person's bank app supports DuitNow QR in Indonesia
@@ -124,6 +124,9 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-13 | Monas tower in the 7–10 pm session; Saturday afternoon reordered (Istiqlal 4:15, Monas park 5:30, dinner on Sabang 6:15, tower 7:00, Grand Indonesia 8:30) | The tower is closed 4–7 pm; shopping after sunset suits the Sabbath | Owner, from Claude Code's checks |
+| 2026-12-13 | Board the Bogor train at Gondangdia instead of Sudirman | Gondangdia is on the Bogor line: no change at Manggarai | Owner, from Claude Code's checks |
+| 2026-12-13 | Budget RM375–565 per person before shopping (was RM400–650) | Recalculated from checked 2026 prices | Owner, from Claude Code's checks |
 | 2026-12-13 | Use this GitHub repo as the shared trip plan for every LLM | One source of truth across chats and tools | Claude Code |
 | 2026-12-13 | Stay at Thamrin Residence | Central, near Grand Indonesia and Thamrin City | Original Claude chat |
 | 2026-12-13 | Sunday day trip to Bogor by KRL (Bandung kept as alternative) | Cheap, under 2 h, no driver needed | Original Claude chat |
@@ -176,17 +179,19 @@ Backup if the train is a problem: Grab or Bluebird from the airport, about Rp150
 
 ## Saturday 9 January: church and Merdeka Square
 
-Church and lunch at Pacific Place, then the National Museum, Istiqlal, the Cathedral and Monas, which sit close together around Merdeka Square.
+Church and lunch at Pacific Place, then the National Museum, Istiqlal, the Cathedral and Monas, which sit close together around Merdeka Square. The Monas tower is visited in its 7–10 pm session (it is closed 4–7 pm), and shopping comes after sunset.
 
 | Time | Stop | Getting there | Notes |
 | --- | --- | --- | --- |
 | 8:45 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabCar, 15–20 min |  |
 | 9:20 am | [Jakarta Central Church, Pacific Place](https://maps.google.com/?cid=14170022843724530636) |  | Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors) |
-| 2:00 pm | [National Museum of Indonesia](https://maps.google.com/?cid=11823428236222683373) | GrabCar, 20–30 min | Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow 2–3 hours |
-| 4:30 pm | [Istiqlal Mosque](https://maps.google.com/?cid=14626266909679815788) | Short Grab | Free; dress modestly |
+| 2:00 pm | [National Museum of Indonesia](https://maps.google.com/?cid=11823428236222683373) | GrabCar, 20–30 min | Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow about 2 hours |
+| 4:15 pm | [Istiqlal Mosque](https://maps.google.com/?cid=14626266909679815788) | Short Grab | Free guided tour from the information desk; last tour around 4:30 pm; pauses at prayer times. Cover shoulders and knees |
 | 5:00 pm | [Jakarta Cathedral](https://maps.google.com/?cid=282879771502902393) | Walk across the road | Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free |
-| 5:45 pm | [Monas](https://maps.google.com/?cid=4407571450964851912) | Walk or short Grab | Park free. Tower Rp24,000 by JakCard only (Rp50,000 card, shareable). Tower sessions 8 am–4 pm and 7–10 pm: closed at 5:45 pm, see plan/checks.md |
-| 7:30 pm | [Grand Indonesia](https://maps.google.com/?cid=14770901448424878510) | GrabCar, 10 min | Dinner, then walk home |
+| 5:30 pm | [Monas park](https://maps.google.com/?cid=4407571450964851912) | Walk 10 min or short Grab | Park free; sunset about 6:15 pm. Buy one JakCard at the ticket counter (Rp50,000 with Rp20,000 balance, shareable) and top it up to cover Rp24,000 each for the tower |
+| 6:15 pm | [Dinner on Jalan Sabang](https://www.google.com/maps/search/?api=1&query=Jalan+Sabang+Jakarta) | GrabCar, 5–10 min | Warungs and satay; after sunset |
+| 7:00 pm | [Monas tower](https://maps.google.com/?cid=4407571450964851912) | GrabCar, 5–10 min | Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue |
+| 8:30 pm | [Grand Indonesia](https://maps.google.com/?cid=14770901448424878510) | GrabCar, 10 min | Shopping after sunset, then walk home |
 
 ### Church options
 
@@ -206,15 +211,15 @@ Take the KRL commuter train to Bogor for Southeast Asia's oldest botanical garde
 
 | Time | Stop | Getting there | Notes |
 | --- | --- | --- | --- |
-| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or walk 1.5 km | Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am) |
-| 7:30 am | [Sudirman KRL station](https://maps.google.com/?cid=1439186108916047583) | KRL, change at Manggarai to the red Bogor line | About 1.5 hours; tap the e-money card in and out |
+| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabCar or GrabBike, about 10 min | Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am) |
+| 7:30 am | [Gondangdia KRL station](https://www.google.com/maps/search/?api=1&query=Stasiun+Gondangdia) | KRL red Bogor line, no change | About 1h15–1h30 (unverified); fare about Rp6,000; tap the e-money card in and out |
 | 9:00 am | [Bogor Station](https://maps.google.com/?cid=834902125833036) | Walk 10–15 min or short Grab |  |
 | 9:15 am | [Bogor Botanical Gardens](https://maps.google.com/?cid=8498921878229057253) |  | Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire |
 | 12:30 pm | [Suryakencana food street](https://maps.google.com/?cid=6805044560449902528) | Short Grab | Bogor street food, halal options available |
 | 2:30 pm | [Bogor Station](https://maps.google.com/?cid=834902125833036) | Walk or short Grab | Leave before the Sunday evening crowd |
-| 4:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | KRL to Sudirman, then short Grab | Free evening; Sarinah or Jalan Sabang for dinner |
+| 4:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | KRL to Gondangdia, then short Grab | Free evening; Sarinah or Jalan Sabang for dinner |
 
-Alternative: Bandung on the Whoosh high-speed train from Halim, about 30–40 min and roughly Rp150,000–300,000 each way. Bandung's sights are spread out, so it needs a driver or tour.
+Alternative: Bandung on the Whoosh high-speed train from Halim, about 40–55 min and roughly Rp250,000–300,000 each way (dynamic pricing). Bandung's sights are spread out, so it needs a driver or tour.
 
 ## Monday 11 January: PIK, then fly home
 
@@ -237,18 +242,20 @@ Check out, store bags at By The Sea, see PIK, and Grab to the airport, which is 
 # Money
 
 
-Budget about RM400–650 per person for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM230–350) for street food, Thamrin City-style stalls and tips; use card, Grab or MAE QR for the rest. RM1 is about Rp4,430 (Dec 2026), so check the rate before changing money. A checked cost breakdown is in [checks.md](checks.md).
+Budget about RM375–565 per person (Rp1.67–2.5 million) for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM225–340) for street food, Thamrin City-style stalls and tips; use card, Grab or a DuitNow QR banking app for the rest. RM1 is about Rp4,430 (Dec 2026), so check the rate before changing money. Figures are from the checks in [checks.md](checks.md); Grab prices are estimates from distance.
 
-| Item | Per person (Rp) | Notes |
-| --- | --- | --- |
-| Airport train, Friday | 70k–85k | Card at the station machine |
-| Commuter train to Bogor | 60k–90k | Return trip plus e-money card |
-| Grab rides (share of 4) | 225k–325k | About Rp900k–1.3M per car over 4 days, incl. Monday to PIK and the airport |
-| Food, 4 days | 900k–1.4M | Street food Rp30k–60k a meal; Pagi Sore Rp150k–250k |
-| Entry tickets | 175k–575k | National Museum, Monas tower, Bogor gardens, mangrove park |
-| Data eSIM | 90k–175k | RM20–40 |
-| Buffer | 200k | Tips, drinks, extras |
-| Total | 1.7M–2.85M | About RM400–650 |
+| Item | Per person (Rp) | RM | Notes |
+| --- | --- | --- | --- |
+| Airport train, Friday | 70k | 16 | Fixed fare to BNI City |
+| Commuter train to Bogor | 12k | 3 | About Rp6k each way from Gondangdia |
+| E-money card | 25k–50k | 6–11 | Card plus starting balance; Indomaret or Alfamart |
+| JakCard for Monas, shared | 13k | 3 | Rp50k card ÷ 4, plus top-up counted under tickets |
+| Grab rides (share of 4) | 225k–325k | 51–73 | About Rp0.9–1.3M per car over 4 days; Monday with bags is about half |
+| Entry tickets | 135k–270k | 30–61 | National Museum 50k, Monas tower 24k, Bogor gardens 25.5k, mangrove park 35k–170k (foreigner price unknown) |
+| Food, 4 days | 900k–1.4M | 203–316 | Street food Rp30k–60k a meal; Pagi Sore Rp150k–250k |
+| Data eSIM | 90k–175k | 20–40 | |
+| Buffer | 200k | 45 | Tips, drinks, rain-day Grabs |
+| Total | 1.67M–2.5M | 375–565 | Before shopping |
 
 ---
 
@@ -276,9 +283,9 @@ Grab or Gojek cars cover most trips; the airport train and KRL skip the traffic.
 
 # Checks: claims, hours, costs and what to bring
 
-Checked on 13 Dec 2026 against the sources linked in each row. Most of the plan holds up. Two things need a change: the **Monas tower visit falls in a closed gap (16:00–19:00)**, and the **Cathedral museum closes at 16:00**, not 20:00. Prices below are in rupiah (Rp) per person unless marked; RM at about Rp4,430 per ringgit.
+Checked on 13 Dec 2026 against the sources linked in each row. Most of the plan holds up. Two things needed a change and both are now fixed: the **Monas tower visit fell in a closed gap (16:00–19:00)** and has moved to the 7 pm session, and the **Cathedral museum closes at 16:00**, not 20:00. The Bogor train now boards at Gondangdia, and the budget uses the checked costs below. Prices below are in rupiah (Rp) per person unless marked; RM at about Rp4,430 per ringgit.
 
-Status key: **OK** = confirmed by a 2026 source · **Fix** = the plan is wrong · **Check** = sources disagree or are old; confirm before going · **Unverified** = no source found.
+Status key: **OK** = confirmed by a 2026 source · **Fixed** = the plan was wrong and has been corrected · **Check** = sources disagree or are old; confirm before going · **Unverified** = no source found.
 
 ## Dates and risks
 
@@ -315,21 +322,21 @@ Status key: **OK** = confirmed by a 2026 source · **Fix** = the plan is wrong �
 | JISDAC (backup) | Tebet address and 11:30 am Sabbath School from one directory only; another listing places an English congregation at Pacific Place. | Check | [Expat.or.id](https://expat.or.id/orgs/jakartainternationalseventh-dayadventistchurch.html) |
 | National Museum | Tue–Sun 08:00–20:00, closed Mon. Rp50,000 adult since 1 Jan 2026; free for over-60s and under-3s. No foreigner price published. | OK | [CNN Indonesia](https://www.cnnindonesia.com/gaya-hidup/20260106121120-269-1314016/museum-nasional-gratiskan-tiket-masuk-untuk-9-kalangan-ini), [Industry.co.id](https://www.industry.co.id/read/147280/museum-nasional-indonesia-resmi-berlakukan-penyesuaian-harga-tiket-mulai-2026) |
 | Istiqlal Mosque | Free guided tour for non-Muslims from the information desk; the last tour is around 4:30 pm. Tours pause at prayer times. Cover shoulders and knees. | Check | [SilverKris](https://silverkris.singaporeair.com/guide/indonesia/cgk/do-jakarta/istiqlal-mosque/) |
-| Jakarta Cathedral | The museum inside is Tue–Sat 10:00–16:00, free. The plan says "open until 8 pm"; at 5 pm only the outside and grounds can be seen. | **Fix** | [GNFI: Cathedral museum](https://www.goodnewsfromindonesia.id/2026/01/20/museum-katedral-jakarta-mengenal-ratusan-koleksi-sejarah-liturgi-katolik-di-indonesia) |
-| Monas tower | Two sessions: 08:00–16:00 and 19:00–22:00, closed Mondays. Tower Rp24,000. Pay only with a JakCard or Bank DKI card (new card Rp50,000 including Rp20,000 balance). The plan's 5:45 pm falls in the gap. | **Fix** | [Gebrak](https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html) |
+| Jakarta Cathedral | The museum inside is Tue–Sat 10:00–16:00, free. The plan says "open until 8 pm"; at 5 pm only the outside and grounds can be seen. Plan note corrected. | **Fixed** | [GNFI: Cathedral museum](https://www.goodnewsfromindonesia.id/2026/01/20/museum-katedral-jakarta-mengenal-ratusan-koleksi-sejarah-liturgi-katolik-di-indonesia) |
+| Monas tower | Two sessions: 08:00–16:00 and 19:00–22:00, closed Mondays. Tower Rp24,000. Pay only with a JakCard or Bank DKI card (new card Rp50,000 including Rp20,000 balance). The plan's 5:45 pm fell in the gap; **moved to the 7 pm session**. | **Fixed** | [Gebrak](https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html) |
 
-**Suggested Saturday afternoon:** museum 2:00–4:00 → Istiqlal 4:15 (in time for the last tour) → Cathedral outside 5:00 → Monas park at sunset 5:30 → early dinner near Monas or Sabang 6:15 → **Monas tower 7:00 pm** (night session) → Grand Indonesia. This also puts the shopping after sunset (about 6:15 pm), which suits the Sabbath.
+**Saturday afternoon now runs** (applied 13 Dec 2026): museum 2:00–4:00 → Istiqlal 4:15 (in time for the last tour) → Cathedral outside 5:00 → Monas park at sunset 5:30 → dinner on Jalan Sabang 6:15 → **Monas tower 7:00 pm** (night session) → Grand Indonesia 8:30. Shopping now comes after sunset (about 6:15 pm), which suits the Sabbath.
 
 ## Sunday 10 Jan
 
 | Item | Finding | Status | Source |
 | --- | --- | --- | --- |
 | Car Free Day | Sudirman–Thamrin now 05:30–09:00 (moved in June 2026). Sometimes cancelled for events. | OK | [RRI](https://rri.co.id/nasional/2474707/jam-cfd-jakarta-berubah-catat-jadwal-terbaru-hbkb-per-7-juni-2026) |
-| KRL route | Sudirman is not on the Bogor line, so the plan's change at Manggarai is right. Simpler: board the red Bogor line directly at Gondangdia or Cikini, which avoids the Manggarai change. | OK; consider change | [Fortune IDN: KRL routes](https://www.fortuneidn.com/news/rute-krl-jabodetabek-00-z4fpb-jtrts9), [Liputan6](https://www.liputan6.com/news/read/4973087/cek-perubahan-rute-krl-bogor-dan-bekasi) |
+| KRL route | Sudirman is not on the Bogor line, so the plan's change at Manggarai is right. The plan now boards the red Bogor line directly at Gondangdia, avoiding the Manggarai change. | **Fixed** | [Fortune IDN: KRL routes](https://www.fortuneidn.com/news/rute-krl-jabodetabek-00-z4fpb-jtrts9), [Liputan6](https://www.liputan6.com/news/read/4973087/cek-perubahan-rute-krl-bogor-dan-bekasi) |
 | KRL fare | Rp3,000 for the first 25 km plus Rp1,000 per 10 km, so about Rp6,000 each way to Bogor (estimate). | OK | [Fortune IDN: KRL Dec 2026](https://www.fortuneidn.com/news/jadwal-krl-jabodetabek-terbaru-per-desember-2026-d7w02-00-fykp7-yjykwr), [RRI](https://rri.co.id/bisnis/2556917/tarif-krl-dipastikan-tidak-naik-dirut-kai-bobby-itulah-tanda-negara-hadir) |
 | Bogor station | Platform works finished in July 2026; all platforms now take 12-car trains. | OK | [RRI](https://rri.co.id/bisnis/2602829/seluruh-peron-stasiun-bogor-resmi-melayani-krl-formasi-12-kereta) |
 | Bogor Botanical Gardens | Weekends 07:00–16:00. Rp25,500 on weekends, and foreigners pay the same. | OK | [Metro TV](https://www.metrotvnews.com/read/N9nCyqjp-menikmati-kuliner-dan-taman-tematik-di-kebun-raya-bogor), [Glints](https://glints.com/id/lowongan/kebun-raya-bogor/) |
-| Whoosh to Bandung (alternative) | 40–55 min; dynamic fares, about Rp250,000–300,000 economy premium. | Check | [CNBC Indonesia](https://www.cnbcindonesia.com/news/20260203142835-4-707776/tiket-whoosh-didiskon-gede-lagi-tarif-jakarta-bandung-cuma-segini), [Kontan](https://nasional.kontan.co.id/news/whoosh-beri-tarif-dinamis-rp-250-ribu-diskon-group-20-pada-libur-tahun-baru-islam) |
+| Whoosh to Bandung (alternative) | 40–55 min; dynamic fares, about Rp250,000–300,000 economy premium. Plan updated from Rp150,000–300,000. | Check | [CNBC Indonesia](https://www.cnbcindonesia.com/news/20260203142835-4-707776/tiket-whoosh-didiskon-gede-lagi-tarif-jakarta-bandung-cuma-segini), [Kontan](https://nasional.kontan.co.id/news/whoosh-beri-tarif-dinamis-rp-250-ribu-diskon-group-20-pada-libur-tahun-baru-islam) |
 
 ## Monday 11 Jan
 
@@ -532,6 +539,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |
 | 2026-12-13 | Full documentation in the site: every Markdown file rendered as a page, raw files published, verification status on each stop, research log, this changelog, how-it-works guide, `llms.txt` | #3 | Claude Code |
 | 2026-12-13 | Itinerary verified against 2026 sources (`plan/checks.md`); Cathedral, Monas, Kebon Sirih, Car Free Day and exchange-rate fixes | #3 | Claude Code |
 | 2026-12-13 | Site readable by AI link readers (plan pre-rendered in the page); pre-filled handoff issue links; sharing guide | #2 | Claude Code |
@@ -784,7 +792,22 @@ Conclusion: no holiday during the trip. Confidence: High.
 | plan/checks.md | New: verified table, costs, travel times, what to bring |
 | todo.md | Five new tasks |
 
-Proposed, not applied: Saturday reorder (Monas tower at 7 pm); boarding the Bogor train at Gondangdia.
+Proposed, then applied the same day at the owner's request: Saturday reorder (Monas tower at 7 pm); boarding the Bogor train at Gondangdia; budget changed to RM375–565 from the checked costs; Whoosh fare range updated.
+
+---
+
+<!-- file: notes/2026-12-13-claude-apply-checks.md -->
+
+# Applying the checks
+- Assistant: Claude (Claude Code)  ·  Date: 2026-12-13
+## Discussed
+The owner approved the two proposals from the verification and a budget update, and asked for the PR to be merged.
+## Changed (files)
+plan/itinerary.md and data/trip.yaml (Saturday afternoon reordered, Monas tower at 7 pm, Gondangdia station, Whoosh fare), plan/money.md (checked budget table), data/trip.yaml budget, plan/checks.md, decisions.md, todo.md, docs/changelog.md, docs/research log.
+## Open questions
+- JCC service time; By The Sea bag drop; mangrove park foreigner price; airline and terminal.
+- Dinner on Jalan Sabang is a new stop and was not researched; any warung there works.
+- Gondangdia to Bogor journey time is unverified (estimated 1h15–1h30).
 
 ---
 

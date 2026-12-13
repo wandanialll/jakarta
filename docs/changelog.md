@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |
 | 2026-12-13 | Full documentation in the site: every Markdown file rendered as a page, raw files published, verification status on each stop, research log, this changelog, how-it-works guide, `llms.txt` | #3 | Claude Code |
 | 2026-12-13 | Itinerary verified against 2026 sources (`plan/checks.md`); Cathedral, Monas, Kebon Sirih, Car Free Day and exchange-rate fixes | #3 | Claude Code |
 | 2026-12-13 | Site readable by AI link readers (plan pre-rendered in the page); pre-filled handoff issue links; sharing guide | #2 | Claude Code |

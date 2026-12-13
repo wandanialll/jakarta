@@ -1,8 +1,8 @@
 # Checks: claims, hours, costs and what to bring
 
-Checked on 13 Dec 2026 against the sources linked in each row. Most of the plan holds up. Two things need a change: the **Monas tower visit falls in a closed gap (16:00–19:00)**, and the **Cathedral museum closes at 16:00**, not 20:00. Prices below are in rupiah (Rp) per person unless marked; RM at about Rp4,430 per ringgit.
+Checked on 13 Dec 2026 against the sources linked in each row. Most of the plan holds up. Two things needed a change and both are now fixed: the **Monas tower visit fell in a closed gap (16:00–19:00)** and has moved to the 7 pm session, and the **Cathedral museum closes at 16:00**, not 20:00. The Bogor train now boards at Gondangdia, and the budget uses the checked costs below. Prices below are in rupiah (Rp) per person unless marked; RM at about Rp4,430 per ringgit.
 
-Status key: **OK** = confirmed by a 2026 source · **Fix** = the plan is wrong · **Check** = sources disagree or are old; confirm before going · **Unverified** = no source found.
+Status key: **OK** = confirmed by a 2026 source · **Fixed** = the plan was wrong and has been corrected · **Check** = sources disagree or are old; confirm before going · **Unverified** = no source found.
 
 ## Dates and risks
 
@@ -39,21 +39,21 @@ Status key: **OK** = confirmed by a 2026 source · **Fix** = the plan is wrong �
 | JISDAC (backup) | Tebet address and 11:30 am Sabbath School from one directory only; another listing places an English congregation at Pacific Place. | Check | [Expat.or.id](https://expat.or.id/orgs/jakartainternationalseventh-dayadventistchurch.html) |
 | National Museum | Tue–Sun 08:00–20:00, closed Mon. Rp50,000 adult since 1 Jan 2026; free for over-60s and under-3s. No foreigner price published. | OK | [CNN Indonesia](https://www.cnnindonesia.com/gaya-hidup/20260106121120-269-1314016/museum-nasional-gratiskan-tiket-masuk-untuk-9-kalangan-ini), [Industry.co.id](https://www.industry.co.id/read/147280/museum-nasional-indonesia-resmi-berlakukan-penyesuaian-harga-tiket-mulai-2026) |
 | Istiqlal Mosque | Free guided tour for non-Muslims from the information desk; the last tour is around 4:30 pm. Tours pause at prayer times. Cover shoulders and knees. | Check | [SilverKris](https://silverkris.singaporeair.com/guide/indonesia/cgk/do-jakarta/istiqlal-mosque/) |
-| Jakarta Cathedral | The museum inside is Tue–Sat 10:00–16:00, free. The plan says "open until 8 pm"; at 5 pm only the outside and grounds can be seen. | **Fix** | [GNFI: Cathedral museum](https://www.goodnewsfromindonesia.id/2026/01/20/museum-katedral-jakarta-mengenal-ratusan-koleksi-sejarah-liturgi-katolik-di-indonesia) |
-| Monas tower | Two sessions: 08:00–16:00 and 19:00–22:00, closed Mondays. Tower Rp24,000. Pay only with a JakCard or Bank DKI card (new card Rp50,000 including Rp20,000 balance). The plan's 5:45 pm falls in the gap. | **Fix** | [Gebrak](https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html) |
+| Jakarta Cathedral | The museum inside is Tue–Sat 10:00–16:00, free. The plan says "open until 8 pm"; at 5 pm only the outside and grounds can be seen. Plan note corrected. | **Fixed** | [GNFI: Cathedral museum](https://www.goodnewsfromindonesia.id/2026/01/20/museum-katedral-jakarta-mengenal-ratusan-koleksi-sejarah-liturgi-katolik-di-indonesia) |
+| Monas tower | Two sessions: 08:00–16:00 and 19:00–22:00, closed Mondays. Tower Rp24,000. Pay only with a JakCard or Bank DKI card (new card Rp50,000 including Rp20,000 balance). The plan's 5:45 pm fell in the gap; **moved to the 7 pm session**. | **Fixed** | [Gebrak](https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html) |
 
-**Suggested Saturday afternoon:** museum 2:00–4:00 → Istiqlal 4:15 (in time for the last tour) → Cathedral outside 5:00 → Monas park at sunset 5:30 → early dinner near Monas or Sabang 6:15 → **Monas tower 7:00 pm** (night session) → Grand Indonesia. This also puts the shopping after sunset (about 6:15 pm), which suits the Sabbath.
+**Saturday afternoon now runs** (applied 13 Dec 2026): museum 2:00–4:00 → Istiqlal 4:15 (in time for the last tour) → Cathedral outside 5:00 → Monas park at sunset 5:30 → dinner on Jalan Sabang 6:15 → **Monas tower 7:00 pm** (night session) → Grand Indonesia 8:30. Shopping now comes after sunset (about 6:15 pm), which suits the Sabbath.
 
 ## Sunday 10 Jan
 
 | Item | Finding | Status | Source |
 | --- | --- | --- | --- |
 | Car Free Day | Sudirman–Thamrin now 05:30–09:00 (moved in June 2026). Sometimes cancelled for events. | OK | [RRI](https://rri.co.id/nasional/2474707/jam-cfd-jakarta-berubah-catat-jadwal-terbaru-hbkb-per-7-juni-2026) |
-| KRL route | Sudirman is not on the Bogor line, so the plan's change at Manggarai is right. Simpler: board the red Bogor line directly at Gondangdia or Cikini, which avoids the Manggarai change. | OK; consider change | [Fortune IDN: KRL routes](https://www.fortuneidn.com/news/rute-krl-jabodetabek-00-z4fpb-jtrts9), [Liputan6](https://www.liputan6.com/news/read/4973087/cek-perubahan-rute-krl-bogor-dan-bekasi) |
+| KRL route | Sudirman is not on the Bogor line, so the plan's change at Manggarai is right. The plan now boards the red Bogor line directly at Gondangdia, avoiding the Manggarai change. | **Fixed** | [Fortune IDN: KRL routes](https://www.fortuneidn.com/news/rute-krl-jabodetabek-00-z4fpb-jtrts9), [Liputan6](https://www.liputan6.com/news/read/4973087/cek-perubahan-rute-krl-bogor-dan-bekasi) |
 | KRL fare | Rp3,000 for the first 25 km plus Rp1,000 per 10 km, so about Rp6,000 each way to Bogor (estimate). | OK | [Fortune IDN: KRL Dec 2026](https://www.fortuneidn.com/news/jadwal-krl-jabodetabek-terbaru-per-desember-2026-d7w02-00-fykp7-yjykwr), [RRI](https://rri.co.id/bisnis/2556917/tarif-krl-dipastikan-tidak-naik-dirut-kai-bobby-itulah-tanda-negara-hadir) |
 | Bogor station | Platform works finished in July 2026; all platforms now take 12-car trains. | OK | [RRI](https://rri.co.id/bisnis/2602829/seluruh-peron-stasiun-bogor-resmi-melayani-krl-formasi-12-kereta) |
 | Bogor Botanical Gardens | Weekends 07:00–16:00. Rp25,500 on weekends, and foreigners pay the same. | OK | [Metro TV](https://www.metrotvnews.com/read/N9nCyqjp-menikmati-kuliner-dan-taman-tematik-di-kebun-raya-bogor), [Glints](https://glints.com/id/lowongan/kebun-raya-bogor/) |
-| Whoosh to Bandung (alternative) | 40–55 min; dynamic fares, about Rp250,000–300,000 economy premium. | Check | [CNBC Indonesia](https://www.cnbcindonesia.com/news/20260203142835-4-707776/tiket-whoosh-didiskon-gede-lagi-tarif-jakarta-bandung-cuma-segini), [Kontan](https://nasional.kontan.co.id/news/whoosh-beri-tarif-dinamis-rp-250-ribu-diskon-group-20-pada-libur-tahun-baru-islam) |
+| Whoosh to Bandung (alternative) | 40–55 min; dynamic fares, about Rp250,000–300,000 economy premium. Plan updated from Rp150,000–300,000. | Check | [CNBC Indonesia](https://www.cnbcindonesia.com/news/20260203142835-4-707776/tiket-whoosh-didiskon-gede-lagi-tarif-jakarta-bandung-cuma-segini), [Kontan](https://nasional.kontan.co.id/news/whoosh-beri-tarif-dinamis-rp-250-ribu-diskon-group-20-pada-libur-tahun-baru-islam) |
 
 ## Monday 11 Jan
 
