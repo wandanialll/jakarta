@@ -4,7 +4,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = ["PROMPT.md", "README.md", "todo.md", "decisions.md",
          "plan/overview.md", "plan/itinerary.md", "plan/money.md",
-         "plan/getting-around.md", "plan/sources.md"]
+         "plan/getting-around.md", "plan/checks.md", "plan/sources.md",
+         "docs/how-it-works.md", "docs/changelog.md", "docs/research/2026-12-13-verification.md"]
 
 notes = sorted((ROOT / "notes").glob("*.md"))[-3:]
 out = ["# Jakarta trip: full context",

@@ -26,6 +26,7 @@ Whatever chat you are in, read here first and write back here before you finish.
 | `CONTEXT.md` | Generated bundle of everything, for chat apps | Chat LLMs |
 | `PROMPT.md` | Instructions + HANDOFF format for chat apps | Chat LLMs |
 | `site/` | Static itinerary site, built from `data/trip.yaml` + `todo.md` by `scripts/build_site.py`, deployed to GitHub Pages | People |
+| `docs/` | How it works, changelog (including mistakes), research logs | People + LLMs |
 | `data/trip.yaml` | Machine-readable trip data (schema below) | Integrations |
 
 ## Orchestrator and branches
@@ -54,6 +55,8 @@ The orchestrator applies each one: edit the files it names, update `data/trip.ya
 - A settled choice → add a row to `decisions.md` (date, decision, why, source chat).
 - A task done → tick it in `todo.md`; a new task → add it there.
 - Facts you looked up → link the source in `plan/sources.md`. Mark unchecked figures "approx".
+- Research (checking facts, prices, hours) → write a log in `docs/research/YYYY-MM-DD-<topic>.md`: every search or page used, what each source said, conflicts, confidence, limits. Update `plan/checks.md` and the `check` field on affected stops in `data/trip.yaml`.
+- Anything you change → add a row to `docs/changelog.md`; if you made a mistake, add it under "Mistakes and fixes".
 - Don't delete alternatives the user hasn't rejected; move them under an "Alternatives" heading.
 - Times are local Jakarta time (UTC+7, one hour behind KL). Money: IDR first, MYR in brackets.
 - Never commit passport numbers, booking references, phone numbers of travellers or payment details.

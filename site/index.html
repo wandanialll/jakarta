@@ -40,6 +40,11 @@ ol.stops{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);ma
 .todo input{accent-color:var(--ok);width:18px;height:18px;flex:none;margin-top:3px}
 .todo input:checked+span{text-decoration:line-through;color:var(--mute)}
 .small{color:var(--mute);font-size:.85rem}
+.small a,.more a{color:var(--acc)}
+.chk{font-size:.7rem;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle;font-weight:600;white-space:nowrap}
+.chk-ok{background:#e3f1e8;color:#21603a}.chk-fix{background:#fbe3dc;color:#9a3218}.chk-check{background:#fbf0d6;color:#7a5a0c}
+@media (prefers-color-scheme:dark){.chk-ok{background:#1f3a29;color:#8fd6a8}.chk-fix{background:#4a2218;color:#f0a58f}.chk-check{background:#43371a;color:#e9cd85}}
+.verify{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
 footer{margin-top:32px;color:var(--mute);font-size:.85rem}
 footer a{color:inherit}
 </style>
@@ -48,6 +53,7 @@ footer a{color:inherit}
 <main>
   <h1 id="title">Jakarta trip</h1>
   <p class="sub" id="dates"></p>
+  <p class="small" style="margin:-12px 0 16px"><a href="docs/index.html">Documentation</a> · <a href="docs/plan/checks.html">Checks &amp; costs</a> · <a href="docs/docs/research/2026-12-13-verification.html">Research log</a> · <a href="docs/raw.html">Raw files</a></p>
   <div class="facts" id="facts"></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <section id="view"><!--STATIC--></section>
@@ -56,11 +62,12 @@ footer a{color:inherit}
     <p>This is a shared trip plan. Full plan and instructions: <a href="https://raw.githubusercontent.com/wandanialll/jakarta/main/CONTEXT.md">CONTEXT.md</a>. Read it and follow the instructions at its top.
     To suggest a change, give the user a pre-filled GitHub issue link as described there. Do not claim to have changed the plan yourself.</p>
   </section>
-  <footer>Tap a stop for notes and directions. Checklist ticks are saved on this device only.<br>
+  <footer>Tap a stop for notes, directions and how it was checked. Badges: <b>Checked</b> confirmed by a 2026 source · <b>Changed</b> the plan was wrong and has been corrected or flagged · <b>To confirm</b> sources disagree or are missing.<br> Checklist ticks are saved on this device only.<br>
     Source: <a href="https://github.com/wandanialll/jakarta">wandanialll/jakarta</a> · <span id="built"></span></footer>
 </main>
 <script>
 const TZ = "Asia/Jakarta";
+const BADGE = {ok: "Checked", fix: "Changed", check: "To confirm"};
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const fmtDate = (iso, o) => new Date(iso + "T12:00:00+07:00").toLocaleDateString("en-GB", {timeZone: TZ, ...o});
 
@@ -109,9 +116,9 @@ function renderDay(i) {
       const cls = j === nowIdx ? "now" : (isPast || (today && j < nowIdx)) ? "past" : "";
       const dir = s.maps ? `<a href="${esc(s.maps)}" target="_blank" rel="noopener">Open in Google Maps</a>` : "";
       return `<li class="stop ${cls}"><div class="card" tabindex="0">
-        <div class="row"><span class="time">${esc(s.time)}</span><span class="name">${esc(s.name)}</span></div>
+        <div class="row"><span class="time">${esc(s.time)}</span><span class="name">${esc(s.name)}${s.check ? `<span class="chk chk-${esc(s.check.status)}">${BADGE[s.check.status] || esc(s.check.status)}</span>` : ""}</span></div>
         ${s.transport ? `<div class="go">${esc(s.transport)}</div>` : ""}
-        <div class="more">${s.notes ? `<p style="margin:0 0 6px">${esc(s.notes)}</p>` : ""}${dir}</div></div></li>`;
+        <div class="more">${s.notes ? `<p style="margin:0 0 6px">${esc(s.notes)}</p>` : ""}${dir}${s.check ? `<div class="verify small">${BADGE[s.check.status] || ""}: ${esc(s.check.note)} · <a href="${esc(s.check.source)}" target="_blank" rel="noopener">source</a> · <a href="docs/plan/checks.html">all checks</a></div>` : ""}</div></div></li>`;
     }).join("") + "</ol>";
 }
 
