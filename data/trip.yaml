@@ -1,0 +1,172 @@
+# Machine-readable trip data. Keep in sync with plan/*.md.
+schema_version: 1
+trip:
+  name: Jakarta trip
+  start: '2027-01-08'
+  end: '2027-01-11'
+  home_currency: MYR
+  local_currency: IDR
+  timezone: Asia/Jakarta
+  travellers: 4
+flights:
+- direction: outbound
+  from: KUL
+  to: CGK
+  date: '2027-01-08'
+  depart: '17:00'
+  arrive: '18:10'
+- direction: return
+  from: CGK
+  to: KUL
+  date: '2027-01-11'
+  depart: '19:25'
+stay:
+  name: Thamrin Residence
+  maps: https://maps.google.com/?cid=11009683291770499837
+  check_in: '2027-01-08'
+  check_out: '2027-01-11'
+budget:
+  per_person_myr:
+  - 400
+  - 650
+  per_person_idr:
+  - 1700000
+  - 2850000
+  cash_per_person_idr:
+  - 1000000
+  - 1500000
+days:
+- title: 'Friday 8 January: arrive and late supper'
+  stops:
+  - time: 6:10 pm
+    name: Soekarno-Hatta Airport
+    maps: https://maps.google.com/?cid=14888084557501466220
+    transport: Flight from KLIA
+    notes: Immigration with the All Indonesia QR code, 45–60 min. Skytrain to the airport train
+  - time: 8:00 pm
+    name: BNI City station
+    maps: https://maps.google.com/?cid=3477371175840375572
+    transport: Airport train, about 48 min
+    notes: Rp70,000–85,000; pay by card at the machine
+  - time: 8:30 pm
+    name: Thamrin Residence
+    maps: https://maps.google.com/?cid=11009683291770499837
+    transport: GrabBike or GrabCar, 3 km
+    notes: Check in
+  - time: 9:15 pm
+    name: Nasi Goreng Kambing Kebon Sirih
+    maps: https://maps.google.com/?cid=13646187905219215065
+    transport: GrabBike, 10 min
+    notes: Open until midnight; order and pay first, cash only
+  date: '2027-01-08'
+- title: 'Saturday 9 January: church and Merdeka Square'
+  stops:
+  - time: 8:45 am
+    name: Thamrin Residence
+    maps: https://maps.google.com/?cid=11009683291770499837
+    transport: GrabCar, 15–20 min
+  - time: 9:20 am
+    name: Jakarta Central Church, Pacific Place
+    maps: https://maps.google.com/?cid=14170022843724530636
+    notes: Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors)
+  - time: 2:00 pm
+    name: National Museum of Indonesia
+    maps: https://maps.google.com/?cid=11823428236222683373
+    transport: GrabCar, 20–30 min
+    notes: Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow 2–3 hours
+  - time: 4:30 pm
+    name: Istiqlal Mosque
+    maps: https://maps.google.com/?cid=14626266909679815788
+    transport: Short Grab
+    notes: Free; dress modestly
+  - time: 5:00 pm
+    name: Jakarta Cathedral
+    maps: https://maps.google.com/?cid=282879771502902393
+    transport: Walk across the road
+    notes: Open until 8 pm
+  - time: 5:45 pm
+    name: Monas
+    maps: https://maps.google.com/?cid=4407571450964851912
+    transport: Walk or short Grab
+    notes: Park free; tower Rp24,000, paid only by JakCard (Rp50,000 card, shareable)
+  - time: 7:30 pm
+    name: Grand Indonesia
+    maps: https://maps.google.com/?cid=14770901448424878510
+    transport: GrabCar, 10 min
+    notes: Dinner, then walk home
+  date: '2027-01-09'
+- title: 'Sunday 10 January: day trip to Bogor'
+  stops:
+  - time: 7:00 am
+    name: Thamrin Residence
+    maps: https://maps.google.com/?cid=11009683291770499837
+    transport: GrabBike or walk 1.5 km
+    notes: Optional quick look at Car Free Day on Jalan Thamrin
+  - time: 7:30 am
+    name: Sudirman KRL station
+    maps: https://maps.google.com/?cid=1439186108916047583
+    transport: KRL, change at Manggarai to the red Bogor line
+    notes: About 1.5 hours; tap the e-money card in and out
+  - time: 9:00 am
+    name: Bogor Station
+    maps: https://maps.google.com/?cid=834902125833036
+    transport: Walk 10–15 min or short Grab
+  - time: 9:15 am
+    name: Bogor Botanical Gardens
+    maps: https://maps.google.com/?cid=8498921878229057253
+    notes: Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire
+  - time: 12:30 pm
+    name: Suryakencana food street
+    maps: https://maps.google.com/?cid=6805044560449902528
+    transport: Short Grab
+    notes: Bogor street food, halal options available
+  - time: 2:30 pm
+    name: Bogor Station
+    maps: https://maps.google.com/?cid=834902125833036
+    transport: Walk or short Grab
+    notes: Leave before the Sunday evening crowd
+  - time: 4:30 pm
+    name: Thamrin Residence
+    maps: https://maps.google.com/?cid=11009683291770499837
+    transport: KRL to Sudirman, then short Grab
+    notes: Free evening; Sarinah or Jalan Sabang for dinner
+  date: '2027-01-10'
+- title: 'Monday 11 January: PIK, then fly home'
+  stops:
+  - time: 9:00 am
+    name: Thamrin Residence
+    maps: https://maps.google.com/?cid=11009683291770499837
+    transport: GrabCar with bags, 45–60 min
+    notes: Check out
+  - time: 10:00 am
+    name: By The Sea, Golf Island
+    maps: https://maps.google.com/?cid=13689933967177587770
+    notes: 'Free bag drop through security at the west or east lobby; keep passports and valuables with you. Backup: PopBox locker at Aloha PIK'
+  - time: 10:20 am
+    name: Mangrove park (TWA Angke Kapuk)
+    maps: https://maps.google.com/?cid=14095299686939320976
+    transport: GrabCar, 10–15 min
+    notes: Open 8 am–6 pm Mondays; foreigner price higher; boat extra
+  - time: 12:00 pm
+    name: Pagi Sore PIK
+    maps: https://maps.google.com/?cid=9172274474445823236
+    transport: GrabCar, 10 min
+    notes: Premium Padang food; you pay for each dish you open
+  - time: 1:30 pm
+    name: Pantjoran Chinatown PIK
+    maps: https://maps.google.com/?cid=15587833809432527614
+    transport: Walk, 5 min
+    notes: Chinese-style streets, food stalls
+  - time: 2:30 pm
+    name: By The Sea, Golf Island
+    maps: https://maps.google.com/?cid=13689933967177587770
+    transport: Walk, 10 min
+    notes: Shop local brands, collect bags. [Cove at Batavia](https://maps.google.com/?cid=9738352687613152497) next door opens 4 pm
+  - time: 5:00 pm
+    name: Soekarno-Hatta Airport
+    maps: https://maps.google.com/?cid=14888084557501466220
+    transport: GrabCar, 25–40 min
+    notes: Leave PIK by 4:30 pm; flight 7:25 pm
+  date: '2027-01-11'
+- title: Money
+  stops: []
