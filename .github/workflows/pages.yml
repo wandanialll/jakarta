@@ -18,7 +18,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml && python3 scripts/build_site.py
+        with:
+          fetch-depth: 0
+      - run: pip install pyyaml markdown && python3 scripts/build_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

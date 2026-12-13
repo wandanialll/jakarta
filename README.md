@@ -13,6 +13,7 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 - Plan: [overview](plan/overview.md) · [itinerary](plan/itinerary.md) · [money](plan/money.md) · [getting around](plan/getting-around.md) · [sources](plan/sources.md)
 - Tracking: [to-do](todo.md) · [decisions](decisions.md) · [chat notes](notes/)
 - Data: [`data/trip.yaml`](data/trip.yaml) for apps and integrations
+- Documentation: [index](docs/README.md) · [checks](plan/checks.md) · [research log](docs/research/2026-12-13-verification.md) · [how it works](docs/how-it-works.md) · [changelog](docs/changelog.md)
 
 ## Using this repo with an AI assistant
 

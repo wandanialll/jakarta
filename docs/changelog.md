@@ -1,0 +1,25 @@
+# Changelog
+
+Newest first. Every change to the repo, with the pull request it came in and any mistakes made along the way.
+
+| Date | Change | PR | By |
+| --- | --- | --- | --- |
+| 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |
+| 2026-12-13 | Full documentation in the site: every Markdown file rendered as a page, raw files published, verification status on each stop, research log, this changelog, how-it-works guide, `llms.txt` | #3 | Claude Code |
+| 2026-12-13 | Itinerary verified against 2026 sources (`plan/checks.md`); Cathedral, Monas, Kebon Sirih, Car Free Day and exchange-rate fixes | #3 | Claude Code |
+| 2026-12-13 | Site readable by AI link readers (plan pre-rendered in the page); pre-filled handoff issue links; sharing guide | #2 | Claude Code |
+| 2026-12-13 | Static itinerary site on GitHub Pages | #1 | Claude Code |
+| 2026-12-13 | Handoff flow for chat assistants: `PROMPT.md`, `CONTEXT.md`, issue form, rebuild workflow | #1 | Claude Code |
+| 2026-12-13 | Branch rules; Claude Code made orchestrator for the repo | #1 | Claude Code |
+| 2026-12-13 | Repo restructured: `plan/`, `todo.md`, `decisions.md`, `notes/`, `data/trip.yaml`, `AGENTS.md` and pointer files | #1 | Claude Code |
+| 2026-12-13 | Plan imported unchanged from the "Jakarta trip plan" doc made in a claude.ai chat | commit `3b65b20` | Claude Code |
+
+## Mistakes and fixes
+
+| Date | What went wrong | Effect | Fix |
+| --- | --- | --- | --- |
+| 2026-12-13 | When splitting the doc, the "Money" heading was treated as a day because it starts with "Mon" | A fifth "day" with no date in `trip.yaml` (shown as "Invalid Date" on the site) and a duplicate Money section in the itinerary | Removed before the site went live (PR #1) |
+| 2026-12-13 | The Pages deploy failed three times | Site not live for about 30 minutes | Cause: the `github-pages` environment only allowed the old default branch. Owner added `main` |
+| 2026-12-13 | Running the site build locally filled the template, and the filled page was committed | Would have stopped later builds from refreshing the page | Caught before merge; template restored; the script now refuses to fill an already-filled page |
+| 2026-12-13 | A batch edit stopped partway because the data file's wording differed from the Markdown | Plan and data briefly out of step on one branch | Re-applied each edit with a check that the text exists; both now match |
+| 2026-12-13 | Two assumptions made during setup: trip year 2027, 4 travellers | Unconfirmed | Listed in `notes/2026-12-13-claude-repo-setup.md`; still to confirm |

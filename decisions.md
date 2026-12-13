@@ -4,6 +4,9 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-13 | Monas tower in the 7–10 pm session; Saturday afternoon reordered (Istiqlal 4:15, Monas park 5:30, dinner on Sabang 6:15, tower 7:00, Grand Indonesia 8:30) | The tower is closed 4–7 pm; shopping after sunset suits the Sabbath | Owner, from Claude Code's checks |
+| 2026-12-13 | Board the Bogor train at Gondangdia instead of Sudirman | Gondangdia is on the Bogor line: no change at Manggarai | Owner, from Claude Code's checks |
+| 2026-12-13 | Budget RM375–565 per person before shopping (was RM400–650) | Recalculated from checked 2026 prices | Owner, from Claude Code's checks |
 | 2026-12-13 | Use this GitHub repo as the shared trip plan for every LLM | One source of truth across chats and tools | Claude Code |
 | 2026-12-13 | Stay at Thamrin Residence | Central, near Grand Indonesia and Thamrin City | Original Claude chat |
 | 2026-12-13 | Sunday day trip to Bogor by KRL (Bandung kept as alternative) | Cheap, under 2 h, no driver needed | Original Claude chat |

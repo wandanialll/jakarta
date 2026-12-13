@@ -25,13 +25,16 @@ stay:
   maps: https://maps.google.com/?cid=11009683291770499837
   check_in: '2027-01-08'
   check_out: '2027-01-11'
+fx:
+  idr_per_myr: 4430
+  as_of: '2026-12-13'
 budget:
   per_person_myr:
-  - 400
-  - 650
+  - 375
+  - 565
   per_person_idr:
-  - 1700000
-  - 2850000
+  - 1670000
+  - 2500000
   cash_per_person_idr:
   - 1000000
   - 1500000
@@ -43,11 +46,19 @@ days:
     maps: https://maps.google.com/?cid=14888084557501466220
     transport: Flight from KLIA
     notes: Immigration with the All Indonesia QR code, 45–60 min. Skytrain to the airport train
+    check:
+      status: ok
+      note: Arrival card opens 72 h before landing; last airport train about 22:45–23:00
+      source: https://ekonomi.bisnis.com/read/20250924/98/1914389/cek-jadwal-kereta-bandara-dari-soekarno-hatta-operasional-pukul-0557-2257-wib
   - time: 8:00 pm
     name: BNI City station
     maps: https://maps.google.com/?cid=3477371175840375572
     transport: Airport train, about 48 min
     notes: Rp70,000–85,000; pay by card at the machine
+    check:
+      status: ok
+      note: 'Airport train Rp70,000 to BNI City (one guide: Rp85,000)'
+      source: https://www.metrotvnews.com/read/kELCn965-jadwal-rute-dan-tarif-lengkap-kereta-bandara-2026
   - time: 8:30 pm
     name: Thamrin Residence
     maps: https://maps.google.com/?cid=11009683291770499837
@@ -57,7 +68,11 @@ days:
     name: Nasi Goreng Kambing Kebon Sirih
     maps: https://maps.google.com/?cid=13646187905219215065
     transport: GrabBike, 10 min
-    notes: Open until midnight; order and pay first, cash only
+    notes: Open about 10 am–1 am; order and pay first, cash only
+    check:
+      status: ok
+      note: Open about 10 am–1 am; 9:15 pm is fine
+      source: https://www.grab.com/id/food-blog/panduan-kuliner-malam-jakarta-12-spot-terbaik-jam-buka-cara-pesan-lewat-grab/
   date: '2027-01-08'
 - title: 'Saturday 9 January: church and Merdeka Square'
   stops:
@@ -69,52 +84,102 @@ days:
     name: Jakarta Central Church, Pacific Place
     maps: https://maps.google.com/?cid=14170022843724530636
     notes: Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors)
+    check:
+      status: check
+      note: Listings give 9:30 am and 2:30 pm, or 2:30 pm only; 9:20 am unconfirmed. Ask on WhatsApp
+      source: https://expat.or.id/orgs/jakartacentralchurch.html
   - time: 2:00 pm
     name: National Museum of Indonesia
     maps: https://maps.google.com/?cid=11823428236222683373
     transport: GrabCar, 20–30 min
-    notes: Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow 2–3 hours
-  - time: 4:30 pm
+    notes: Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow about 2 hours
+    check:
+      status: ok
+      note: Tue–Sun 8 am–8 pm; Rp50,000 adult since Jan 2026; foreigner price unpublished
+      source: https://www.cnnindonesia.com/gaya-hidup/20260106121120-269-1314016/museum-nasional-gratiskan-tiket-masuk-untuk-9-kalangan-ini
+  - time: 4:15 pm
     name: Istiqlal Mosque
     maps: https://maps.google.com/?cid=14626266909679815788
     transport: Short Grab
-    notes: Free; dress modestly
+    notes: Free guided tour from the information desk; last tour around 4:30 pm; pauses at prayer times. Cover shoulders and knees
+    check:
+      status: check
+      note: Free guided tour; last tour around 4:30 pm; pauses at prayer times
+      source: https://silverkris.singaporeair.com/guide/indonesia/cgk/do-jakarta/istiqlal-mosque/
   - time: 5:00 pm
     name: Jakarta Cathedral
     maps: https://maps.google.com/?cid=282879771502902393
     transport: Walk across the road
-    notes: Open until 8 pm
-  - time: 5:45 pm
-    name: Monas
+    notes: Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free
+    check:
+      status: fix
+      note: Museum inside is 10 am–4 pm; plan said open until 8 pm
+      source: https://www.goodnewsfromindonesia.id/2026/01/20/museum-katedral-jakarta-mengenal-ratusan-koleksi-sejarah-liturgi-katolik-di-indonesia
+  - time: 5:30 pm
+    name: Monas park
     maps: https://maps.google.com/?cid=4407571450964851912
-    transport: Walk or short Grab
-    notes: Park free; tower Rp24,000, paid only by JakCard (Rp50,000 card, shareable)
-  - time: 7:30 pm
+    transport: Walk 10 min or short Grab
+    notes: Park free; sunset about 6:15 pm. Buy one JakCard at the ticket counter (Rp50,000 with Rp20,000 balance, shareable) and top it up to cover Rp24,000 each for the tower
+    check:
+      status: ok
+      note: Park free; JakCard Rp50,000 = Rp30,000 card + Rp20,000 balance
+      source: https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html
+  - time: 6:15 pm
+    name: Dinner on Jalan Sabang
+    maps: https://www.google.com/maps/search/?api=1&query=Jalan+Sabang+Jakarta
+    transport: GrabCar, 5–10 min
+    notes: Warungs and satay; after sunset
+  - time: 7:00 pm
+    name: Monas tower
+    maps: https://maps.google.com/?cid=4407571450964851912
+    transport: GrabCar, 5–10 min
+    notes: Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue
+    check:
+      status: fix
+      note: Moved from 5:45 pm, when the tower is closed, to the 7–10 pm session
+      source: https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html
+  - time: 8:30 pm
     name: Grand Indonesia
     maps: https://maps.google.com/?cid=14770901448424878510
     transport: GrabCar, 10 min
-    notes: Dinner, then walk home
+    notes: Shopping after sunset, then walk home
   date: '2027-01-09'
 - title: 'Sunday 10 January: day trip to Bogor'
   stops:
   - time: 7:00 am
     name: Thamrin Residence
     maps: https://maps.google.com/?cid=11009683291770499837
-    transport: GrabBike or walk 1.5 km
-    notes: Optional quick look at Car Free Day on Jalan Thamrin
+    transport: GrabCar or GrabBike, about 10 min
+    notes: Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am)
+    check:
+      status: ok
+      note: Car Free Day now 5:30–9 am
+      source: https://rri.co.id/nasional/2474707/jam-cfd-jakarta-berubah-catat-jadwal-terbaru-hbkb-per-7-juni-2026
   - time: 7:30 am
-    name: Sudirman KRL station
-    maps: https://maps.google.com/?cid=1439186108916047583
-    transport: KRL, change at Manggarai to the red Bogor line
-    notes: About 1.5 hours; tap the e-money card in and out
+    name: Gondangdia KRL station
+    maps: https://www.google.com/maps/search/?api=1&query=Stasiun+Gondangdia
+    transport: KRL red Bogor line, no change
+    notes: About 1h15–1h30 (unverified); fare about Rp6,000; tap the e-money card in and out
+    check:
+      status: fix
+      note: 'Moved from Sudirman: Gondangdia is on the Bogor line, so no change at Manggarai'
+      source: https://www.liputan6.com/news/read/4973087/cek-perubahan-rute-krl-bogor-dan-bekasi
   - time: 9:00 am
     name: Bogor Station
     maps: https://maps.google.com/?cid=834902125833036
     transport: Walk 10–15 min or short Grab
+    check:
+      status: ok
+      note: Platform works finished July 2026
+      source: https://rri.co.id/bisnis/2602829/seluruh-peron-stasiun-bogor-resmi-melayani-krl-formasi-12-kereta
   - time: 9:15 am
     name: Bogor Botanical Gardens
     maps: https://maps.google.com/?cid=8498921878229057253
     notes: Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire
+    check:
+      status: ok
+      note: Weekends 7 am–4 pm; Rp25,500, same for foreigners
+      source: https://www.metrotvnews.com/read/N9nCyqjp-menikmati-kuliner-dan-taman-tematik-di-kebun-raya-bogor
   - time: 12:30 pm
     name: Suryakencana food street
     maps: https://maps.google.com/?cid=6805044560449902528
@@ -128,7 +193,7 @@ days:
   - time: 4:30 pm
     name: Thamrin Residence
     maps: https://maps.google.com/?cid=11009683291770499837
-    transport: KRL to Sudirman, then short Grab
+    transport: KRL to Gondangdia, then short Grab
     notes: Free evening; Sarinah or Jalan Sabang for dinner
   date: '2027-01-10'
 - title: 'Monday 11 January: PIK, then fly home'
@@ -142,21 +207,37 @@ days:
     name: By The Sea, Golf Island
     maps: https://maps.google.com/?cid=13689933967177587770
     notes: 'Free bag drop through security at the west or east lobby; keep passports and valuables with you. Backup: PopBox locker at Aloha PIK'
+    check:
+      status: check
+      note: Bag service mentioned in one article only; no hours or details
+      source: https://akurat.co/trend/899995/produk-lokal-indonesia-jadi-buruan-turis-mancanegara-di-by-the-sea
   - time: 10:20 am
     name: Mangrove park (TWA Angke Kapuk)
     maps: https://maps.google.com/?cid=14095299686939320976
     transport: GrabCar, 10–15 min
     notes: Open 8 am–6 pm Mondays; foreigner price higher; boat extra
+    check:
+      status: check
+      note: Weekdays 8 am–6 pm; foreigner price unpublished (resellers about USD 23.50)
+      source: https://www.popbela.com/lifestyle/travel/taman-wisata-alam-mangrove-angke-kapuk-n3v01-00-3hqh1-9hfk9r
   - time: 12:00 pm
     name: Pagi Sore PIK
     maps: https://maps.google.com/?cid=9172274474445823236
     transport: GrabCar, 10 min
     notes: Premium Padang food; you pay for each dish you open
+    check:
+      status: check
+      note: Address confirmed at Golf Island; hours not published
+      source: https://www.chope.co/jakarta-restaurants/restaurant/pagi-sore-pik
   - time: 1:30 pm
     name: Pantjoran Chinatown PIK
     maps: https://maps.google.com/?cid=15587833809432527614
     transport: Walk, 5 min
     notes: Chinese-style streets, food stalls
+    check:
+      status: ok
+      note: About 7 am–11 pm, free entry
+      source: https://www.orami.co.id/magazine/pantjoran-pik
   - time: 2:30 pm
     name: By The Sea, Golf Island
     maps: https://maps.google.com/?cid=13689933967177587770
@@ -167,4 +248,8 @@ days:
     maps: https://maps.google.com/?cid=14888084557501466220
     transport: GrabCar, 25–40 min
     notes: Leave PIK by 4:30 pm; flight 7:25 pm
+    check:
+      status: ok
+      note: 2h25m before a 7:25 pm international flight; leave PIK by 4 pm if raining
+      source: https://www.thejakartapost.com/indonesia/2026/09/06/soekarno-hatta-airport-suspends-flights-due-to-ash-from-anak-krakatau
   date: '2027-01-11'
