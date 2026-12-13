@@ -38,4 +38,10 @@ open_questions:
 END
 ```
 
-Leave a section empty rather than inventing content. The user pastes this block into a GitHub issue, and the repo's orchestrator applies it.
+Leave a section empty rather than inventing content.
+
+Then give the user a link that opens the issue form already filled in, so they only tap Submit:
+
+`https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml&title=Handoff:%20<topic>&assistant=<your name>&handoff=<the whole block, URL-encoded>`
+
+If you can't URL-encode reliably, give the plain link https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml and tell the user to paste the block. Never say the plan has been changed: the repo's orchestrator reviews and applies it.

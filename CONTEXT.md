@@ -45,7 +45,13 @@ open_questions:
 END
 ```
 
-Leave a section empty rather than inventing content. The user pastes this block into a GitHub issue, and the repo's orchestrator applies it.
+Leave a section empty rather than inventing content.
+
+Then give the user a link that opens the issue form already filled in, so they only tap Submit:
+
+`https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml&title=Handoff:%20<topic>&assistant=<your name>&handoff=<the whole block, URL-encoded>`
+
+If you can't URL-encode reliably, give the plain link https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml and tell the user to paste the block. Never say the plan has been changed: the repo's orchestrator reviews and applies it.
 
 ---
 
@@ -68,6 +74,8 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 - Data: [`data/trip.yaml`](data/trip.yaml) for apps and integrations
 
 ## Using this repo with an AI assistant
+
+**Sharing with friends:** send them https://wandanialll.github.io/jakarta/ and tell them to paste it into their AI chat. The page shows the plan as plain text and points the assistant to the full context. When they want a change, their assistant gives them a pre-filled issue link: they tap Submit (needs a free GitHub account) and the orchestrator reviews it.
 
 **Chat apps (ChatGPT, Claude.ai, Gemini web, phone apps)**
 1. Start the chat with:
