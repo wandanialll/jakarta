@@ -1,0 +1,18 @@
+name: Rebuild CONTEXT.md
+on:
+  push:
+    branches: [main]
+    paths-ignore: [CONTEXT.md]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build_context.py
+      - run: |
+          git diff --quiet CONTEXT.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add CONTEXT.md && git commit -m "context: rebuild CONTEXT.md" && git push

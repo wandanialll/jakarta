@@ -1,0 +1,18 @@
+name: Chat handoff
+description: Paste the HANDOFF block from a ChatGPT, Gemini or Claude.ai chat
+title: "Handoff: "
+labels: ["handoff"]
+body:
+  - type: input
+    id: assistant
+    attributes:
+      label: Which assistant?
+      placeholder: ChatGPT, Gemini, Claude.ai…
+  - type: textarea
+    id: handoff
+    attributes:
+      label: HANDOFF block
+      description: Paste everything from HANDOFF to END.
+      render: text
+    validations:
+      required: true
