@@ -9,6 +9,7 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 | Sun 10 Jan | KRL to Bogor Botanical Gardens and Suryakencana food street |
 | Mon 11 Jan | Mangroves, Pagi Sore, Pantjoran at PIK; fly 7:25 pm |
 
+- **Site: https://wandanialll.github.io/jakarta/** (day-by-day itinerary, phone-friendly)
 - Plan: [overview](plan/overview.md) · [itinerary](plan/itinerary.md) · [money](plan/money.md) · [getting around](plan/getting-around.md) · [sources](plan/sources.md)
 - Tracking: [to-do](todo.md) · [decisions](decisions.md) · [chat notes](notes/)
 - Data: [`data/trip.yaml`](data/trip.yaml) for apps and integrations

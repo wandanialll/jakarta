@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jakarta trip · 8–11 Jan 2027</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1d1b18;--mute:#6b665e;--line:#e7e2da;--acc:#b4452c;--accbg:#fbeee9;--ok:#2f7a4b}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--card:#211f1c;--ink:#f0ece6;--mute:#a39d93;--line:#34312c;--acc:#e7795c;--accbg:#3a241d;--ok:#6cc08b}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:20px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.tabs button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+h2{font-size:1.15rem;margin:18px 0 10px}
+ol.stops{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:8px}
+.stop{position:relative;padding:0 0 14px 20px}
+.stop::before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--acc)}
+.stop.now::before{background:var(--acc)}
+.stop.past{opacity:.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.stop.now .card{border-color:var(--acc);background:var(--accbg)}
+.row{display:flex;gap:10px;align-items:baseline}
+.time{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600;min-width:68px}
+.name{font-weight:600;flex:1}
+.go{font-size:.85rem;color:var(--mute)}
+.more{display:none;margin-top:8px;font-size:.92rem}
+.card.open .more{display:block}
+.more a{color:var(--acc)}
+.badge{font-size:.7rem;background:var(--acc);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.todo{list-style:none;padding:0;margin:0}
+.todo li{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.todo label{display:flex;gap:10px;padding:10px 12px;cursor:pointer}
+.todo input{accent-color:var(--ok);width:18px;height:18px;flex:none;margin-top:3px}
+.todo input:checked+span{text-decoration:line-through;color:var(--mute)}
+.small{color:var(--mute);font-size:.85rem}
+footer{margin-top:32px;color:var(--mute);font-size:.85rem}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Jakarta trip</h1>
+  <p class="sub" id="dates"></p>
+  <div class="facts" id="facts"></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <section id="view"></section>
+  <footer>Tap a stop for notes and directions. Checklist ticks are saved on this device only.<br>
+    Source: <a href="https://github.com/wandanialll/jakarta">wandanialll/jakarta</a> · <span id="built"></span></footer>
+</main>
+<script>
+const TZ = "Asia/Jakarta";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const fmtDate = (iso, o) => new Date(iso + "T12:00:00+07:00").toLocaleDateString("en-GB", {timeZone: TZ, ...o});
+
+// Current Jakarta date (YYYY-MM-DD) and minutes since midnight.
+function jakartaNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23"})
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return {date: `${p.year}-${p.month}-${p.day}`, mins: +p.hour * 60 + +p.minute};
+}
+// "6:10 pm" -> minutes since midnight
+function toMins(t) {
+  const m = /(\d+):(\d+)\s*(am|pm)/i.exec(t); if (!m) return null;
+  let h = +m[1] % 12; if (m[3].toLowerCase() === "pm") h += 12;
+  return h * 60 + +m[2];
+}
+
+let data, current;
+
+function renderFacts() {
+  const out = data.flights.find(f => f.direction === "outbound"), ret = data.flights.find(f => f.direction === "return");
+  const b = data.budget.per_person_myr;
+  document.getElementById("dates").textContent =
+    `${fmtDate(data.trip.start, {weekday:"short", day:"numeric", month:"short"})} – ${fmtDate(data.trip.end, {weekday:"short", day:"numeric", month:"short", year:"numeric"})} · from Kuala Lumpur`;
+  document.getElementById("facts").innerHTML = [
+    ["Fly out", `${out.from} ${out.depart} → ${out.to} ${out.arrive}`],
+    ["Fly home", `${ret.from} ${ret.depart} → ${ret.to}`],
+    ["Stay", `<a href="${esc(data.stay.maps)}" style="color:inherit">${esc(data.stay.name)}</a>`],
+    ["Budget", `RM${b[0]}–${b[1]} pp`],
+  ].map(([k, v]) => `<div class="fact"><b>${k}</b>${v}</div>`).join("");
+}
+
+function renderTabs() {
+  const tabs = [...data.days.map((d, i) => ({id: "d" + i, label: fmtDate(d.date, {weekday:"short", day:"numeric"})})), {id: "todo", label: "Checklist"}];
+  document.getElementById("tabs").innerHTML = tabs.map(t =>
+    `<button role="tab" data-id="${t.id}" aria-selected="${t.id === current}">${t.label}</button>`).join("");
+}
+
+function renderDay(i) {
+  const d = data.days[i], now = jakartaNow(), today = now.date === d.date;
+  const mins = d.stops.map(s => toMins(s.time));
+  // The "current" stop is the last one whose start time has passed today.
+  let nowIdx = -1; if (today) mins.forEach((m, j) => { if (m !== null && m <= now.mins) nowIdx = j; });
+  const isPast = now.date > d.date;
+  return `<h2>${esc(d.title)}${today ? '<span class="badge">Today</span>' : ""}</h2><ol class="stops">` +
+    d.stops.map((s, j) => {
+      const cls = j === nowIdx ? "now" : (isPast || (today && j < nowIdx)) ? "past" : "";
+      const dir = s.maps ? `<a href="${esc(s.maps)}" target="_blank" rel="noopener">Open in Google Maps</a>` : "";
+      return `<li class="stop ${cls}"><div class="card" tabindex="0">
+        <div class="row"><span class="time">${esc(s.time)}</span><span class="name">${esc(s.name)}</span></div>
+        ${s.transport ? `<div class="go">${esc(s.transport)}</div>` : ""}
+        <div class="more">${s.notes ? `<p style="margin:0 0 6px">${esc(s.notes)}</p>` : ""}${dir}</div></div></li>`;
+    }).join("") + "</ol>";
+}
+
+function renderTodo() {
+  const saved = JSON.parse(localStorage.getItem("jkt-todo") || "{}");
+  const done = data.todo.filter(t => t.done || saved[t.text]).length;
+  return `<h2>Confirm before you go <span class="small">${done}/${data.todo.length} done</span></h2><ul class="todo">` +
+    data.todo.map(t => `<li><label><input type="checkbox" data-t="${esc(t.text)}" ${t.done || saved[t.text] ? "checked" : ""} ${t.done ? "disabled" : ""}><span>${esc(t.text)}</span></label></li>`).join("") + "</ul>";
+}
+
+function show(id) {
+  current = id; location.hash = id; renderTabs();
+  document.getElementById("view").innerHTML = id === "todo" ? renderTodo() : renderDay(+id.slice(1));
+}
+
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.id); });
+document.getElementById("view").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const c = e.target.closest(".card"); if (c) c.classList.toggle("open");
+});
+document.getElementById("view").addEventListener("keydown", e => {
+  const c = e.target.closest(".card"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.classList.toggle("open"); }
+});
+document.getElementById("view").addEventListener("change", e => {
+  if (!e.target.dataset.t) return;
+  const saved = JSON.parse(localStorage.getItem("jkt-todo") || "{}");
+  saved[e.target.dataset.t] = e.target.checked;
+  localStorage.setItem("jkt-todo", JSON.stringify(saved)); show("todo");
+});
+
+fetch("data.json").then(r => r.json()).then(j => {
+  data = j; renderFacts();
+  const today = jakartaNow().date, ti = data.days.findIndex(d => d.date === today);
+  const hash = location.hash.slice(1);
+  show(hash && (hash === "todo" || data.days[+hash.slice(1)]) ? hash : ti >= 0 ? "d" + ti : "d0");
+  document.getElementById("built").textContent = "plan as of last update to main";
+  setInterval(() => { if (current !== "todo") show(current); }, 60000);
+});
+</script>
+</body>
+</html>

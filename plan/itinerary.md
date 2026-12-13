@@ -70,18 +70,3 @@ Check out, store bags at By The Sea, see PIK, and Grab to the airport, which is 
 | 1:30 pm | [Pantjoran Chinatown PIK](https://maps.google.com/?cid=15587833809432527614) | Walk, 5 min | Chinese-style streets, food stalls |
 | 2:30 pm | [By The Sea, Golf Island](https://maps.google.com/?cid=13689933967177587770) | Walk, 10 min | Shop local brands, collect bags. [Cove at Batavia](https://maps.google.com/?cid=9738352687613152497) next door opens 4 pm |
 | 5:00 pm | [Soekarno-Hatta Airport](https://maps.google.com/?cid=14888084557501466220) | GrabCar, 25–40 min | Leave PIK by 4:30 pm; flight 7:25 pm |
-
-## Money
-
-Budget about RM400–650 per person for the 4 days before shopping, assuming 4 people share each Grab car. Carry Rp1.0–1.5 million cash each (about RM230–350) for street food, Thamrin City-style stalls and tips; use card, Grab or MAE QR for the rest. RM1 is about Rp4,350, so check the rate before changing money.
-
-| Item | Per person (Rp) | Notes |
-| --- | --- | --- |
-| Airport train, Friday | 70k–85k | Card at the station machine |
-| Commuter train to Bogor | 60k–90k | Return trip plus e-money card |
-| Grab rides (share of 4) | 225k–325k | About Rp900k–1.3M per car over 4 days, incl. Monday to PIK and the airport |
-| Food, 4 days | 900k–1.4M | Street food Rp30k–60k a meal; Pagi Sore Rp150k–250k |
-| Entry tickets | 175k–575k | National Museum, Monas tower, Bogor gardens, mangrove park |
-| Data eSIM | 90k–175k | RM20–40 |
-| Buffer | 200k | Tips, drinks, extras |
-| Total | 1.7M–2.85M | About RM400–650 |

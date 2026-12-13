@@ -24,6 +24,7 @@ Whatever chat you are in, read here first and write back here before you finish.
 | `notes/` | One summary per chat session | LLMs |
 | `CONTEXT.md` | Generated bundle of everything, for chat apps | Chat LLMs |
 | `PROMPT.md` | Instructions + HANDOFF format for chat apps | Chat LLMs |
+| `site/` | Static itinerary site, built from `data/trip.yaml` + `todo.md` by `scripts/build_site.py`, deployed to GitHub Pages | People |
 | `data/trip.yaml` | Machine-readable trip data (schema below) | Integrations |
 
 ## Orchestrator and branches
