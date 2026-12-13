@@ -24,6 +24,13 @@ Whatever chat you are in, read here first and write back here before you finish.
 | `notes/` | One summary per chat session | LLMs |
 | `data/trip.yaml` | Machine-readable trip data (schema below) | Integrations |
 
+## Branches and who merges
+
+- `main`: the published plan. Integrations and web chats read from here.
+- `claude/vigilant-hopper-u6780z`: the integration branch, run by the orchestrator (Claude Code). It reviews incoming work, keeps `plan/`, `data/trip.yaml`, `todo.md` and `decisions.md` consistent, and opens the PRs into `main`.
+- Every other assistant: work on your own branch named `<assistant>/<topic>` (e.g. `chatgpt/bogor-food`) and open a PR into the integration branch, not `main`. If you can't push, hand the user your note and edits; the orchestrator applies them.
+- Conflicts between assistants: the user's latest stated wish wins; the orchestrator records it in `decisions.md`.
+
 ## Rules when you change something
 
 - Change the Markdown in `plan/` AND the matching fields in `data/trip.yaml` in the same commit. They must never disagree.
