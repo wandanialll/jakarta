@@ -15,8 +15,14 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 
 ## Using this repo with an AI assistant
 
-Every assistant follows [AGENTS.md](AGENTS.md). `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` point there.
+**Chat apps (ChatGPT, Claude.ai, Gemini web, phone apps)**
+1. Start the chat with:
+   > Read https://raw.githubusercontent.com/wandanialll/jakarta/main/CONTEXT.md and follow the instructions at the top. Then help me with: …
 
-- **Claude Code, Codex, Gemini CLI, Copilot**: open the repo; they pick up the instructions automatically.
-- **ChatGPT, Claude.ai, Gemini web**: connect GitHub (or paste the raw link) and start with: *"Read AGENTS.md in wandanialll/jakarta and follow it."*
-- Each chat leaves a summary in `notes/` so the next one, on any model, can carry on.
+   If the app can't open links, attach or paste [`CONTEXT.md`](CONTEXT.md) instead.
+2. At the end, type **handoff**. The assistant replies with a HANDOFF block.
+3. Open a [new Chat handoff issue](https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml) and paste the block. The orchestrator (Claude Code) applies it to the plan and closes the issue.
+
+`CONTEXT.md` is the whole plan in one file, rebuilt automatically whenever `main` changes.
+
+**Coding tools (Claude Code, Codex, Gemini CLI, Copilot, Cursor)** pick up [AGENTS.md](AGENTS.md) automatically when they open the repo.
