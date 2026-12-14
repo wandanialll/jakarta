@@ -21,6 +21,7 @@ import {
   type Idea,
   type Member,
 } from "./members";
+import { IdeaCard, IdeaSamples } from "./ideas";
 import { interpret } from "./interpret";
 import { useWallet, WalletPage, WalletSamples } from "./wallet";
 import { useMemo, useState, useEffect, useRef } from "react";
@@ -43,7 +44,6 @@ import {
   Pencil,
   ExternalLink,
   X,
-  Heart,
   Palette,
   Compass,
   UserRound,
@@ -53,8 +53,6 @@ import {
   Check,
   ClipboardPaste,
   RefreshCw,
-  MessageCircle,
-  Trash2,
 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -672,126 +670,49 @@ function App({ user }: { user: Member | null }) {
                     ideas.map((x) => (x === idea ? { ...x, ...fields } : x)),
                   );
                 }
+                const proposal = shared.data?.proposals.find(
+                  (p) => p.idea === idea.id,
+                );
                 return (
-                  <article className="idea" key={idea.id ?? ideas.length - i}>
-                    <div className="ideaMeta">
-                      {idea.author && <b>{idea.author}</b>}
-                      {idea.decision && (
-                        <span
-                          className={
-                            "pill " +
-                            (idea.decision.startsWith("Applied")
-                              ? "mint"
-                              : idea.decision.startsWith("Open")
-                                ? "lilac"
-                                : "")
-                          }
-                        >
-                          {idea.decision.startsWith("Applied") ? (
-                            <Check size={14} />
-                          ) : (
-                            <GitBranch size={14} />
-                          )}
-                          {idea.decision}
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="wrap">{idea.title}</h2>
-                    {idea.details && <p className="wrap">{idea.details}</p>}
-                    <div className="tools">
-                      <button
-                        className="peach"
-                        aria-pressed={idea.vote}
-                        disabled={busy}
-                        onClick={() =>
-                          user
-                            ? save(
-                                "ideas/" + idea.id + "/vote",
-                                { yes: !idea.vote },
-                                () => {},
-                              )
-                            : patch({ vote: !idea.vote })
-                        }
-                      >
-                        <Heart
-                          size={17}
-                          fill={idea.vote ? "currentColor" : "none"}
-                        />
-                        {idea.vote ? "In favour" : "Vote in favour"} ·{" "}
-                        {idea.count ?? Number(idea.vote)}
-                      </button>
-                      {shared.data?.proposals
-                        .filter((p) => p.idea === idea.id)
-                        .map((p) => (
-                          <button
-                            className="lilac"
-                            key={p.idea}
-                            onClick={() => {
-                              choose(p.day);
-                              go("Itinerary");
-                            }}
-                          >
-                            Review day {p.day + 1} <ArrowRight size={16} />
-                          </button>
-                        ))}
-                      {deletable &&
-                        (!user || idea.mine || user.role === "owner") && (
-                          <button
-                            aria-label={"Delete " + idea.title}
-                            disabled={busy}
-                            onClick={() => remove(idea)}
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        )}
-                    </div>
-                    <section className="comments" aria-label="Comments">
-                      <small>
-                        <MessageCircle size={14} />
-                        {idea.comments.length
-                          ? idea.comments.length +
-                            (idea.comments.length === 1
-                              ? " comment"
-                              : " comments")
-                          : "No comments yet"}
-                      </small>
-                      {idea.comments.map((c, j) => (
-                        <p key={j}>
-                          <b>{c.author}</b>
-                          <span className="wrap">{c.body}</span>
-                        </p>
-                      ))}
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const f = e.currentTarget,
-                            c = String(new FormData(f).get("comment")).trim();
-                          if (!c) return;
-                          if (user)
-                            return void save(
-                              "ideas/" + idea.id + "/comment",
-                              { body: c },
-                              () => f.reset(),
-                            );
-                          patch({
-                            comments: [
-                              ...idea.comments,
-                              { author: name, body: c },
-                            ],
-                          });
-                          f.reset();
-                        }}
-                      >
-                        <input
-                          aria-label="Comment"
-                          name="comment"
-                          required
-                          placeholder="Add a comment"
-                        />
-                        <button disabled={busy}>Post</button>
-                      </form>
-                    </section>
-                  </article>
+                  <IdeaCard
+                    key={idea.id ?? "local-" + (ideas.length - i)}
+                    idea={idea}
+                    dates={dates}
+                    busy={busy}
+                    vote={() =>
+                      user
+                        ? void save(
+                            "ideas/" + idea.id + "/vote",
+                            { yes: !idea.vote },
+                            () => {},
+                          )
+                        : patch({ vote: !idea.vote })
+                    }
+                    comment={(body, done) => {
+                      if (user)
+                        return void save(
+                          "ideas/" + idea.id + "/comment",
+                          { body },
+                          done,
+                        );
+                      patch({
+                        comments: [...idea.comments, { author: name, body }],
+                      });
+                      done();
+                    }}
+                    remove={
+                      deletable && (!user || idea.mine || owner)
+                        ? () => remove(idea)
+                        : undefined
+                    }
+                    review={
+                      proposal &&
+                      (() => {
+                        choose(proposal.day);
+                        go("Itinerary");
+                      })
+                    }
+                  />
                 );
               })}
             {page === "Add" && (
@@ -985,6 +906,7 @@ function App({ user }: { user: Member | null }) {
                 <StopSamples />
               </article>
             )}
+            {page === "Components" && <IdeaSamples dates={dates} />}
             {page === "Components" && (
               <article>
                 <WalletSamples />

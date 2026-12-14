@@ -736,15 +736,6 @@ article {
 .ideasNote button {
   flex-shrink: 0;
 }
-.ideaMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.idea h2 {
-  margin-top: 8px;
-}
 .pill {
   display: inline-flex;
   align-items: center;
@@ -759,22 +750,91 @@ article {
 .pill.lilac {
   border-color: transparent;
 }
+/* Idea: one card each. Its comments are smaller bubbles nested inside. */
+.idea.card {
+  margin-top: 12px;
+}
+.ideaHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ideaHead h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ideaHead button {
+  flex-shrink: 0;
+  margin: -8px -8px 0 0;
+  color: var(--quiet);
+}
+.idea > .pill {
+  margin-top: 10px;
+}
+.idea > p {
+  margin: 10px 0 0;
+  white-space: pre-line;
+}
+.idea details {
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.idea summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.idea details p {
+  margin: 4px 0 0;
+  white-space: pre-line;
+}
 .idea .tools {
-  margin: 12px 0;
+  margin: 14px 0 0;
 }
 .comments {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
-  padding-top: 12px;
 }
-.comments small {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.comments p {
+.comment {
   display: flex;
-  flex-direction: column;
-  margin: 10px 0;
+  align-items: flex-start;
+  gap: 8px;
+}
+.face {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+}
+.comment p {
+  margin: 0;
+  min-width: 0;
+  padding: 6px 12px 8px;
+  border-radius: 4px 12px 12px;
+  background: var(--soft);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.comment b {
+  display: block;
+  color: var(--quiet);
+  font-size: 12px;
+}
+.comments .more {
+  justify-self: start;
+  padding: 0;
+  color: var(--quiet);
+  font-size: 13px;
 }
 .comments form button {
   flex-shrink: 0;

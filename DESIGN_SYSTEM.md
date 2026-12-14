@@ -71,6 +71,8 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **Switch** (`role="switch"`). An on/off setting for the row it sits in, with a short label. Use a checkbox to pick people from a list.
 - **Saved bar** (`.toast`). Graphite bar above the tab bar with the result and Undo, 10 seconds. The changed row (`.row.fresh`) is tinted mint meanwhile. Save at once and offer Undo instead of asking for a review first.
 - **Suggestion bar** (`.proposal`). Lilac row above a day: what, who, Review.
+- **Idea card** (`.idea.card`). One bordered card per idea: 18 px title, then who and which day, status label, details, Vote and Comment. A suggested change keeps its full-day list folded.
+- **Comment** (`.comment`). Always smaller than what it answers: initial, quiet name and a 14 px `--soft` bubble nested in the card under a hairline. Show the newest two, with "Show all". The text field appears after Comment is tapped.
 - **Conflict.** A peach notice inside the sheet: who changed it, what it is now, Keep mine or Use theirs. Never overwrite silently.
 
 ## Accessibility and quality bar
