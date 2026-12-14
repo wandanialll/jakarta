@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Server release: api.py from main fe9326e deployed, schema 5 to 6. Member removal and longer-lived suggestions are live. Backup, upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Ideas page: one card per idea, comments as smaller nested bubbles (newest two, then Show all), full-day list of a suggested change folded, shorter labels | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Stops: add, edit, remove or suggest one stop in a bottom sheet, saved at once with Undo; whole-day drafts, arrows and typed reasons removed. Suggestions now survive edits to other stops. Owner can remove a member (schema 6, API release pending). Members never see the sample wallet while the app loads, and the open wallet refreshes itself. Found along the way: suggestions used to vanish on any edit to their day | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py and ledger.py from main 1300306 deployed, schema 4 to 5. Shared wallet and idea delete are live. Backup, restore test and migration rehearsal done first; existing tables unchanged | claude/intelligent-faraday-04z8xy | Claude Code |

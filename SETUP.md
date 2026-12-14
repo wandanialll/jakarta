@@ -90,7 +90,7 @@ Ubuntu 24.04 in Singapore, DigitalOcean Droplet named jakarta. The owner control
 | --- | --- |
 | Static delivery | jakarta.timer checks main about every two minutes. jakarta.service builds as jakarta-build and switches /var/lib/jakarta/current. Build the frontend off-server. |
 | Caddy | /etc/caddy/Caddyfile. HTTPS serves static files and proxies /api/* to 127.0.0.1:8765. Local static health on 127.0.0.1:9080. API responses are private and uncompressed. HTTP/3 was disabled during Safari investigation. |
-| Member service | jakarta-api.service, restricted jakarta-api user, /opt/jakarta-api/api.py, ledger.py, initial-days.json and venv. One Uvicorn process. SQLite WAL in /var/lib/jakarta-api/members.sqlite. Live schema 5 (wallet and idea delete) since 14 December 2026. |
+| Member service | jakarta-api.service, restricted jakarta-api user, /opt/jakarta-api/api.py, ledger.py, initial-days.json and venv. One Uvicorn process. SQLite WAL in /var/lib/jakarta-api/members.sqlite. Live schema 6 (member removal) since 14 December 2026. |
 | Private configuration | /var/lib/jakarta-api/push.pem is a stable P-256 signing key. maps-browser-key in the same directory is the website-restricted browser key shared temporarily with Mana. Both are private files outside the release. Never include key values in git. |
 | Backups | jakarta-backup.timer runs daily. Seven AES-GCM snapshots under /var/lib/jakarta-api/backups/. The root-only 32-byte key is /etc/jakarta-private/snapshot. The key and snapshots are on this same machine. No off-host protection yet. |
 
