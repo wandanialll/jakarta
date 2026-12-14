@@ -1,5 +1,7 @@
 # How this repo works
 
+**Static AI trial:** The public chatbot contribution flow now uses the [trial review page](ai-trial.md), not GitHub issues. The GitHub handoff workflow below is retained as a legacy maintainer process. Trial proposals are local only.
+
 This repo is the single shared trip plan for people and AI assistants. Everything is plain text in Git, so every change is visible, attributed and reversible. The website is generated from the same files.
 
 ## Where the plan lives
