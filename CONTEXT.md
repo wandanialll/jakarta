@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | A place in Ideas has no day or time; an editor assigns them when adding it to the plan | It is only an idea at that point | Owner |
 | 2026-12-14 | Adding a place from Ideas uses the same form as Add stop | One way to enter a place, and nothing to retype | Owner |
 | 2026-12-14 | Change one stop at a time, saved at once with Undo; no whole-day drafts | Drafts were confusing and lost on reload | Owner, proposed by Claude Code |
 | 2026-12-14 | The owner can remove a member; their name stays on past entries | Shared costs and history must still add up | Owner, proposed by Claude Code |
@@ -526,6 +527,8 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Server release: api.py with ideas.place deployed before its UI, schema 6 to 7. Upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-14 | A place shared in Ideas needs no day or time. Editors give it both with Add to plan on its card, which then shows the day it is planned for (schema 7) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | New idea sheet has an Idea or Place toggle. Place uses the Add stop form plus a day, goes to a vote, and an editor adds it to the plan with one tap | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Add idea: the Smart Paste page with its separate preview and form is now one New idea sheet with two fields. Pasted text, trial links and JSON still fill it in | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py from main fe9326e deployed, schema 5 to 6. Member removal and longer-lived suggestions are live. Backup, upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
