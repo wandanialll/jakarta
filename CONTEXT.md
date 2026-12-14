@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Keep an audit PR for each change and let Codex merge its own tested PRs | Avoid routine manual merges | Owner via ChatGPT |
 | 2026-12-14 | Build a standalone personal workspace with pastel UI, public trip summaries and invited editing | Keep planning usable across chatbots and on iPhone | Owner via ChatGPT |
 | 2026-12-14 | Publish main on the Jakarta Droplet alongside GitHub Pages | Automatic deployment without a personal computer | Owner via ChatGPT |
 | 2026-12-13 | Monas tower in the 7–10 pm session; Saturday afternoon reordered (Istiqlal 4:15, Monas park 5:30, dinner on Sabang 6:15, tower 7:00, Grand Indonesia 8:30) | The tower is closed 4–7 pm; shopping after sunset suits the Sabbath | Owner, from Claude Code's checks |
@@ -508,6 +509,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
 | 2026-12-14 | Add application specifications and an isolated interactive prototype | chatgpt/jakarta-foundation | ChatGPT |
 | 2026-12-14 | Document automatic deployment to jakarta.wandanial.com and HTTPS checks | chatgpt/jakarta-deployment | ChatGPT |
 | 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |
@@ -814,3 +816,8 @@ Use pastel surfaces, voluntary voting, persistent profiles with trip overrides a
 See PRODUCT.md and ROADMAP.md for the specifications and prototype/ for the isolated review build. The live itinerary remains on the legacy publisher.
 ## Open questions
 Validate contributions on actual iPhones and agree on recovery before adding shared writes.
+
+## Preview deployment
+The owner requested persistent preview hosting on the existing Droplet. The prototype and catalogue use relative assets so the original itinerary remains at the site root. See ARCHITECTURE.md for release steps.
+
+The owner authorized Codex to merge its own checked pull requests. The PR remains the review and audit record.

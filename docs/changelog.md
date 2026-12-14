@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
 | 2026-12-14 | Add application specifications and an isolated interactive prototype | chatgpt/jakarta-foundation | ChatGPT |
 | 2026-12-14 | Document automatic deployment to jakarta.wandanial.com and HTTPS checks | chatgpt/jakarta-deployment | ChatGPT |
 | 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |

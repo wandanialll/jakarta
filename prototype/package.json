@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node seed.mjs && tsc --noEmit && vite build",
     "dev": "node seed.mjs && vite",
-    "test": "node --experimental-strip-types --test interpret.test.mjs"
+    "test": "node --experimental-strip-types --test interpret.test.mjs",
+    "preview:publish": "npm test && npm run build -- --base ./ && node publish.mjs"
   },
   "dependencies": {
     "@types/leaflet": "^1.9.23",

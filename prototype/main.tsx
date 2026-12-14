@@ -133,9 +133,23 @@ function Area({ day, open }: { day: number; open: (s: Stop) => void }) {
   );
 }
 function App() {
-  const [page, go] = useState("Home"),
+  const route = () =>
+    location.pathname.endsWith("/components/") ? "Components" : "Home";
+  const [page, setPage] = useState(route),
     [day, choose] = useState(0),
     [stop, select] = useState<Stop | null>(null);
+  const base = new URL("./", document.baseURI);
+  function go(target: string) {
+    const path = new URL(target === "Components" ? "components/" : "./", base)
+      .pathname;
+    if (location.pathname !== path) history.pushState(null, "", path);
+    setPage(target);
+  }
+  useEffect(() => {
+    const onBack = () => setPage(route());
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
   const [theme, setTheme] = useState(
     matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light",
   );

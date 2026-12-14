@@ -15,3 +15,9 @@ Build static assets in CI. Caddy serves them and forwards same-origin API reques
 Import YAML once with stable IDs and provenance. Compare all days, times, check notes and links before flipping reads. Then use database revisions for UI, context and exports. Retire duplicate editing paths and raw publication before introducing member content. Keep legacy contribution links readable. Use revision polling first. Queue offline operations in IndexedDB and reconcile in the foreground. Purge account caches on logout.
 
 Use OpenFreeMap via MapLibre for production mapping after provider review. Keep Google Places UI Kit opt-in and attributed. Verify storage and display rights before persisting results. Use independently sourced pins for shared plans. Never prefetch public OSM tiles for offline use.
+
+## Droplet preview
+
+Open /preview/ for the prototype or /preview/components/ for the catalogue. Both are public and use sample data. Do not enter real personal details. The preview has no shared storage. The noindex tag is advisory.
+
+For a preview release, run npm ci and npm run preview:publish from prototype/ on Node 24. Commit site/preview/ with the source changes. Remove superseded hashed assets after confirming neither entry references them. The existing Python publisher includes this directory on both hosts. Relative asset URLs also support the GitHub Pages project prefix. A merge to main publishes the checked-in bundle on the next successful timer run. Revert the source and bundle together to roll back.
