@@ -510,6 +510,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Separate invitation verification from passkey creation and identify failed steps | chatgpt/passkey-retry | ChatGPT |
 | 2026-12-14 | Add passkeys, private profiles, shared ideas and encrypted local snapshots to the Droplet preview | chatgpt/member-access | ChatGPT |
 | 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
 | 2026-12-14 | Add application specifications and an isolated interactive prototype | chatgpt/jakarta-foundation | ChatGPT |
@@ -775,26 +776,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-deployment.md -->
-
-# Automatic deployment
-- Assistant: ChatGPT · Date: 2026-12-14
-
-## Discussed
-Publish the itinerary at https://jakarta.wandanial.com/ independently of a personal computer. GitHub Pages remains available. Each origin has its own browser storage for proposals. Export proposals before switching sites.
-
-## Changed (files)
-The Droplet runs Caddy and a systemd timer. Every two minutes the timer checks the public main branch. A dedicated, unprivileged account builds changed revisions with Git, Python, PyYAML, Markdown and `scripts/build_site.py`. The service checks the rendered index, docs, contribution page, trip data and file types before switching the live directory. Keep secrets out of the repo because the site publishes raw files.
-
-Compare [revision.txt](https://jakarta.wandanial.com/revision.txt) with main. Check `systemctl list-timers jakarta.timer` and `journalctl -u jakarta.service` if behind. Run `systemctl start jakarta.service` to retry. The build script lives at `/usr/local/bin/jakarta-build`. Caddy serves `/var/lib/jakarta/current`. The previous successful release is retained after the next publication. For a durable rollback, revert the offending change through a reviewed PR.
-
-Verified HTTPS for the itinerary, four days of JSON data, contribution form, docs and llms.txt. A second build correctly skipped the unchanged revision. Updated decisions.md, docs/changelog.md and CONTEXT.md.
-
-## Open questions
-Should future contribution links use the new domain? The existing GitHub Pages links remain intact.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-foundation.md -->
 
 # Personal trip workspace
@@ -827,3 +808,18 @@ Keep the pastel preview and deploy on the existing Droplet with private storage 
 
 ## Open questions
 Plan separate recovery credentials and off-host backups. Shared itinerary editing, trip overrides and spending remain future work.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-passkey-retry.md -->
+
+# Passkey registration follow-up
+
+## Discussed
+A mobile user reported a load failure while creating a passkey. The exact cause is unconfirmed.
+
+## Changed
+prototype/members.tsx verifies invitations before a direct passkey tap. Updated backend/smoke.py, site/preview/, docs/changelog.md and CONTEXT.md. No schema changes.
+
+## Open questions
+Confirm enrollment on a physical iPhone. Revert the UI and bundle together if needed.

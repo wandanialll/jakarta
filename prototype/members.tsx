@@ -61,15 +61,57 @@ export function Access({ user }: { user: Member | null }) {
       setBusy(false);
     }
   }
+  const [ready, prepare] = useState<{
+    ticket: string;
+    options: Parameters<typeof startRegistration>[0]["optionsJSON"];
+    until: number;
+  } | null>(null);
   async function enter(join: boolean) {
+    if (!window.PublicKeyCredential)
+      throw Error(
+        "Open the original link directly in Safari or Chrome to use passkeys.",
+      );
+    if (join && ready && ready.until > Date.now()) {
+      prepare(null);
+      try {
+        const credential = await startRegistration({
+          optionsJSON: ready.options,
+        });
+        return finish(ready.ticket, credential);
+      } catch (e) {
+        throw Error(
+          "Your device didn’t complete passkey creation. Open the original link in Safari or Chrome and check your passkey provider. " +
+            (e instanceof Error ? e.message : ""),
+        );
+      }
+    }
     const { ticket, options } = await api(
       "begin",
       join ? { invite: code.trim().split("#invite=").pop(), name } : {},
-    );
-    const credential = join
-      ? await startRegistration({ optionsJSON: options })
-      : await startAuthentication({ optionsJSON: options });
-    await api("finish", { ticket, credential });
+    ).catch((e) => {
+      if (e instanceof TypeError)
+        throw Error(
+          "Couldn’t reach Jakarta to start. Check your connection and try again.",
+        );
+      throw e;
+    });
+    if (join) {
+      prepare({ ticket, options, until: Date.now() + 120000 });
+      message("Invitation verified. Tap Create passkey to continue.");
+      return;
+    }
+    await finish(ticket, await startAuthentication({ optionsJSON: options }));
+  }
+  async function finish(ticket: string, credential: object) {
+    try {
+      await api("finish", { ticket, credential });
+    } catch (e) {
+      if (e instanceof TypeError)
+        throw Error(
+          "Couldn’t confirm the passkey with Jakarta. Try signing in before registering again.",
+        );
+      throw e;
+    }
     location.reload();
   }
   return (
@@ -165,8 +207,13 @@ export function Access({ user }: { user: Member | null }) {
             <input
               type="password"
               autoComplete="off"
+              disabled={busy}
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => {
+                prepare(null);
+                message("");
+                setCode(e.target.value);
+              }}
             />
           </label>
           {code && (
@@ -175,16 +222,21 @@ export function Access({ user }: { user: Member | null }) {
                 Group display name
                 <input
                   maxLength={60}
+                  disabled={busy}
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    prepare(null);
+                    message("");
+                    setName(e.target.value);
+                  }}
                 />
               </label>
               <button
                 className="primary"
-                disabled={busy || !name.trim()}
+                disabled={busy || !name.trim() || !code.trim()}
                 onClick={() => run(() => enter(true))}
               >
-                Create passkey
+                {ready ? "Create passkey" : "Verify invitation"}
               </button>
             </>
           )}
