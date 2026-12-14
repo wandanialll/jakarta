@@ -71,7 +71,18 @@ def test(root):
             click(p, "Profile")
             return p
 
+        def steady(p):
+            """Nothing is wider than the screen, and no field is small enough
+            (under 16px) for an iPhone to zoom in and leave the page sliding."""
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            small = p.eval_on_selector_all(
+                "input:not([type=checkbox]),textarea,select",
+                "els => els.filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.outerHTML)",
+            )
+            assert not small, small
+
         a = join("A", url + "/preview/#invite=" + owner, 390)
+        steady(a)
         a.get_by_label("General constraints").fill("Private test")
         click(a, "Save profile")
         a.get_by_role("heading", name="Days", exact=True).wait_for()
@@ -574,6 +585,7 @@ def test(root):
         assert a.get_by_label("Place", exact=True).input_value() == "Sate Jaya Agung"
         assert a.get_by_label("Time", exact=True).count() == 0
         assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        steady(a)
         click(a, "Share with group")
         card().get_by_text("Place", exact=True).wait_for()
         assert "Sate Jaya Agung" not in names(saturday()["stops"])
@@ -590,6 +602,7 @@ def test(root):
         assert a.get_by_role("button", name="Add to Sat 9").is_disabled()
         a.get_by_label("Time", exact=True).fill("21:50")
         a.get_by_text("After Grand Indonesia").wait_for()
+        steady(a)
         click(a, "Add to Sat 9")
         card().get_by_text("In the plan · Sat 9").wait_for()
         assert card().get_by_role("button", name="Add to plan").count() == 0
@@ -672,6 +685,7 @@ def test(root):
         assert post(a, "wallet", fixed).ok
         click(a, "Wallet")
         a.get_by_label("What for").wait_for()
+        steady(a)
         # The open app catches up without a reload.
         a.get_by_role("checkbox", name="B", exact=True).wait_for(state="detached")
         a.goto(url + "/preview/components/")

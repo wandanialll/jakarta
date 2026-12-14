@@ -488,6 +488,8 @@ select {
   border-radius: var(--r-sm);
   color: inherit;
   font: inherit;
+  /* iPhones zoom the page, and leave it zoomed, for anything under 16px. */
+  font-size: 16px;
 }
 input:not([type="checkbox"]):focus,
 textarea:focus,
@@ -503,7 +505,6 @@ label {
 label input:not([type="checkbox"]),
 label textarea,
 label select {
-  font-size: 15px;
   font-weight: 400;
 }
 input[type="checkbox"] {

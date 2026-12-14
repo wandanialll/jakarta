@@ -60,7 +60,7 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **Row.** 56 px minimum, 8 px vertical padding, hairline above (none above the first). Order: time (44 px, tabular) → 28 px pastel icon tile or 34 × 40 date tile → title and `small` meta → trailing value, action or chevron.
 - **Segmented control** (`.tabs`). `--soft` track, selected item raised on `--panel`, or tinted with the day's pastel.
 - **Bottom tab bar** (phones). `--panel` with a hairline; the active item gets a lilac pill behind its icon.
-- **Fields.** Label above (13 / 600), 44 px input on `--panel`, 1 px `--field` border, radius 8, `--focus` border when focused.
+- **Fields.** Label above (13 / 600), 44 px input on `--panel`, 16 px text (iPhones zoom in on anything smaller and the page then slides sideways), 1 px `--field` border, radius 8, `--focus` border when focused.
 - **Balance card** (`.balance`). Mint when owed, peach when you owe, `--soft` when settled. Small label, large signed figure.
 - **Notice** (`.notice`). One short lilac line above a page for its mode, such as "Sample wallet · resets on refresh".
 - **Status label** (`.pill`). 6 px radius, icon or words plus colour: lilac open alternative, mint applied, outlined neutral.
