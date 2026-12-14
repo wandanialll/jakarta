@@ -523,6 +523,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Server release: api.py and ledger.py from main 1300306 deployed, schema 4 to 5. Shared wallet and idea delete are live. Backup, restore test and migration rehearsal done first; existing tables unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix list rows after the first being indented 8 px: a Profile button-spacing rule also matched row buttons. Smoke test now checks rows share one left edge | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Design system "Graphite + pastel, lean": new tokens (light and dark), sans-only type, flat buttons and fields, unboxed hairline lists, segmented day control in day colours, lilac active tab, 24-hour times, Home sections (Days, Budget, Ideas), wallet balance cards and shorter copy; DESIGN_SYSTEM.md rewritten. Fixes during the work: the `font: … inherit` shorthand is invalid and dropped button weights; field borders raised to 3:1 contrast | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet page: your position per currency, settle-up with Mark paid, add expense (equal, just me, custom; editable rupiah rate), entries with void; shared once the API is deployed, labelled sample until then; browser mirror of the ledger with parity tests; design system patterns | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -807,23 +808,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-claude-idea-delete.md -->
-
-# Delete ideas
-- Assistant: Claude Code  ·  Date: 2026-12-14
-## Discussed
-Owner: there is no way to delete an idea. Chosen: the author and the trip owner can delete; deleting removes the idea, its comments, votes and proposal row; itinerary days and revision history are untouched; activity lines stay (activity.idea has no foreign key, so "View ideas" just opens the list).
-## Changed (files)
-- backend/api.py: POST /api/ideas/{id}/delete (404 if gone, 403 unless author or owner, records "Deleted an idea"); ideas rows carry `mine`; /api/health returns `features: ["idea-delete"]`. No schema change (still 4), no new dependencies.
-- prototype/main.tsx, members.tsx: trash button with a native confirm on cards the viewer may delete; shown only when /api/health lists idea-delete, so the static release is safe before the API is deployed. Guests delete sample ideas locally.
-- backend/smoke.py: permissions, replay 404, anonymous 401, days and history unchanged after deleting an applied idea, UI delete, activity event; resets the shared-IP write limiter after the block.
-## Release
-Merging publishes only the static UI. The API needs the authorized operator (owner, DigitalOcean Web Console): back up, copy, replace /opt/jakarta-api/api.py with the reviewed file verified by SHA-256, restart jakarta-api, check /api/health shows idea-delete. Rollback: restore api.py.before-delete and restart; no schema change to undo.
-## Checks
-preview:publish and smoke pass. API not yet deployed at time of writing.
-
----
-
 <!-- file: notes/2026-12-14-claude-ideas-ui.md -->
 
 # Ideas page layout
@@ -838,6 +822,39 @@ Owner: the Ideas page UI is broken. Screenshots of the member view (mocked API) 
 preview:publish and smoke pass. Member view mocked at 390 light, 320 dark, 1280 light; guest view at the same widths; no horizontal overflow.
 ## Open questions
 Deleting ideas (author or owner; deletes comments, votes and open proposals, keeps itinerary history) needs an API release on the Droplet. See the next note.
+
+---
+
+<!-- file: notes/2026-12-14-claude-schema-5-release.md -->
+
+# Server release: schema 5
+
+14 December 2026, 15:08 UTC · Claude Code, run over SSH from the owner's laptop with the owner's approval
+
+## Deployed
+
+`api.py` and `ledger.py` from main 1300306, replacing the API from d2ddd81. No dependency, seed or backup script changes. `/api/health` now returns schema 5 with `idea-delete` and `wallet`.
+
+| File | SHA-256 |
+| --- | --- |
+| api.py | 0376e7108aea63733344b3b413a8923e65d61b2b984ccaba1dce8e2f1636637c |
+| ledger.py | 15e4316ab5c87e69f2ca4c0c3ddecb90b73b90907aba3353c3cb69150b2020cc |
+
+## Checks
+
+- Fresh encrypted backup, restored to a throwaway copy: integrity and foreign keys passed.
+- Migration rehearsed on that copy as the service user, twice. The copy was deleted afterwards.
+- Live: every schema 4 table had the same row count and content hash before and after. Only the two empty wallet tables were added.
+- Service active, no restarts or warnings. Plan, ideas, wallet and activity return 401 when signed out.
+
+## Rollback
+
+Root-only copies are in /root/jakarta-private-backups on the Droplet: the schema 4 API and encrypted snapshots from before and after the upgrade. Follow "Schema 5: wallet" in ARCHITECTURE.md. Wallet entries recorded since the release would exist only in the archive.
+
+## Not checked yet
+
+- The shared wallet and idea delete on a signed-in phone.
+- Backups and their key are still only on the Droplet. Off-host protection is open.
 
 ---
 
