@@ -61,7 +61,7 @@ Open the printed **local** link on that machine. Use localhost consistently for 
 
 ## Pull request checklist
 
-- Keep application code in prototype/ and backend/. Edit the source, then regenerate site/preview/. Review superseded assets against both entry HTML files. Keep the stable manifest identity, /preview/ scope and network-only navigation. Keep old manifest links compatible.
+- Keep application code in prototype/ and backend/. Edit the source, then regenerate site/preview/. Review superseded assets against both entry HTML files. Keep the stable manifest identity, /preview/ scope and network-first navigation (the worker answers from a kept copy only for members who turned it on, see ARCHITECTURE.md). Keep old manifest links compatible.
 - Test the requested change and failure paths. Run npm run preview:publish, python -m unittest discover -s backend -p 'test_*.py' and python backend/smoke.py. Verify mobile and desktop widths, light/dark mode, update dismissal, permissions and anonymous denial. Record actual device coverage separately.
 - Update docs/changelog.md, decisions.md when appropriate and notes/YYYY-MM-DD-assistant-topic.md. Run python scripts/build_context.py. For trip changes also update matching plan Markdown and data/trip.yaml. Keep private member edits out of those files.
 - Inspect git status and the staged diff for credentials and personal data. The static builder copies tracked and nonignored files into public raw output. Never run it over private files. It rewrites site/index.html. Test the staged tree in a disposable checkout instead.
@@ -92,7 +92,7 @@ Ubuntu 24.04 in Singapore, DigitalOcean Droplet named jakarta. The owner control
 | Caddy | /etc/caddy/Caddyfile. HTTPS serves static files and proxies /api/* to 127.0.0.1:8765. Local static health on 127.0.0.1:9080. API responses are private and uncompressed. HTTP/3 was disabled during Safari investigation. |
 | Member service | jakarta-api.service, restricted jakarta-api user, /opt/jakarta-api/api.py, ledger.py, initial-days.json and venv. One Uvicorn process. SQLite WAL in /var/lib/jakarta-api/members.sqlite. Live schema 7 (places in Ideas) since 14 December 2026. |
 | Private configuration | /var/lib/jakarta-api/push.pem is a stable P-256 signing key. maps-browser-key in the same directory is the website-restricted browser key shared temporarily with Mana. Both are private files outside the release. Never include key values in git. |
-| Backups | jakarta-backup.timer runs daily. Seven AES-GCM snapshots under /var/lib/jakarta-api/backups/. The root-only 32-byte key is /etc/jakarta-private/snapshot. The key and snapshots are on this same machine. No off-host protection yet. |
+| Backups | jakarta-backup.timer runs daily. Seven AES-GCM snapshots under /var/lib/jakarta-api/backups/. The root-only 32-byte key is /etc/jakarta-private/snapshot. The key and snapshots are on this same machine. The owner declined an off-host copy (15 December 2026). |
 
 ### Release procedure for the authorized operator
 

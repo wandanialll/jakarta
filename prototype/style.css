@@ -437,6 +437,28 @@ progress::-moz-progress-bar {
   opacity: 0.8;
 }
 
+/* Next stop, on Home during the trip. Takes the day's pastel. */
+.upNext {
+  border-radius: 16px;
+  padding: 18px;
+}
+.upNext .label {
+  color: inherit;
+}
+.upNext h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+}
+.upNext p {
+  margin: 6px 0 0;
+}
+.upNext .actions {
+  margin-top: 16px;
+}
+.upNext .actions button {
+  border-color: currentColor;
+}
+
 /* Segmented control: days and small mode switches. */
 .tabs {
   margin: 4px 0 20px;

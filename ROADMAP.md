@@ -11,4 +11,4 @@ Each row describes a test to pass before expanding scope. The January trip is a 
 | M2 · Travel | In airplane mode read Today and queue an edit. Reconnect once, surface collisions, preserve fixed stops and rendezvous, and open Google Maps online. Test local time, delays and optional Home Screen push. |
 | M3 · Finance and richer decisions | Reconcile split payments, rounded shares, historic FX and partial repayments. Verify receipt privacy. Test optional poll automation, charts and richer imports with real examples. |
 
-Before cutover decide account recovery, backup ownership, map quotas and how to retire legacy raw URLs. No group kitty or general chat. Real-device results must be recorded separately from browser emulation.
+Before cutover decide account recovery, map quotas and how to retire legacy raw URLs. No group kitty or general chat. Real-device results must be recorded separately from browser emulation.

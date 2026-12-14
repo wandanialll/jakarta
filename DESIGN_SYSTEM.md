@@ -4,7 +4,7 @@
 
 ## Principles
 
-1. **Lean.** Lists sit directly on the page with hairline dividers. Use a card only for something that must stand out: the Home banner, a wallet balance, a dialog.
+1. **Lean.** Lists sit directly on the page with hairline dividers. Use a card only for something that must stand out: the Home banner, the next stop, a wallet balance, a dialog.
 2. **Colour means something.** Neutral greys do the structural work. A pastel always marks a meaning (below) and is paired with words or an icon.
 3. **Few words.** Label, don't explain. One short line of help at most; put detail in the confirmation or a dialog. Prefer "Edit", "Paid", "Itinerary" over sentences.
 4. **One playful surface.** The illustrated peach banner on Home is the brand moment. Don't add more illustrations or gradients elsewhere.
@@ -70,6 +70,8 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **One form per thing.** A stop is always entered with `StopForm`, whichever sheet it sits in. Ask for a detail only when it's needed: a place in Ideas has no day or time until Add to plan. A sheet that covers two kinds starts with a segmented control (Idea or Place) and keeps what was typed when switching.
 - **Place field** (`.placeInput`). One input with Search Google inside it on the right.
 - **Switch** (`role="switch"`). An on/off setting for the row it sits in, with a short label. Use a checkbox to pick people from a list.
+- **Next stop card** (`.upNext`). One per page, on Home during the trip, in place of the banner. Filled with the day's pastel: label with the time left, 22 px time and name, then "Leave by" and how to get there, Details and Google Maps. Show "Leave by" only when the note clearly describes the way to that stop.
+- **No signal.** One lilac notice with the time of the saved copy. Hide what can't work instead of letting it fail.
 - **Saved bar** (`.toast`). Graphite bar above the tab bar with the result and Undo, 10 seconds. The changed row (`.row.fresh`) is tinted mint meanwhile. Save at once and offer Undo instead of asking for a review first.
 - **Suggestion bar** (`.proposal`). Lilac row above a day: what, who, Review.
 - **Idea card** (`.idea.card`). One bordered card per idea: 18 px title, then who and which day, status label, details, Vote and Comment. A suggested change keeps its full-day list folded.

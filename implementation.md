@@ -1,6 +1,6 @@
 # Jakarta implementation handoff
 
-Updated 14 December 2026 · [Repository](https://github.com/wandanialll/jakarta) · [Member app](https://jakarta.wandanial.com/preview/) · [Setup and release](SETUP.md)
+Updated 15 December 2026 · [Repository](https://github.com/wandanialll/jakarta) · [Member app](https://jakarta.wandanial.com/preview/) · [Setup and release](SETUP.md)
 
 **Start here, Claude or Codex.** Read AGENTS.md, README.md, todo.md, decisions.md and recent notes. Check open PRs and the latest main before claiming work. This document is a snapshot of PRs #6–11 and the setup handoff. Update it as features ship. Product intent lives in PRODUCT.md, ROADMAP.md, DESIGN_SYSTEM.md, AI_INTEROP.md, SECURITY.md and DATA_MODEL.md. Some describe future capabilities. Verify the code before assuming one exists.
 
@@ -16,7 +16,8 @@ The field trial is 8–11 January 2027 in Asia/Jakarta. Jakarta is a standalone 
 | Phone-approved sign-in and revocable browser sessions | PR #9, /api/pair/* and /api/devices | User confirmed laptop login works. Approval requires a fresh passkey. Never send invitation links or pairing codes to collaborators. |
 | Editor grants, protected commitments, day alternatives, stale edit checks and restore | prototype/shared.tsx, PR #10 | One stop is added, edited or removed at a time and saved at once with Undo; there is no whole-day draft. prototype/stops.ts re-applies the change to the latest day and stops if that stop changed. Member polling runs every 12 seconds while visible. History records the author and reason. |
 | Suggestions, comments, votes, stop support and concerns | main.tsx, stopVote.tsx, backend/api.py | The author or owner can delete an idea (comments, votes and proposal go; days and history stay). Delete shows only when /api/health lists idea-delete. Votes never block publication. Changes to a stop reset its votes. Owners must explicitly confirm protected changes. |
-| Activity feed and optional push, installable app and update prompt | activity.tsx, prototype/public/, PR #11 | Generic push alerts for other members, recent 60 events in feed. Browser sessions own subscriptions. No offline data cache yet. |
+| Activity feed and optional push, installable app and update prompt | activity.tsx, prototype/public/, PR #11 | Generic push alerts for other members, recent 60 events in feed. Browser sessions own subscriptions. |
+| Today and offline reading | today.tsx, clock.ts, offline.ts, public/sw.js | During 8–11 January (Jakarta time) Home shows the next stop, when to leave and the rest of the day. Opt-in per device: stop details only, read only, deleted on sign-out or removal. Tested with the server stopped in Chrome and WebKit, not yet on a real phone. No offline edits. |
 | Google Places | place.tsx, /api/maps | One place field: typed words are the stop name, opt-in Search Google links only the place ID (adapted from Mana). Search Google finds and verifies a location in the editor ("Verified on Google", Remove). The stop's Google Maps button opens the place ID (free). No in-app Google cards. Only Search Google is billed, against 1,000 free requests a month. All UI Kit content is pastel-tokened and never stored. Failures name the cause using Google's free IDs-only check. Persist an ID and traveller-written label. A linked listing is not proof of availability, hours or booking. Manual entry stays available. |
 | Wallet and AI trial | wallet.tsx, ledger.ts, backend/ledger.py, main.tsx, interpret.ts, docs/ai-trial.md | Shared wallet (schema 5) is live for signed-in members since 14 December 2026; guests see a labelled sample. Multiple payers and itemised bills exist in the engine and API but not yet in the form. Ideas are shared from a two-field sheet (ideas.tsx); pasted text, trial fragments and basic JSON fill it in. No v2 plan writes. |
 
@@ -52,13 +53,16 @@ Automated evidence so far includes a clean static publish, schema upgrades, encr
 ### 3. Account and data durability
 
 - [ ] Allow multiple passkeys with reauthentication, named credentials, single-use hashed recovery codes, lost-device revocation and last-credential safeguards. Exercise owner recovery in staging.
-- [ ] Decide off-host encrypted backup ownership, key escrow, retention and restore drills. Protect the VAPID key separately. Current snapshots and keys share one Droplet. Inspect memory, disk and error rates before adding heavy jobs.
+- Off-host backups were declined by the owner on 15 December 2026. Snapshots and keys share one Droplet; don't propose this again unless asked.
+- [ ] Inspect memory, disk and error rates before adding heavy jobs.
 - [ ] Before a second trip, scope membership, roles, profiles, invites, sessions, writes, ideas, histories, reactions, notifications and exports by trip. Test cross-trip ID substitution. Add reusable defaults with per-trip overrides, explicit clearing and consent for constraint visibility.
 
 ### 4. Travel mode, decisions and interoperability
 
-- [ ] Today view in local time, next stop, meeting points, subgroup plans, duration, fixed windows and travel buffers. Show timing conflicts, route and cost differences before applying alternatives. Allow manual delays without silently moving protected stops.
-- [ ] Add opt-in offline reads first. Later queue typed operations in IndexedDB by account and trip, use stable submission IDs, recheck permissions and revisions on reconnect, surface conflicts and purge on logout. Keep the application shell updateable. Never cache sensitive responses indiscriminately or bulk-download public OSM tiles.
+- [x] Today view in local time with the next stop and when to leave.
+- [ ] Meeting points, subgroup plans, duration, fixed windows and travel buffers. Show timing conflicts, route and cost differences before applying alternatives. Allow manual delays without silently moving protected stops.
+- [x] Opt-in offline reads.
+- [ ] Later queue typed operations in IndexedDB by account and trip, use stable submission IDs, recheck permissions and revisions on reconnect, surface conflicts and purge on logout. Keep the application shell updateable. Never cache sensitive responses indiscriminately or bulk-download public OSM tiles.
 - [ ] Give suggestion authors collaborator controls, deadlines, optional polls with explicit choices, and preserved decision tallies. Add quiet hours, event preferences, more specific activity links, delivery diagnostics and a feed retention policy.
 - [ ] Complete AI_INTEROP.md trials with real phones and ordinary chatbots. Public context must exclude private member data. Add a validated v2 preview, operation-level diffs, authentication continuity, stale handling and receipts. Opening a link must never write. Keep paste as fallback.
 - [ ] Decide whether to promote /preview/ and how to publish a reviewed public projection. Preserve existing links, manifest identity, passkey origin and private data boundaries. Review duplicate raw publication before cutover.
