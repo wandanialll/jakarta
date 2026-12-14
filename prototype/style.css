@@ -547,16 +547,6 @@ article {
 .placeSearch button {
   flex-shrink: 0;
 }
-/* A status with an action: pastel surface, text and icon, 44 px control. */
-.chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: 8px 0;
-  padding: 0 0 0 14px;
-  border-radius: 24px;
-}
 .checkBuild {
   margin-top: 24px;
 }
@@ -586,11 +576,11 @@ article {
     padding: 0 6px;
   }
 }
-.chip a {
+.lookup .between span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: inherit;
-  font-weight: 600;
+  gap: 8px;
+}
+.lookup .between button {
+  flex-shrink: 0;
 }
