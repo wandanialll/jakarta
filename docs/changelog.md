@@ -23,3 +23,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 | 2026-12-13 | Running the site build locally filled the template, and the filled page was committed | Would have stopped later builds from refreshing the page | Caught before merge; template restored; the script now refuses to fill an already-filled page |
 | 2026-12-13 | A batch edit stopped partway because the data file's wording differed from the Markdown | Plan and data briefly out of step on one branch | Re-applied each edit with a check that the text exists; both now match |
 | 2026-12-13 | Two assumptions made during setup: trip year 2027, 4 travellers | Unconfirmed | Listed in `notes/2026-12-13-claude-repo-setup.md`; still to confirm |
+
+## 2026-12-14 — Static AI trial
+
+- Added local contribution review and URL-fragment protocol, updated public AI instructions. No changes to trip data; no shared write service yet.
