@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Remove the itinerary row previews added in #16 (source and bundle reverted together) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Compact Google preview under linked stops in the itinerary, loaded near the screen, members only | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Merge the stop name and Google search into one place field; remove "Maps linked" from stop rows; Google card in the stop sheet only on request | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Claude Code may merge its own tested PRs | #13 | Claude Code |

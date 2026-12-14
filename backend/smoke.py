@@ -339,8 +339,7 @@ def test(root):
         google.maps.importLibrary=async()=>({
           PlaceSearchElement: class {constructor(){const box=document.createElement("gmp-place-search");setTimeout(()=>{const q=[...box.children].find(c=>c.textQuery)?.textQuery;if(q==="Broken")return box.dispatchEvent(new Event("gmp-error"));const b=document.createElement("button");b.innerText="Mock result for "+q;b.onclick=()=>box.dispatchEvent(Object.assign(new Event("gmp-select"),{place:{id:"ChIJLocalExample"}}));box.append(b);box.dispatchEvent(new Event("gmp-load"))});return box}},
           PlaceTextSearchRequestElement: class {constructor(o){return Object.assign(document.createElement("div"),o)}},
-          PlaceDetailsElement: class {constructor(){return document.createElement("gmp-place-details")}},
-          PlaceDetailsCompactElement: class {constructor(){return document.createElement("gmp-place-details-compact")}}
+          PlaceDetailsElement: class {constructor(){return document.createElement("gmp-place-details")}}
         });
         google.maps.__ib__();
         """,
@@ -369,27 +368,12 @@ def test(root):
         # The traveller's words stay the name; only the ID is linked.
         assert place.input_value() == "Grand Indonesia"
         assert (
-            a.locator(".lookup gmp-place-details-place-request").get_attribute("place")
+            a.locator("gmp-place-details-place-request").get_attribute("place")
             == "ChIJLocalExample"
         )
         click(a, "Remove the Google Maps place")
         a.get_by_text("Saved as typed.").wait_for()
-        # Save a linked stop: its itinerary row shows Google's compact strip.
-        click(a, "Search Google")
-        click(a, "Mock result for Grand Indonesia")
-        a.get_by_label("Time in Jakarta").fill("23:30")
-        a.get_by_label("Reason for change").fill("Late shopping")
-        click(a, "Add to itinerary")
-        a.get_by_text("Day saved to the group itinerary.").wait_for()
-        a.reload()
-        click(a, "Itinerary")
-        preview = a.locator(
-            ".placePreview:has([place=ChIJLocalExample]) gmp-place-details-compact"
-        )
-        preview.scroll_into_view_if_needed()
-        preview.wait_for(state="attached")
-        assert a.locator(".placePreview gmp-place-name").count() == 0
-        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        click(a, "Discard draft")
         a.route(
             "**/preview/?stale=1",
             lambda r: r.fulfill(
