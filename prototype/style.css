@@ -852,7 +852,7 @@ article {
   opacity: 0.75;
   margin: 0;
 }
-article > button + button {
+article > button:not(.row) + button:not(.row) {
   margin-left: 8px;
 }
 .balance strong {
