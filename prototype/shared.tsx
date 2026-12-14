@@ -1,4 +1,4 @@
-import { PlaceLookup } from "./place";
+import { PlaceField } from "./place";
 import type { Counts } from "./stopVote";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -381,18 +381,7 @@ export function DayEditor({
                 </div>
                 {active === s.id && (
                   <>
-                    <label>
-                      Place
-                      <input
-                        value={s.name}
-                        maxLength={100}
-                        onChange={(e) => patch({ name: e.target.value })}
-                      />
-                    </label>
-                    <PlaceLookup
-                      id={s.placeId}
-                      choose={(placeId) => patch({ placeId })}
-                    />
+                    <PlaceField name={s.name} id={s.placeId} change={patch} />
                     <label>
                       Time in Jakarta
                       <input
