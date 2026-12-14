@@ -45,7 +45,10 @@ export async function api(path: string, data?: object) {
   const result = await r.json().catch(() => {
     throw Error("Member service unavailable. Try again later.");
   });
-  if (!r.ok) throw Error(result.detail || "Please try again.");
+  if (!r.ok)
+    throw Object.assign(Error(result.detail || "Please try again."), {
+      status: r.status,
+    });
   return result;
 }
 export function Access({ user }: { user: Member | null }) {
@@ -132,7 +135,7 @@ export function Access({ user }: { user: Member | null }) {
         <>
           {user.role === "owner" && (
             <>
-              <p>Each private link works once and expires after 24 hours.</p>
+              <p>Links work once, for 24 hours.</p>
               <button
                 disabled={busy}
                 onClick={() =>
@@ -469,7 +472,7 @@ export function PhoneAccess({ user }: { user: Member | null }) {
           </button>
           {user && (
             <>
-              <p>Active browser sessions · Device names are estimates.</p>
+              <p>Where you’re signed in</p>
               {devices.map((d) => (
                 <div key={d.ref}>
                   <b>

@@ -35,7 +35,7 @@ export function StopVote({
   }
   return (
     <div>
-      <h3>How does this stop work for you?</h3>
+      <h3>Does this work for you?</h3>
       <div className="tools">
         <button
           className="mint"
@@ -54,10 +54,8 @@ export function StopVote({
           Concern · {counts?.no || 0}
         </button>
       </div>
-      <p>
-        Advisory only. Tap again to withdraw. Changes to this stop reset votes.
-      </p>
-      <p role="status">{msg}</p>
+      <small>Changing the stop resets these.</small>
+      {msg && <p role="status">{msg}</p>}
     </div>
   );
 }

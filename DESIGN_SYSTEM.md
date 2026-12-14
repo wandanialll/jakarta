@@ -66,6 +66,12 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **Status label** (`.pill`). 6 px radius, icon or words plus colour: lilac open alternative, mint applied, outlined neutral.
 - **Verified line.** A quiet check-mark line with a Remove button for a linked external record, such as a Google-verified location.
 - **Dialog.** `--panel`, radius 16, 20 px padding.
+- **Sheet** (`.sheet`). A dialog for one task. On phones it rises from the bottom, full width, top corners 20 px. Title and Close on top, `.actions` at the end: red Remove or an outlined action left, one primary filling the rest. The primary says what happens ("Add to Fri 8"). Closing asks first only if something was typed.
+- **Place field** (`.placeInput`). One input with Search Google inside it on the right.
+- **Switch** (`role="switch"`). An on/off setting for the row it sits in, with a short label. Use a checkbox to pick people from a list.
+- **Saved bar** (`.toast`). Graphite bar above the tab bar with the result and Undo, 10 seconds. The changed row (`.row.fresh`) is tinted mint meanwhile. Save at once and offer Undo instead of asking for a review first.
+- **Suggestion bar** (`.proposal`). Lilac row above a day: what, who, Review.
+- **Conflict.** A peach notice inside the sheet: who changed it, what it is now, Keep mine or Use theirs. Never overwrite silently.
 
 ## Accessibility and quality bar
 

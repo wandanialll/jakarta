@@ -14,9 +14,9 @@ import {
 } from "./ledger";
 
 /*
- * Wallet (docs/wallet-contract.md). Shared mode once /api/health lists
- * "wallet"; until then, and for guests, a labelled sample on the same
- * arithmetic (ledger.ts mirrors backend/ledger.py).
+ * Wallet (docs/wallet-contract.md). Members share one through the API. Guests
+ * get a labelled sample on the same arithmetic (ledger.ts mirrors
+ * backend/ledger.py).
  */
 
 const today = () =>
@@ -76,29 +76,41 @@ const SAMPLE: Entry[] = [
 
 export type Wallet = ReturnType<typeof useWallet>;
 
-export function useWallet(user: Member | null) {
-  const [shared, enable] = useState(false),
-    [book, set] = useState<Book>(),
+export function useWallet(user: Member | null, open: boolean) {
+  // Members always use the shared wallet; the sample is for guests only.
+  const shared = !!user;
+  const [book, set] = useState<Book>(),
     [local, keep] = useState<Entry[]>(SAMPLE),
     [error, warn] = useState(""),
-    [busy, wait] = useState(false);
-  useEffect(() => {
-    if (!user) return;
-    fetch("/api/health", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((h) => enable(!!h.features?.includes("wallet")))
-      .catch(() => {});
-  }, []);
+    [busy, wait] = useState(false),
+    [offline, failed] = useState(false);
+  const seq = useRef(0);
   async function load() {
     if (!shared) return;
+    const n = ++seq.current;
     try {
-      set(await api("wallet"));
-      warn("");
-    } catch (e) {
-      warn(e instanceof Error ? e.message : String(e));
+      const b = await api("wallet");
+      if (n !== seq.current) return;
+      set(b);
+      failed(false);
+    } catch {
+      if (n === seq.current) failed(true);
     }
   }
-  useEffect(() => void load(), [shared]);
+  // Keep up with everyone else's entries while the page is open.
+  useEffect(() => {
+    void load();
+    if (!shared || !open) return;
+    const again = () => {
+      if (!document.hidden) void load();
+    };
+    const id = setInterval(again, 12000);
+    window.addEventListener("focus", again);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("focus", again);
+    };
+  }, [open]);
   const sample = useMemo(
     () =>
       localBook(
@@ -156,6 +168,7 @@ export function useWallet(user: Member | null) {
     shared,
     book: shared ? book : sample,
     error,
+    offline,
     busy,
     write,
   };
@@ -183,7 +196,11 @@ export function WalletPage({
   if (!b)
     return (
       <article>
-        <p role="status">{w.error || "Loading wallet…"}</p>
+        <p role="status">
+          {w.offline
+            ? "Couldn’t load the wallet. Trying again…"
+            : "Loading wallet…"}
+        </p>
       </article>
     );
   const spent = b.spending_myr / 100;
@@ -192,6 +209,7 @@ export function WalletPage({
       {!w.shared && (
         <p className="notice lilac">Sample wallet · resets on refresh</p>
       )}
+      {w.offline && <p role="alert">Offline. Amounts may be out of date.</p>}
       <Positions b={b} />
       <article>
         <h2 className="label section">Your spending</h2>
@@ -300,7 +318,9 @@ type Mode = "equal" | "me" | "custom";
 
 function AddExpense({ w }: { w: Wallet }) {
   const b = w.book!;
-  const everyone = b.people.map((p) => p.id);
+  // People taken off the trip keep their old entries but join no new ones.
+  const people = b.people.filter((p) => !p.removed);
+  const everyone = people.map((p) => p.id);
   const [label, setLabel] = useState(""),
     [amount, setAmount] = useState(""),
     [cur, setCur] = useState<Cur>("IDR"),
@@ -409,7 +429,7 @@ function AddExpense({ w }: { w: Wallet }) {
         <label>
           Paid by
           <select value={payer} onChange={(e) => setPayer(e.target.value)}>
-            {b.people.map((p) => (
+            {people.map((p) => (
               <option key={p.id} value={p.id}>
                 {name(b, p.id)}
               </option>
@@ -437,7 +457,7 @@ function AddExpense({ w }: { w: Wallet }) {
             ))}
           </div>
           {mode === "equal" &&
-            b.people.map((p) => (
+            people.map((p) => (
               <label className="row" key={p.id}>
                 <input
                   type="checkbox"
@@ -455,7 +475,7 @@ function AddExpense({ w }: { w: Wallet }) {
               </label>
             ))}
           {mode === "custom" &&
-            b.people.map((p) => (
+            people.map((p) => (
               <label className="row" key={p.id}>
                 <span className="grow">{name(b, p.id)}</span>
                 <input
@@ -485,10 +505,7 @@ function AddExpense({ w }: { w: Wallet }) {
               inputMode="decimal"
               onChange={(e) => setRate(e.target.value.trim())}
             />
-            <small>
-              Trip rate {TRIP_RATE} ({fx.as_of}). Change it if your money
-              changer gave a different rate. Saved with this expense.
-            </small>
+            <small>Trip rate. Change it if you got a different one.</small>
           </label>
         )}
         {amount && label && problem && <p role="alert">{problem}</p>}

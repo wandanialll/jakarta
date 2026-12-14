@@ -47,3 +47,11 @@ Google Maps JavaScript, Places (New) and Places UI Kit must allow the Jakarta or
 ## Schema 5: wallet
 
 Deploy api.py and ledger.py together; no new dependencies. Back up and keep a separate encrypted copy before restarting, because the migration runs at startup. It adds wallet_entries (one row per expense or repayment: creator, kind, JSON body with payers, shares, label, date and rate snapshot, revision, void) and wallet_submissions (submission ID, actor, fingerprint, first result) for idempotent retries. Existing tables are untouched. Reads are filtered to each entry's participants with no owner exception, and wallet writes never create activity or push events. /api/health lists `wallet` so the UI enables the shared wallet only on this API. To roll back, stop the service, take a fresh backup, archive the schema 5 database with WAL privately, and on a working copy drop wallet_submissions and wallet_entries in a transaction and set user_version=4. Verify integrity, install it and restart the schema 4 API. Wallet entries recorded since the release exist only in the archive.
+
+## Schema 6: member removal
+
+Adds members.removed (0 or 1) and nothing else. POST /api/members/remove (owner only, never the owner) deletes the person's passkeys, sessions (with push subscriptions), pending phone approvals, editor grant, votes and stop reactions, and clears their private profile fields. The row stays, so ideas, comments, history and wallet entries keep the name. New expenses can't include a removed person; repayments to or from them can. /api/health lists `member-remove`. Removal can't be undone; the person needs a new invitation and joins as a new member.
+
+This release also re-applies open proposals to the latest day when they are read or applied. A proposal retires only when its own stop changed, its time is taken or it would change nothing.
+
+Back up and keep a separate encrypted copy before restarting. To roll back, stop the service, take a fresh backup, archive the schema 6 database with WAL privately, and on a working copy run `ALTER TABLE members DROP COLUMN removed` (SQLite 3.35+) and set user_version=5 in a transaction. Verify integrity, install it and restart the schema 5 API. Removed people stay locked out, because their passkeys are gone, but reappear in member lists.

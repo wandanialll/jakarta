@@ -1,5 +1,5 @@
 /// <reference types="google.maps" />
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, Search } from "lucide-react";
 import { api } from "./members";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
@@ -209,6 +209,56 @@ export function mapsLink(name: string, id: string) {
   );
 }
 
+function PlaceInput({
+  name,
+  type,
+  search,
+  label = "Place",
+}: {
+  name: string;
+  type: (name: string) => void;
+  search: () => void;
+  label?: string;
+}) {
+  const id = useId();
+  return (
+    <>
+      <label htmlFor={id}>{label}</label>
+      <div className="placeInput">
+        <input
+          id={id}
+          value={name}
+          maxLength={100}
+          enterKeyHint="search"
+          placeholder="Name or address"
+          onChange={(e) => type(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            search();
+          }}
+        />
+        <button
+          type="button"
+          aria-label="Search Google"
+          disabled={!name.trim()}
+          onClick={search}
+        >
+          <Search size={16} /> Google
+        </button>
+      </div>
+    </>
+  );
+}
+const Verified = ({ remove }: { remove: () => void }) => (
+  <p className="verified">
+    <Check size={15} /> Verified on Google ·{" "}
+    <button type="button" onClick={remove}>
+      Remove
+    </button>
+  </p>
+);
+
 /**
  * The stop's place: one field. Typed words are the stop's name. Search Google
  * (opt-in, per tap) shows results for those words; picking one keeps the words
@@ -228,56 +278,29 @@ export function PlaceField({
     [picked, pick] = useState(false);
   const { msg, say, fail } = useGoogleStatus(!!asked);
   const query = name.trim();
+  function search() {
+    if (!query) return;
+    ask(query === asked ? query + " " : query);
+    pick(false);
+  }
   return (
     <div className="lookup">
-      <form
-        className="placeSearch"
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (query) {
-            ask(query === asked ? query + " " : query);
-            pick(false);
-          }
-        }}
-      >
-        <label className="grow">
-          Place
-          <input
-            value={name}
-            maxLength={100}
-            enterKeyHint="search"
-            placeholder="Name or address"
-            onChange={(e) => change({ name: e.target.value })}
-          />
-        </label>
-        <button className="blue" type="submit" disabled={!query}>
-          <Search size={16} /> Search Google
-        </button>
-      </form>
+      <PlaceInput
+        name={name}
+        type={(name) => change({ name })}
+        search={search}
+      />
       {id ? (
-        <p className="between">
-          <span>
-            <Check size={16} /> Location verified on Google
-          </span>
-          <button
-            onClick={() => {
-              change({ placeId: undefined });
-              pick(false);
-            }}
-          >
-            Remove
-          </button>
-        </p>
+        <Verified
+          remove={() => {
+            change({ placeId: undefined });
+            pick(false);
+          }}
+        />
       ) : (
-        !asked && (
-          <p>
-            Search Google to find and verify the location. Your words go to
-            Google only when you search.
-          </p>
-        )
+        !asked && <small>Nothing goes to Google until you search.</small>
       )}
-      {id && picked && <p>Name it the way your group says it.</p>}
+      {id && picked && <small>Name it the way your group says it.</small>}
       {asked && msg && <p role="status">{msg}</p>}
       {asked && (
         <>
@@ -291,7 +314,9 @@ export function PlaceField({
               pick(true);
             }}
           />
-          <button onClick={() => ask("")}>Keep as typed</button>
+          <button type="button" onClick={() => ask("")}>
+            Keep as typed
+          </button>
         </>
       )}
     </div>
@@ -317,33 +342,14 @@ export function PlaceLookupSamples() {
   return (
     <div className="lookup">
       <h2>Place field</h2>
-      <form className="placeSearch" onSubmit={(e) => e.preventDefault()}>
-        <label className="grow">
-          Place
-          <input value={name} onChange={(e) => type(e.target.value)} />
-        </label>
-        <button className="blue" type="submit" disabled={!name.trim()}>
-          <Search size={16} /> Search Google
-        </button>
-      </form>
-      <p className="between">
-        <span>
-          <Check size={16} /> Location verified on Google
-        </span>
-        <button>Remove</button>
-      </p>
-      <form className="placeSearch" onSubmit={(e) => e.preventDefault()}>
-        <label className="grow">
-          Place · long text
-          <input
-            readOnly
-            value="Jalan Haji Agus Salim, Kebon Sirih, Menteng, Central Jakarta City"
-          />
-        </label>
-        <button className="blue" type="submit" disabled>
-          <Search size={16} /> Search Google
-        </button>
-      </form>
+      <PlaceInput name={name} type={type} search={() => {}} />
+      <Verified remove={() => {}} />
+      <PlaceInput
+        label="Place · long text"
+        name="Jalan Haji Agus Salim, Kebon Sirih, Menteng, Central Jakarta City"
+        type={() => {}}
+        search={() => {}}
+      />
       {states.map(([label, text]) => (
         <p key={label}>
           <b>{label}</b> · {text}

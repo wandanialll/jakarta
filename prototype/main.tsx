@@ -1,7 +1,17 @@
 import { Activity, Updates } from "./activity";
 import { StopVote } from "./stopVote";
 import { PlaceLookupSamples, mapsLink } from "./place";
-import { DayEditor, Editors, usePlan } from "./shared";
+import {
+  DayPlan,
+  Members,
+  saveStop,
+  StopSamples,
+  StopSheet,
+  usePlan,
+  type Op,
+  type Target,
+} from "./shared";
+import { Clash, inverse } from "./stops";
 import {
   Access,
   PhoneAccess,
@@ -29,6 +39,8 @@ import {
   Utensils,
   MapPin,
   ChevronRight,
+  LockKeyhole,
+  Pencil,
   ExternalLink,
   X,
   Heart,
@@ -75,6 +87,7 @@ export function hhmm(t: string) {
 type Stop = (typeof days)[number]["stops"][number] & {
   id?: string;
   placeId?: string;
+  fixed?: boolean;
 };
 function direction(s: Stop) {
   if (s.placeId) return mapsLink(s.name, s.placeId);
@@ -89,9 +102,11 @@ function icon(s: Stop) {
     ? Plane
     : /station/i.test(s.name)
       ? TrainFront
-      : /residence/i.test(s.name)
+      : /residence|hotel/i.test(s.name)
         ? Hotel
-        : /nasi|dinner|pagi sore|food/i.test(s.name)
+        : /nasi|sate|dinner|lunch|breakfast|supper|pagi sore|food|kopi|coffee|caf[eé]|resto|warung/i.test(
+              s.name,
+            )
           ? Utensils
           : MapPin;
 }
@@ -159,10 +174,7 @@ function Area({ items, open }: { items: Stop[]; open: (s: Stop) => void }) {
   return (
     <>
       <div className="map" ref={ref} />
-      <p>
-        Approximate pins for known places. Repeated stops overlap. Use the list
-        for directions.
-      </p>
+      <p>Pins are approximate. Use the list for directions.</p>
     </>
   );
 }
@@ -213,7 +225,7 @@ function App({ user }: { user: Member | null }) {
           },
         ],
   );
-  const wallet = useWallet(user);
+  const wallet = useWallet(user, page === "Wallet");
   const [notice, notify] = useState(""),
     [busy, working] = useState(false);
   const nonce = useRef("");
@@ -240,12 +252,16 @@ function App({ user }: { user: Member | null }) {
     }
   }, [page]);
   // Delete appears only once the member API supports it (see /api/health).
-  const [deletable, allowDelete] = useState(!user);
+  const [deletable, allowDelete] = useState(!user),
+    [removable, allowRemove] = useState(false);
   useEffect(() => {
     if (user)
       fetch("/api/health", { cache: "no-store" })
         .then((r) => r.json())
-        .then((h) => allowDelete(!!h.features?.includes("idea-delete")))
+        .then((h) => {
+          allowDelete(!!h.features?.includes("idea-delete"));
+          allowRemove(!!h.features?.includes("member-remove"));
+        })
         .catch(() => {});
   }, []);
   function remove(idea: Idea) {
@@ -285,6 +301,48 @@ function App({ user }: { user: Member | null }) {
       ) ?? local,
     [shared.data, local],
   );
+  // One stop at a time: a sheet to change it, then a bar to take it back.
+  const [target, aim] = useState<Target | null>(null),
+    [toast, tell] = useState<{ text: string; day?: number; op?: Op } | null>(
+      null,
+    );
+  const owner = user?.role === "owner";
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => tell(null), 10000);
+    return () => clearTimeout(id);
+  }, [toast]);
+  const fresh =
+    toast?.op && toast.op.kind !== "remove" && toast.day === day
+      ? toast.op.now.id
+      : "";
+  function changed(day: number, op: Op) {
+    const what = {
+      add: "Added to ",
+      edit: "Saved · ",
+      remove: "Removed from ",
+    };
+    tell({ text: what[op.kind] + dates[day], day, op });
+  }
+  async function undo() {
+    if (!toast?.op) return;
+    const { op, day } = toast;
+    tell({ text: "Undoing…" });
+    try {
+      await saveStop(day!, inverse(op), { owner, agreed: true });
+      tell({ text: "Undone" });
+    } catch (e) {
+      tell({
+        text:
+          e instanceof Clash
+            ? "Someone changed it since. See History."
+            : e instanceof Error
+              ? e.message
+              : "Couldn’t undo. See History.",
+      });
+    }
+    await shared.sync();
+  }
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (stop) dlg.current?.showModal();
@@ -293,6 +351,8 @@ function App({ user }: { user: Member | null }) {
     window.scrollTo(0, 0);
     toggle(false);
   }, [page, day]);
+  const live = shared.data?.days[day].stops.find((s) => s.id === stop?.id),
+    mayEdit = !!shared.data?.edit && (owner || !live?.fixed);
   const steps = plans[day],
     alt = alts[day] || steps,
     total = (wallet.book?.spending_myr ?? 0) / 100;
@@ -314,7 +374,11 @@ function App({ user }: { user: Member | null }) {
     return items.map((s, i) => {
       const Icon = icon(s);
       return (
-        <button className="row" key={s.time + i} onClick={() => select(s)}>
+        <button
+          className={"row" + (s.id && s.id === fresh ? " fresh" : "")}
+          key={s.id ?? s.time + i}
+          onClick={() => select(s)}
+        >
           <span className="time">{hhmm(s.time)}</span>
           <span
             className={
@@ -334,7 +398,17 @@ function App({ user }: { user: Member | null }) {
           </span>
           <span className="grow">
             <b>{s.name}</b>
-            <small>{s.transport}</small>
+            {(s.transport || s.fixed) && (
+              <small>
+                {s.transport}
+                {s.fixed && (
+                  <>
+                    {s.transport && " · "}
+                    <LockKeyhole size={12} role="img" aria-label="Protected" />
+                  </>
+                )}
+              </small>
+            )}
             {s.id && shared.data?.days[day]?.opinions?.[s.id] && (
               <small>
                 {shared.data.days[day].opinions?.[s.id].yes} support ·{" "}
@@ -512,7 +586,7 @@ function App({ user }: { user: Member | null }) {
             </div>
             {page === "Ideas" && user && (
               <div className="between ideasNote">
-                <p>Votes show support. They never block a decision.</p>
+                <p>Votes are advisory.</p>
                 <button aria-label="Refresh ideas" onClick={refresh}>
                   <RefreshCw size={18} />
                 </button>
@@ -537,17 +611,17 @@ function App({ user }: { user: Member | null }) {
                       {rows(steps)}
                     </>
                   ) : user ? (
-                    <>
-                      <DayEditor
-                        key={day}
-                        shared={shared}
-                        day={day}
-                        owner={user.role === "owner"}
-                        ideas={() => go("Ideas")}
-                      />
-                      <h3>Current plan</h3>
+                    <DayPlan
+                      key={day}
+                      shared={shared}
+                      day={day}
+                      owner={owner}
+                      add={() => aim({ day, suggest: !shared.data?.edit })}
+                      done={(text) => tell({ text })}
+                      ideas={() => go("Ideas")}
+                    >
                       {rows(steps)}
-                    </>
+                    </DayPlan>
                   ) : compare ? (
                     <>
                       <p>
@@ -811,7 +885,7 @@ function App({ user }: { user: Member | null }) {
               </>
             )}
             {page === "Profile" && user?.role === "owner" && (
-              <Editors shared={shared} />
+              <Members shared={shared} removable={removable} />
             )}
             {page === "Profile" && user && (
               <article>
@@ -908,6 +982,11 @@ function App({ user }: { user: Member | null }) {
             )}
             {page === "Components" && (
               <article>
+                <StopSamples />
+              </article>
+            )}
+            {page === "Components" && (
+              <article>
                 <WalletSamples />
               </article>
             )}
@@ -917,9 +996,7 @@ function App({ user }: { user: Member | null }) {
         <footer>
           <span>
             {user
-              ? wallet.shared
-                ? "Profile, ideas, saved days and wallet sync"
-                : "Profile, ideas and saved days sync · Wallet is a sample until the next server update"
+              ? "Synced with your group"
               : "Guest preview · Changes reset on refresh"}
           </span>
           <button onClick={() => go("Components")}>
@@ -928,7 +1005,33 @@ function App({ user }: { user: Member | null }) {
           </button>
         </footer>
       </main>
-      <dialog ref={dlg} onClose={() => select(null)}>
+      {target && (
+        <StopSheet
+          target={target}
+          label={dates[target.day]}
+          shared={shared}
+          owner={owner}
+          close={() => aim(null)}
+          saved={(op) => {
+            aim(null);
+            changed(target.day, op);
+          }}
+          suggested={(problem) => {
+            aim(null);
+            go("Ideas");
+            tell({ text: problem ?? "Shared with the group" });
+          }}
+        />
+      )}
+      <div className="toastArea" role="status">
+        {toast && (
+          <div className="toast">
+            <span>{toast.text}</span>
+            {toast.op && <button onClick={undo}>Undo</button>}
+          </div>
+        )}
+      </div>
+      <dialog className="sheet" ref={dlg} onClose={() => select(null)}>
         {stop && (
           <>
             <div className="between">
@@ -938,7 +1041,7 @@ function App({ user }: { user: Member | null }) {
               </button>
             </div>
             <h2>{stop.name}</h2>
-            <p>{stop.notes}</p>
+            {stop.notes && <p>{stop.notes}</p>}
             {user &&
               stop.id &&
               shared.data &&
@@ -961,14 +1064,26 @@ function App({ user }: { user: Member | null }) {
               ) : (
                 <p>This stop changed. Reopen it to vote.</p>
               ))}
-            <a
-              className="primary"
-              href={direction(stop)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Google Maps <ExternalLink size={16} />
-            </a>
+            <div className="actions">
+              {live && (
+                <button
+                  onClick={() => {
+                    aim({ day, stop: live, suggest: !mayEdit });
+                    dlg.current?.close();
+                  }}
+                >
+                  <Pencil size={16} /> {mayEdit ? "Edit" : "Suggest a change"}
+                </button>
+              )}
+              <a
+                className="primary"
+                href={direction(stop)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Google Maps <ExternalLink size={16} />
+              </a>
+            </div>
           </>
         )}
       </dialog>

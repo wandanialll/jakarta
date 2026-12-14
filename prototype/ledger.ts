@@ -32,7 +32,7 @@ export type Position = {
 };
 export type Book = {
   me: string;
-  people: { id: string; name: string }[];
+  people: { id: string; name: string; removed?: boolean }[];
   entries: Entry[];
   summary: Partial<Record<Cur, Position>>;
   settle: Partial<Record<Cur, [string, string, number][]>>;
