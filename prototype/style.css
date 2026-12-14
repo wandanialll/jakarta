@@ -584,3 +584,60 @@ article {
 .lookup .between button {
   flex-shrink: 0;
 }
+/* Buttons wrap only between words, never mid-word. */
+button {
+  overflow-wrap: normal;
+}
+.ideasNote {
+  margin: -8px 0 8px;
+  color: var(--quiet);
+}
+.ideasNote p {
+  margin: 0;
+}
+.ideasNote button {
+  flex-shrink: 0;
+}
+.ideaMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.idea h2 {
+  margin-top: 8px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+}
+.pill.mint,
+.pill.lilac {
+  border-color: transparent;
+}
+.idea .tools {
+  margin: 12px 0;
+}
+.comments {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.comments small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.comments p {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0;
+}
+.comments form button {
+  flex-shrink: 0;
+}
