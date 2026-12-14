@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Show a compact Google strip (photo, rating, open now) under each Google-picked stop in the itinerary; the traveller's name stays the title | Owner wants a preview in the itinerary; loading near the screen keeps billed requests low | Owner via Claude Code |
 | 2026-12-14 | One place field: typed words are the stop name, Search Google links only the place ID ("Exact place on Google Maps"); no Google name in the itinerary list; no linked marker on rows | Two inputs for one thing was clunky, Google's text can't be stored, and "linked" meant nothing to travellers | Owner via Claude Code |
 | 2026-12-14 | Claude Code merges its own tested PRs like Codex; PRs are an audit trail | Avoid waiting on the owner for routine merges | Owner via Claude Code |
 | 2026-12-14 | Fix Google Places before the wallet; adapt Mana's lookup (search on submit, explain failures, pastel tokens) instead of sharing code | Owner's lookup failed on a real iPhone; Mana's version is cheaper and says why it fails | Owner via Claude Code |
@@ -516,6 +517,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Compact Google preview under linked stops in the itinerary, loaded near the screen, members only | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Merge the stop name and Google search into one place field; remove "Maps linked" from stop rows; Google card in the stop sheet only on request | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Claude Code may merge its own tested PRs | #13 | Claude Code |
 | 2026-12-14 | Google Places lookup adapted from Mana: search on submit, failure diagnosis, pastel-styled Google cards, catalogue states; smoke test accepts a Chromium path | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -843,3 +845,10 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 - Owner: the itinerary list never shows Google's live name; no linked marker on stop rows (the old " · Maps linked" text was removed).
 - The stop sheet and editor show Google's card only on "Show Google listing", because each card is a billed request.
 - Checks: preview:publish and smoke passed (one-field flow, refusal diagnosis, unlink). Catalogue at 320 light, 390 dark, 1280 light: no overflow. Real Google widgets mocked in tests; not yet retested on the iPhone.
+
+## Follow-up: itinerary preview
+- Owner chose a small preview on each row over a full card in the stop sheet.
+- PlacePreview renders Google's compact details element (media, rating, open now, attribution; no Google name) under a stop with a place ID, for signed-in members. It loads once the row is within 200 px of the screen and hides itself for guests or on any error, so one failure doesn't fill the list with warnings.
+- Rows are wrapped in .stopItem so Google's content sits outside the row button. Full-width under 480 px, aligned to the text column above.
+- Smoke: saves a Google-linked stop through the editor and checks the row strip, the absence of Google's name and no horizontal overflow. Real compact card not seen yet: check on the iPhone.
+- Billing (approx, not verified): each strip is one Place Details UI Kit request per view. Fine for four travellers; set a daily quota on the Jakarta key.
