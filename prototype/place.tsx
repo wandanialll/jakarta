@@ -1,6 +1,6 @@
 /// <reference types="google.maps" />
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Search, X } from "lucide-react";
+import { ExternalLink, MapPin, Search, X } from "lucide-react";
 import { api } from "./members";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
@@ -8,7 +8,7 @@ import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
  * Optional Google Places lookup, adapted from Mana's Search by Google
  * (wandanialll/maps, apps/web/src/lib/googlePlaces.ts):
  * - search runs only when the traveller submits, not on every keystroke;
- * - Google's own result list and place card stay unmodified, with attribution,
+ * - Google's own result list stays unmodified, with attribution,
  *   dressed in our pastel tokens through the custom properties Google offers;
  * - only the place ID is kept, next to the traveller's own label;
  * - a failure says why (key, API, billing, quota, page policy, network).
@@ -199,42 +199,14 @@ function Results({
   return <div ref={host} />;
 }
 
-/** Google's live card for a place ID. Shown, never stored. */
-function Details({
-  id,
-  say,
-  fail,
-}: {
-  id: string;
-  say: (m: string) => void;
-  fail: { current: () => void };
-}) {
-  const host = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let cancelled = false;
-    places()
-      .then((g) => {
-        if (cancelled || !host.current) return;
-        const details = new g.PlaceDetailsElement();
-        const request = document.createElement(
-          "gmp-place-details-place-request",
-        );
-        request.setAttribute("place", id);
-        details.append(
-          request,
-          document.createElement("gmp-place-all-content"),
-        );
-        details.addEventListener("gmp-error", () => fail.current());
-        host.current.replaceChildren(details);
-        say("");
-      })
-      .catch((e) => !cancelled && say(problem(e)));
-    return () => {
-      cancelled = true;
-      host.current?.replaceChildren();
-    };
-  }, [id]);
-  return <div ref={host} />;
+/** Opens the exact place in Google Maps. A link, not an API request: free. */
+export function mapsLink(name: string, id: string) {
+  return (
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(name || "Place") +
+    "&query_place_id=" +
+    encodeURIComponent(id)
+  );
 }
 
 /**
@@ -253,8 +225,8 @@ export function PlaceField({
   change: (fields: { name?: string; placeId?: string }) => void;
 }) {
   const [asked, ask] = useState(""),
-    [card, show] = useState(false);
-  const { msg, say, fail } = useGoogleStatus(!!asked || card);
+    [picked, pick] = useState(false);
+  const { msg, say, fail } = useGoogleStatus(!!asked);
   const query = name.trim();
   return (
     <div className="lookup">
@@ -265,7 +237,7 @@ export function PlaceField({
           e.preventDefault();
           if (query) {
             ask(query === asked ? query + " " : query);
-            show(false);
+            pick(false);
           }
         }}
       >
@@ -286,12 +258,19 @@ export function PlaceField({
       {id ? (
         <p className="chip mint">
           <MapPin size={16} />
-          <span className="grow">Exact place on Google Maps</span>
+          <a
+            className="grow"
+            href={mapsLink(query, id)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Exact place on Google Maps <ExternalLink size={14} />
+          </a>
           <button
             aria-label="Remove the Google Maps place"
             onClick={() => {
               change({ placeId: undefined });
-              show(false);
+              pick(false);
             }}
           >
             <X size={16} />
@@ -305,10 +284,13 @@ export function PlaceField({
           </p>
         )
       )}
-      {id && !card && !asked && (
-        <button onClick={() => show(true)}>Show Google listing</button>
+      {id && picked && (
+        <p>
+          Tap the chip to check it’s the right place. Name it the way your group
+          says it.
+        </p>
       )}
-      {(asked || card) && msg && <p role="status">{msg}</p>}
+      {asked && msg && <p role="status">{msg}</p>}
       {asked && (
         <>
           <Results
@@ -318,29 +300,12 @@ export function PlaceField({
             pick={(placeId) => {
               change({ placeId });
               ask("");
-              show(true);
-              say("Name it the way your group says it.");
+              pick(true);
             }}
           />
           <button onClick={() => ask("")}>Keep as typed</button>
         </>
       )}
-      {id && card && <Details id={id} say={say} fail={fail} />}
-    </div>
-  );
-}
-
-/** A saved stop's Google card, on request (each card is a billed request). */
-export function PlaceLookup({ id }: { id: string }) {
-  const [active, set] = useState(false);
-  const { msg, say, fail } = useGoogleStatus(active);
-  return (
-    <div className="lookup">
-      <button className="blue" onClick={() => set(!active)}>
-        {active ? "Hide Google listing" : "Show Google listing"}
-      </button>
-      {active && msg && <p role="status">{msg}</p>}
-      {active && <Details id={id} say={say} fail={fail} />}
     </div>
   );
 }
@@ -375,7 +340,12 @@ export function PlaceLookupSamples() {
       </form>
       <p className="chip mint">
         <MapPin size={16} />
-        <span className="grow">Exact place on Google Maps</span>
+        <a
+          className="grow"
+          href={mapsLink("Grand Indonesia", "ChIJExamplePlace")}
+        >
+          Exact place on Google Maps <ExternalLink size={14} />
+        </a>
         <button aria-label="Remove the Google Maps place">
           <X size={16} />
         </button>

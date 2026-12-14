@@ -31,3 +31,7 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 ## Follow-up: previews removed
 - Owner: the relevant Google free tier is 1,000 requests a month. Row strips reload on every itinerary view (~100 a day for four people), so they were removed by reverting #16's code and bundle. The decision and changelog rows from #16 stay, with a new row recording the reversal.
 - Google content now loads only on Show Google listing (stop sheet and editor) and on Search Google. Suggested owner action: a daily quota of about 30 on the Jakarta key as a hard cap.
+
+## Follow-up: open in Google Maps
+- Owner suggested opening Google Maps instead of in-app cards. Removed Show Google listing (stop sheet and editor) and the card that loaded after picking a result. The mint chip is now a link, "Exact place on Google Maps ↗", built from the traveller's name and the place ID (mapsLink, shared with the stop's Google Maps button).
+- Only Search Google calls a billed API now. Smoke checks the chip's link carries the place ID and that no Google card renders.

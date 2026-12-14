@@ -1,6 +1,6 @@
 import { Activity, Updates } from "./activity";
 import { StopVote } from "./stopVote";
-import { PlaceLookup, PlaceLookupSamples } from "./place";
+import { PlaceLookupSamples, mapsLink } from "./place";
 import { DayEditor, Editors, usePlan } from "./shared";
 import {
   Access,
@@ -66,13 +66,7 @@ type Stop = (typeof days)[number]["stops"][number] & {
   placeId?: string;
 };
 function direction(s: Stop) {
-  if (s.placeId)
-    return (
-      "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent(s.name) +
-      "&query_place_id=" +
-      encodeURIComponent(s.placeId)
-    );
+  if (s.placeId) return mapsLink(s.name, s.placeId);
   return (
     s.maps ||
     "https://www.google.com/maps/search/?api=1&query=" +
@@ -899,7 +893,6 @@ function App({ user }: { user: Member | null }) {
             </div>
             <h2>{stop.name}</h2>
             <p>{stop.notes}</p>
-            {stop.placeId && <PlaceLookup id={stop.placeId} />}
             {user &&
               stop.id &&
               shared.data &&
