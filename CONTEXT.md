@@ -85,6 +85,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Publish main on the Jakarta Droplet alongside GitHub Pages | Automatic deployment without a personal computer | Owner via ChatGPT |
 | 2026-12-13 | Monas tower in the 7–10 pm session; Saturday afternoon reordered (Istiqlal 4:15, Monas park 5:30, dinner on Sabang 6:15, tower 7:00, Grand Indonesia 8:30) | The tower is closed 4–7 pm; shopping after sunset suits the Sabbath | Owner, from Claude Code's checks |
 | 2026-12-13 | Board the Bogor train at Gondangdia instead of Sudirman | Gondangdia is on the Bogor line: no change at Manggarai | Owner, from Claude Code's checks |
 | 2026-12-13 | Budget RM375–565 per person before shopping (was RM400–650) | Recalculated from checked 2026 prices | Owner, from Claude Code's checks |
@@ -502,6 +503,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Document automatic deployment to jakarta.wandanial.com and HTTPS checks | chatgpt/jakarta-deployment | ChatGPT |
 | 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |
 | 2026-12-13 | Full documentation in the site: every Markdown file rendered as a page, raw files published, verification status on each stop, research log, this changelog, how-it-works guide, `llms.txt` | #3 | Claude Code |
 | 2026-12-13 | Itinerary verified against 2026 sources (`plan/checks.md`); Cathedral, Monas, Kebon Sirih, Car Free Day and exchange-rate fixes | #3 | Claude Code |
@@ -763,20 +765,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-13-claude-repo-setup.md -->
-
-# Repo setup
-- Assistant: Claude (Claude Code)  ·  Date: 2026-12-13
-## Discussed
-Moved the plan from the "Jakarta trip plan" doc on claude.ai into GitHub so any LLM can read and update it.
-## Changed (files)
-All files created: split the doc into `plan/`, `todo.md`, `decisions.md`, `data/trip.yaml`, `AGENTS.md`.
-## Open questions
-- Trip year assumed 2027 (Fri 8 Jan); confirm.
-- `travellers: 4` inferred from the budget's "share of 4 per car"; confirm.
-
----
-
 <!-- file: notes/2026-12-13-claude-verification.md -->
 
 # Verification of the itinerary
@@ -802,3 +790,23 @@ plan/checks.md (new), plan/itinerary.md + data/trip.yaml (Cathedral, Monas, Kebo
 - Added review page and updated homepage, prompt and documentation on a review branch; trip data unchanged.
 ## Open questions
 - Real chatbot and iPhone reliability; shared persistence after validation.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-deployment.md -->
+
+# Automatic deployment
+- Assistant: ChatGPT · Date: 2026-12-14
+
+## Discussed
+Publish the itinerary at https://jakarta.wandanial.com/ independently of a personal computer. GitHub Pages remains available. Each origin has its own browser storage for proposals. Export proposals before switching sites.
+
+## Changed (files)
+The Droplet runs Caddy and a systemd timer. Every two minutes the timer checks the public main branch. A dedicated, unprivileged account builds changed revisions with Git, Python, PyYAML, Markdown and `scripts/build_site.py`. The service checks the rendered index, docs, contribution page, trip data and file types before switching the live directory. Keep secrets out of the repo because the site publishes raw files.
+
+Compare [revision.txt](https://jakarta.wandanial.com/revision.txt) with main. Check `systemctl list-timers jakarta.timer` and `journalctl -u jakarta.service` if behind. Run `systemctl start jakarta.service` to retry. The build script lives at `/usr/local/bin/jakarta-build`. Caddy serves `/var/lib/jakarta/current`. The previous successful release is retained after the next publication. For a durable rollback, revert the offending change through a reviewed PR.
+
+Verified HTTPS for the itinerary, four days of JSON data, contribution form, docs and llms.txt. A second build correctly skipped the unchanged revision. Updated decisions.md, docs/changelog.md and CONTEXT.md.
+
+## Open questions
+Should future contribution links use the new domain? The existing GitHub Pages links remain intact.
