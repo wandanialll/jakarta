@@ -161,8 +161,14 @@ class Expense:
                     f"{name.title()} add up to {fmt(sum(part.values()), self.currency)},"
                     f" not {fmt(self.total, self.currency)}."
                 )
+        if self.creator not in self.paid and self.creator not in self.shares:
+            raise LedgerError("You can only record expenses you're part of.", 403)
+        if self.currency == "IDR" and not self.rate:
+            raise LedgerError("A rupiah expense needs its exchange rate.")
         if self.rate:
             self.rate.value()
+        if len(self.label) > 80:
+            raise LedgerError("Keep the label under 80 characters.")
         return self
 
     def people(self) -> set[str]:
