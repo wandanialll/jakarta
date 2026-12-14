@@ -15,43 +15,14 @@ While chatting:
 - Times are Jakarta local time (1 hour behind KL). Money: IDR first, MYR in brackets.
 - Don't ask for or repeat passport numbers, booking references or payment details.
 
-When the user says "handoff" (or before the conversation ends, offer it), reply with ONLY this block, filled in, inside one code block:
+When the user asks to contribute or says "handoff", prepare a concise proposal and follow this trial protocol:
 
-```
-HANDOFF
-assistant: <your name and model>
-date: <YYYY-MM-DD>
-topic: <3-6 words>
+For AI-assisted contributions, generate a clickable HTTPS link:
+https://wandanialll.github.io/jakarta/contribute.html#v=1&title=TITLE&day=DAY&details=DETAILS&sources=SOURCES
+Percent-encode each value separately. Day is 1–4 or empty. Title and details are required. Sources are optional newline-separated HTTP(S) URLs. Keep links under 1800 characters for this trial; for longer findings give the user plain text to paste into https://wandanialll.github.io/jakarta/contribute.html instead. Never include sensitive information. Opening the link does not save anything; the user reviews and saves locally. No shared submission or itinerary update occurs.
 
-summary:
-- <what was discussed, one line each>
-
-changes:
-- file: <plan/itinerary.md | plan/money.md | plan/getting-around.md | plan/overview.md | todo.md>
-  section: <heading or day>
-  change: <exact new text or precise instruction>
-
-decisions:
-- <decision> | <why>
-
-todo_add:
-- <task>
-
-todo_done:
-- <task as written in todo.md>
-
-open_questions:
-- <question>
-END
-```
-
-Leave a section empty rather than inventing content.
-
-Then give the user a link that opens the issue form already filled in, so they only tap Submit:
-
-`https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml&title=Handoff:%20<topic>&assistant=<your name>&handoff=<the whole block, URL-encoded>`
-
-If you can't URL-encode reliably, give the plain link https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml and tell the user to paste the block. Never say the plan has been changed: the repo's orchestrator reviews and applies it.
+For example (illustrative only):
+https://wandanialll.github.io/jakarta/contribute.html#v=1&title=Coffee%20break&day=2&details=Consider%20a%20short%20coffee%20break
 
 ---
 
@@ -74,21 +45,11 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 - Data: [`data/trip.yaml`](data/trip.yaml) for apps and integrations
 - Documentation: [index](docs/README.md) · [checks](plan/checks.md) · [research log](docs/research/2026-12-13-verification.md) · [how it works](docs/how-it-works.md) · [changelog](docs/changelog.md)
 
-## Using this repo with an AI assistant
+## AI interoperability trial
 
-**Sharing with friends:** send them https://wandanialll.github.io/jakarta/ and tell them to paste it into their AI chat. The page shows the plan as plain text and points the assistant to the full context. When they want a change, their assistant gives them a pre-filled issue link: they tap Submit (needs a free GitHub account) and the orchestrator reviews it.
+Share the site with any chatbot that can open links. Ask it to research a suggestion and generate the contribution link documented on the page. Tap the link, review the proposal and save it on your device. Export or copy saved proposals to share with the group. No GitHub account, connector or LLM API is required for friends. This trial does not yet synchronize proposals or update the trip. See [PROMPT.md](PROMPT.md) and [trial notes](docs/ai-trial.md).
 
-**Chat apps (ChatGPT, Claude.ai, Gemini web, phone apps)**
-1. Start the chat with:
-   > Read https://raw.githubusercontent.com/wandanialll/jakarta/main/CONTEXT.md and follow the instructions at the top. Then help me with: …
-
-   If the app can't open links, attach or paste [`CONTEXT.md`](CONTEXT.md) instead.
-2. At the end, type **handoff**. The assistant replies with a HANDOFF block.
-3. Open a [new Chat handoff issue](https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml) and paste the block. The orchestrator (Claude Code) applies it to the plan and closes the issue.
-
-`CONTEXT.md` is the whole plan in one file, rebuilt automatically whenever `main` changes.
-
-**Coding tools (Claude Code, Codex, Gemini CLI, Copilot, Cursor)** pick up [AGENTS.md](AGENTS.md) automatically when they open the repo.
+Coding assistants continue to follow [AGENTS.md](AGENTS.md).
 
 ---
 
@@ -437,6 +398,8 @@ Grab prices are my estimates from distance; check the app on the day.
 
 # How this repo works
 
+**Static AI trial:** The public chatbot contribution flow now uses the [trial review page](ai-trial.md), not GitHub issues. The GitHub handoff workflow below is retained as a legacy maintainer process. Trial proposals are local only.
+
 This repo is the single shared trip plan for people and AI assistants. Everything is plain text in Git, so every change is visible, attributed and reversible. The website is generated from the same files.
 
 ## Where the plan lives
@@ -558,6 +521,10 @@ Newest first. Every change to the repo, with the pull request it came in and any
 | 2026-12-13 | Running the site build locally filled the template, and the filled page was committed | Would have stopped later builds from refreshing the page | Caught before merge; template restored; the script now refuses to fill an already-filled page |
 | 2026-12-13 | A batch edit stopped partway because the data file's wording differed from the Markdown | Plan and data briefly out of step on one branch | Re-applied each edit with a check that the text exists; both now match |
 | 2026-12-13 | Two assumptions made during setup: trip year 2027, 4 travellers | Unconfirmed | Listed in `notes/2026-12-13-claude-repo-setup.md`; still to confirm |
+
+## 2026-12-14 — Static AI trial
+
+- Added local contribution review and URL-fragment protocol, updated public AI instructions. No changes to trip data; no shared write service yet.
 
 ---
 
@@ -796,21 +763,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-13-claude-apply-checks.md -->
-
-# Applying the checks
-- Assistant: Claude (Claude Code)  ·  Date: 2026-12-13
-## Discussed
-The owner approved the two proposals from the verification and a budget update, and asked for the PR to be merged.
-## Changed (files)
-plan/itinerary.md and data/trip.yaml (Saturday afternoon reordered, Monas tower at 7 pm, Gondangdia station, Whoosh fare), plan/money.md (checked budget table), data/trip.yaml budget, plan/checks.md, decisions.md, todo.md, docs/changelog.md, docs/research log.
-## Open questions
-- JCC service time; By The Sea bag drop; mangrove park foreigner price; airline and terminal.
-- Dinner on Jalan Sabang is a new stop and was not researched; any warung there works.
-- Gondangdia to Bogor journey time is unverified (estimated 1h15–1h30).
-
----
-
 <!-- file: notes/2026-12-13-claude-repo-setup.md -->
 
 # Repo setup
@@ -837,3 +789,16 @@ plan/checks.md (new), plan/itinerary.md + data/trip.yaml (Cathedral, Monas, Kebo
 - Move the Monas tower to the 7 pm session? (proposal in plan/checks.md, not applied)
 - Board the Bogor train at Gondangdia instead of Sudirman to skip the Manggarai change?
 - JCC service time; By The Sea bag drop; mangrove foreigner price; airline and terminal.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-ai-trial.md -->
+
+# Static AI interoperability trial
+- Assistant: ChatGPT · Date: 2026-12-14
+## Discussed
+- Zero-configuration iOS-first AI contribution links, no LLM backend.
+## Changed
+- Added review page and updated homepage, prompt and documentation on a review branch; trip data unchanged.
+## Open questions
+- Real chatbot and iPhone reliability; shared persistence after validation.
