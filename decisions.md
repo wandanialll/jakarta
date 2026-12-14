@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | A place in Ideas has no day or time; an editor assigns them when adding it to the plan | It is only an idea at that point | Owner |
 | 2026-12-14 | Adding a place from Ideas uses the same form as Add stop | One way to enter a place, and nothing to retype | Owner |
 | 2026-12-14 | Change one stop at a time, saved at once with Undo; no whole-day drafts | Drafts were confusing and lost on reload | Owner, proposed by Claude Code |
 | 2026-12-14 | The owner can remove a member; their name stays on past entries | Shared costs and history must still add up | Owner, proposed by Claude Code |

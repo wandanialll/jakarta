@@ -562,29 +562,43 @@ def test(root):
         a.get_by_text("Undone").wait_for()
         assert names(saturday()["stops"]) == names(start["stops"])
         assert "Cover knees" in [s["notes"] for s in saturday()["stops"]]
-        # Ideas: a place uses the Add stop form, and is added in one tap.
+        # Ideas: a place needs no time. An editor picks one to add it.
+        def card(p=a):
+            return p.get_by_role("article", name="Sate Jaya Agung")
+
         click(a, "Ideas")
         click(a, "Add idea")
         a.get_by_label("What’s the idea?").fill("Sate Jaya Agung")
         a.get_by_label("Details").fill("Try the goat")
         click(a, "Place")
         assert a.get_by_label("Place", exact=True).input_value() == "Sate Jaya Agung"
-        assert a.get_by_label("Note").input_value() == "Try the goat"
+        assert a.get_by_label("Time", exact=True).count() == 0
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        click(a, "Share with group")
+        card().get_by_text("Place", exact=True).wait_for()
+        assert "Sate Jaya Agung" not in names(saturday()["stops"])
+        row = next(i for i in read(a, "ideas") if i["title"] == "Sate Jaya Agung")
+        assert row["place"] == ""
+        linked = dict(title="Linked", details="", nonce="linked-001", place="abcdefgh12")
+        assert post(m, "ideas", linked).ok and post(m, "ideas", linked).ok
+        assert post(m, "ideas", dict(linked, place="")).status == 409
+        assert post(m, "ideas", dict(linked, nonce="linked-002", place="a b")).status == 422
+        assert "Coffee" not in names(saturday()["stops"])
+        card().get_by_role("button", name="Add to plan").click()
         a.get_by_role("group", name="Day").get_by_role("button", name="Sat 9").click()
+        assert a.get_by_label("Place", exact=True).input_value() == "Sate Jaya Agung"
+        assert a.get_by_role("button", name="Add to Sat 9").is_disabled()
         a.get_by_label("Time", exact=True).fill("21:50")
         a.get_by_text("After Grand Indonesia").wait_for()
-        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        click(a, "Suggest")
-        a.get_by_role("heading", name="Add Sate Jaya Agung, 21:50").wait_for()
-        assert "Sate Jaya Agung" not in names(saturday()["stops"])
-        a.get_by_role("article", name="Add Sate Jaya Agung, 21:50").get_by_role(
-            "button", name="Review"
-        ).click()
-        a.get_by_role("button", name="Add Sate Jaya Agung, 21:50").click()
-        click(a, "Add to itinerary")
-        a.get_by_text("Added to the itinerary").wait_for()
+        click(a, "Add to Sat 9")
+        card().get_by_text("In the plan · Sat 9").wait_for()
+        assert card().get_by_role("button", name="Add to plan").count() == 0
         added = next(s for s in saturday()["stops"] if s["name"] == "Sate Jaya Agung")
         assert (added["time"], added["notes"]) == ("21:50", "Try the goat")
+        click(a, "Undo")  # the card follows the stop back out of the plan
+        card().get_by_role("button", name="Add to plan").wait_for()
+        click(a, "Itinerary")
+        click(a, "Sat 9")
         # The same stop: A is shown B's version and nothing is overwritten.
         edit("Monas park")
         a.get_by_label("Time", exact=True).fill("17:40")

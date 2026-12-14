@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | A place shared in Ideas needs no day or time. Editors give it both with Add to plan on its card, which then shows the day it is planned for (schema 7) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | New idea sheet has an Idea or Place toggle. Place uses the Add stop form plus a day, goes to a vote, and an editor adds it to the plan with one tap | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Add idea: the Smart Paste page with its separate preview and form is now one New idea sheet with two fields. Pasted text, trial links and JSON still fill it in | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py from main fe9326e deployed, schema 5 to 6. Member removal and longer-lived suggestions are live. Backup, upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |

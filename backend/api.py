@@ -124,7 +124,14 @@ ALTER TABLE members ADD COLUMN removed INTEGER NOT NULL DEFAULT 0;
 PRAGMA user_version=6;
 COMMIT;
 """)
-        elif v != 6:
+        if v in (0, 1, 2, 3, 4, 5, 6):
+            c.executescript("""
+BEGIN IMMEDIATE;
+ALTER TABLE ideas ADD COLUMN place TEXT;
+PRAGMA user_version=7;
+COMMIT;
+""")
+        elif v != 7:
             raise RuntimeError("Unsupported database schema")
 
 
@@ -213,6 +220,8 @@ class Idea(Input):
     title: str = Field(min_length=1, max_length=120)
     details: str = Field(max_length=12000)
     nonce: str = Field(min_length=8, max_length=64)
+    # None: an idea in words. "": a place as typed. Otherwise Google's place ID.
+    place: str | None = Field(default=None, pattern=r"^([A-Za-z0-9_-]{8,255})?$")
 
 
 class Comment(Input):
@@ -258,7 +267,7 @@ def health():
         return {
             "schema": c.execute("pragma user_version").fetchone()[0],
             # Lets a newer static UI offer actions only once this API has them.
-            "features": ["idea-delete", "wallet", "member-remove"],
+            "features": ["idea-delete", "wallet", "member-remove", "idea-place"],
         }
 
 
@@ -1157,6 +1166,7 @@ def ideas(request: Request):
                     mine=i["member"] == u["id"],
                     title=i["title"],
                     details=i["details"],
+                    place=i["place"],
                     comments=comments,
                     vote=u["id"] in votes,
                     count=len(votes),
@@ -1171,13 +1181,17 @@ def add(request: Request, p: Idea):
     with db() as c:
         uid = member(c, request)["id"]
         inserted = c.execute(
-            "insert or ignore into ideas(member,title,details,nonce) values(?,?,?,?)",
-            (uid, p.title, p.details, p.nonce),
+            "insert or ignore into ideas(member,title,details,nonce,place) values(?,?,?,?,?)",
+            (uid, p.title, p.details, p.nonce, p.place),
         )
         row = c.execute(
             "select * from ideas where member=? and nonce=?", (uid, p.nonce)
         ).fetchone()
-        require((row["title"], row["details"]) == (p.title, p.details), 409)
+        require(
+            (row["title"], row["details"], row["place"])
+            == (p.title, p.details, p.place),
+            409,
+        )
         if inserted.rowcount:
             record(c, uid, "Shared an idea", p.title, idea=row["id"])
         return {"id": row["id"]}

@@ -21,6 +21,8 @@ export type Idea = {
   mine?: boolean;
   title: string;
   details: string;
+  /** Set for a place: Google's ID, or empty when typed by hand. */
+  place?: string | null;
   vote: boolean;
   count?: number;
   comments: { author: string; body: string }[];

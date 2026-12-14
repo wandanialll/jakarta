@@ -747,6 +747,7 @@ article {
   font-size: 14px;
 }
 .pill.mint,
+.pill.blue,
 .pill.lilac {
   border-color: transparent;
 }
@@ -770,6 +771,15 @@ article {
 }
 .idea > .pill {
   margin-top: 10px;
+}
+.idea .mapLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin-left: 10px;
+  color: var(--quiet);
+  font-size: 13px;
 }
 .idea > p {
   margin: 10px 0 0;
