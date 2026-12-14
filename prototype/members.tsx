@@ -4,6 +4,7 @@ import {
   startAuthentication,
   startRegistration,
 } from "@simplewebauthn/browser";
+import { offline } from "./offline";
 export type Member = {
   name: string;
   avatar: string;
@@ -194,6 +195,7 @@ export function Access({ user }: { user: Member | null }) {
             onClick={() =>
               run(async () => {
                 await api("logout", {});
+                await offline.clear();
                 location.reload();
               })
             }

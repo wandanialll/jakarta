@@ -1,10 +1,11 @@
 """Run from repo root with Python Playwright, Chromium and backend dependencies."""
 
-import os, sqlite3, tempfile, threading, time
+import json, os, sqlite3, tempfile, threading, time
 from contextlib import closing
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import uvicorn
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 
@@ -16,6 +17,15 @@ def test(root):
     import api, backup
 
     (root / "snapshot").write_bytes(os.urandom(32))
+
+    @api.app.middleware("http")
+    async def retired(request, call_next):
+        """A page from an older release, whose bundle is gone."""
+        if request.url.query != "stale=1":
+            return await call_next(request)
+        html = Path("site/preview/index.html").read_text()
+        return HTMLResponse(html.replace("./assets/index-", "./assets/retired-"))
+
     api.app.mount("/", StaticFiles(directory="site", html=True))
     server = uvicorn.Server(
         uvicorn.Config(api.app, host="127.0.0.1", port=8766, log_level="warning")
@@ -495,15 +505,6 @@ def test(root):
         a.once("dialog", lambda d: d.accept())
         click(a, "Close")
         place.wait_for(state="detached")
-        a.route(
-            "**/preview/?stale=1",
-            lambda r: r.fulfill(
-                content_type="text/html",
-                body=Path("site/preview/index.html")
-                .read_text()
-                .replace("./assets/index-", "./assets/retired-"),
-            ),
-        )
         a.goto(url + "/preview/?stale=1")
         a.wait_for_url("**/preview/?stale=1&reload=*")
         a.get_by_role("heading", name="Days", exact=True).wait_for()
@@ -691,6 +692,93 @@ def test(root):
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
         a.get_by_text("Place field").wait_for()
+        steady(a)
+
+        # Keep the plan on this device, then really lose the server.
+        def stop(s, t):
+            s.should_exit = True
+            t.join(10)
+            assert not t.is_alive()
+
+        def serve():
+            s = uvicorn.Server(
+                uvicorn.Config(api.app, host="127.0.0.1", port=8766, log_level="warning")
+            )
+            t = threading.Thread(target=s.run, daemon=True)
+            t.start()
+            while not s.started:
+                time.sleep(0.05)
+            return s, t
+
+        a.clock.set_fixed_time("2027-01-09T17:20:00+07:00")
+        a.goto(url + "/preview/")
+        today = a.get_by_role("region", name="Today")
+        today.get_by_role("heading", name="17:45 Monas park").wait_for()
+        today.get_by_text("Next · in 25 min").wait_for()
+        today.get_by_text("Leave by 17:35").wait_for()
+        steady(a)
+        click(a, "Details")
+        a.get_by_text("Gate closed").wait_for()
+        click(a, "Close")
+        today.locator(".row", has_text="Grand Indonesia").click()
+        a.get_by_role("button", name="Edit", exact=True).wait_for()
+        click(a, "Close")
+        click(a, "Itinerary")  # opens on today
+        a.get_by_role("button", name="Sat 9", pressed=True).wait_for()
+        assert a.evaluate("localStorage.length") == 0  # nothing until asked
+        assert a.evaluate("caches.keys()") == []
+        click(a, "Home")
+        keep = a.get_by_role("switch", name="Keep plan on this device")
+        keep.check()
+        a.get_by_text("Saved 17:20").wait_for()
+        copy = a.evaluate("localStorage.getItem('jakarta:plan')")
+        assert "Monas park" in copy and "Dinner" not in copy.replace("Dinner on Jalan", "")
+        assert not {"author", "people", "proposals", "opinions"} & set(
+            k for d in json.loads(copy)["days"] for k in d
+        )
+        stored = a.evaluate(
+            "caches.open('jakarta-offline').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))"
+        )
+        assert "/preview/" in stored and len(stored) == 3, stored
+        assert not [p for p in stored if p.startswith("/api")]
+        stop(server, thread)
+        a.reload()
+        a.get_by_text("No signal · Plan saved 17:20").wait_for()
+        today.get_by_role("heading", name="17:45 Monas park").wait_for()
+        steady(a)
+        click(a, "Wallet")
+        a.get_by_text("This needs signal.").wait_for()
+        click(a, "Itinerary")
+        click(a, "Sun 10")
+        a.locator(".row", has_text="Bogor Botanical Gardens").click()
+        assert a.get_by_role("button", name="Edit", exact=True).count() == 0
+        click(a, "Close")
+        server, thread = serve()  # signal is back: same page, now live
+        a.get_by_role("button", name="Add stop").wait_for(timeout=15000)
+        a.get_by_role("button", name="Sun 10", pressed=True).wait_for()
+        # Losing signal while open keeps what was loaded.
+        stop(server, thread)
+        a.get_by_text("No signal. Showing the last plan loaded.").wait_for(timeout=15000)
+        a.get_by_text("Bogor Botanical Gardens").wait_for()
+        server, thread = serve()
+        a.reload()
+        click(a, "Profile")
+        with a.expect_navigation():
+            click(a, "Sign out")
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
+        assert a.evaluate("localStorage.length") == 0
+        assert a.evaluate("caches.keys()") == []
+        # Signed out somewhere else: the copy goes as soon as the app knows.
+        click(a, "Profile")
+        click(a, "Sign in with passkey")
+        keep.check()
+        a.get_by_text("Saved 17:20").wait_for()
+        with api.db() as db:
+            db.execute("delete from sessions")
+        a.reload()
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
+        assert a.evaluate("localStorage.length") == 0
+        assert a.evaluate("caches.keys()") == []
         b.close()
     backup.backup(root)
     backup.restore(next((root / "backups").glob("*.enc")), root / "check")

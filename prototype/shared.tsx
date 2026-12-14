@@ -7,6 +7,7 @@ import {
 } from "react";
 import { GitBranch, History, Plus, Trash2, X } from "lucide-react";
 import { api } from "./members";
+import { offline } from "./offline";
 import { PlaceField } from "./place";
 import type { Counts } from "./stopVote";
 import {
@@ -52,14 +53,19 @@ export function usePlan(enabled: boolean) {
     try {
       const r = await api("plan");
       if (n === seq.current) {
+        offline.update(r.days);
         set((old) => (JSON.stringify(old) === JSON.stringify(r) ? old : r));
         warn("");
       }
     } catch (e) {
+      if ((e as { status?: number }).status === 401 && offline.copy())
+        void offline.clear();
       if (n === seq.current)
         warn(
-          "Shared plan unavailable. Showing the last loaded itinerary. " +
-            String(e),
+          e instanceof TypeError
+            ? "No signal. Showing the last plan loaded."
+            : "Shared plan unavailable. Showing the last loaded itinerary. " +
+                String(e),
         );
     }
   }

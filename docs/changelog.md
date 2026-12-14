@@ -4,6 +4,8 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-15 | During the trip Home opens on today: next stop, when to leave, Google Maps, then the rest of the day. "Keep plan on this device" opens the app and plan without signal (read only, deleted on sign-out). No server change | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-15 | Dropped the off-host backup from the plan | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix the app sliding sideways after typing on iPhone: fields used 15 px text, which makes iOS zoom in and stay zoomed. Now 16 px, with a smoke check | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py with ideas.place deployed before its UI, schema 6 to 7. Upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | A place shared in Ideas needs no day or time. Editors give it both with Add to plan on its card, which then shows the day it is planned for (schema 7) | claude/intelligent-faraday-04z8xy | Claude Code |

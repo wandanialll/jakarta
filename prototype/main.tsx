@@ -24,6 +24,9 @@ import {
 } from "./members";
 import { IdeaCard, IdeaSamples, IdeaSheet } from "./ideas";
 import { useWallet, WalletPage, WalletSamples } from "./wallet";
+import { hhmm, tripDay, wib } from "./clock";
+import { offline, when, type Copy } from "./offline";
+import { OfflineSwitch, Today, TodaySamples, useNow } from "./today";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -74,13 +77,6 @@ const titles = [
   "PIK & departure",
 ];
 const colors = ["mint", "peach", "lilac", "blue"];
-/** Show a stop time on the 24-hour clock ("6:10 pm" → "18:10"). */
-export function hhmm(t: string) {
-  const m = /^(\d{1,2}):(\d{2})\s*([ap])\.?m\.?$/i.exec(t.trim());
-  if (!m) return t;
-  const h = (Number(m[1]) % 12) + (m[3].toLowerCase() === "p" ? 12 : 0);
-  return String(h).padStart(2, "0") + ":" + m[2];
-}
 type Stop = (typeof days)[number]["stops"][number] & {
   id?: string;
   placeId?: string;
@@ -175,7 +171,10 @@ function Area({ items, open }: { items: Stop[]; open: (s: Stop) => void }) {
     </>
   );
 }
-function App({ user }: { user: Member | null }) {
+/** Kept across the switch from the saved copy to the live app. */
+const left = { page: "", day: -1 };
+/** `saved` is this device's copy, when the member API can't be reached. */
+function App({ user, saved }: { user: Member | null; saved?: Copy }) {
   const route = () =>
     location.pathname.endsWith("/components/") ? "Components" : "Home";
   const [page, setPage] = useState(() =>
@@ -183,10 +182,17 @@ function App({ user }: { user: Member | null }) {
         ? "Profile"
         : user && location.hash === "#activity"
           ? "Activity"
-          : route(),
+          : left.page || route(),
     ),
-    [day, choose] = useState(0),
+    [day, choose] = useState(() =>
+      left.day < 0 ? Math.max(0, tripDay(Date.now())) : left.day,
+    ),
     [stop, select] = useState<Stop | null>(null);
+  useEffect(() => {
+    Object.assign(left, saved ? { page, day } : { page: "", day: -1 });
+  }, [page, day]);
+  const now = useNow(),
+    today = tripDay(now);
   const base = new URL("./", document.baseURI);
   function go(target: string) {
     const path = new URL(target === "Components" ? "components/" : "./", base)
@@ -234,7 +240,8 @@ function App({ user }: { user: Member | null }) {
         notify("");
       }
     } catch (e) {
-      notify(String(e));
+      // No signal is already said once, above the page.
+      if (!(e instanceof TypeError)) notify(String(e));
     }
   }
   useEffect(() => {
@@ -290,11 +297,12 @@ function App({ user }: { user: Member | null }) {
   const shared = usePlan(!!user);
   const plans = useMemo(
     () =>
-      shared.data?.days.map((d, i) =>
-        d.stops.map((s) => ({
-          ...s,
-          maps: days[i].stops.find((x) => x.name === s.name)?.maps ?? null,
-        })),
+      (shared.data ?? saved ?? (user ? offline.copy() : null))?.days.map(
+        (d, i) =>
+          d.stops.map((s) => ({
+            ...s,
+            maps: days[i].stops.find((x) => x.name === s.name)?.maps ?? null,
+          })),
       ) ?? local,
     [shared.data, local],
   );
@@ -309,10 +317,7 @@ function App({ user }: { user: Member | null }) {
     const id = setTimeout(() => tell(null), 10000);
     return () => clearTimeout(id);
   }, [toast]);
-  const fresh =
-    toast?.op && toast.op.kind !== "remove" && toast.day === day
-      ? toast.op.now.id
-      : "";
+  const fresh = toast?.op && toast.op.kind !== "remove" ? toast.op.now.id : "";
   function changed(day: number, op: Op) {
     const what = {
       add: "Added to ",
@@ -367,14 +372,17 @@ function App({ user }: { user: Member | null }) {
       ))}
     </div>
   );
-  function rows(items: Stop[]) {
+  function rows(items: Stop[], day: number) {
     return items.map((s, i) => {
       const Icon = icon(s);
       return (
         <button
           className={"row" + (s.id && s.id === fresh ? " fresh" : "")}
           key={s.id ?? s.time + i}
-          onClick={() => select(s)}
+          onClick={() => {
+            choose(day);
+            select(s);
+          }}
         >
           <span className="time">{hhmm(s.time)}</span>
           <span
@@ -463,31 +471,60 @@ function App({ user }: { user: Member | null }) {
         >
           {theme === "light" ? <Moon /> : <Sun />}
         </button>
-        <button
-          aria-label="Profile"
-          className="avatar lilac"
-          onClick={() => go("Profile")}
-        >
-          {avatar.slice(0, 2)}
-        </button>
+        {!saved && (
+          <button
+            aria-label="Profile"
+            className="avatar lilac"
+            onClick={() => go("Profile")}
+          >
+            {avatar.slice(0, 2)}
+          </button>
+        )}
       </header>
       <main>
         <div id="feed" />
         {shared.error && <p role="alert">{shared.error}</p>}
         {notice && <p role="alert">{notice}</p>}
-        {page === "Home" ? (
+        {saved && (
+          <p className="notice lilac" role="status">
+            No signal · Plan saved {when(saved.at)}
+          </p>
+        )}
+        {saved && !["Home", "Itinerary", "Components"].includes(page) ? (
           <>
-            <section className="hero">
-              <img src={skyline} alt="" />
-              <div>
-                <span className="eyebrow">INDONESIA · 8–11 JAN 2027</span>
-                <h1>Jakarta</h1>
-                <p>4 days · 4 people · WIB</p>
-                <button className="primary" onClick={() => go("Itinerary")}>
-                  Itinerary <ArrowRight size={16} />
-                </button>
-              </div>
-            </section>
+            <h1>{page}</h1>
+            <p>This needs signal. Home and Itinerary work without it.</p>
+          </>
+        ) : page === "Home" ? (
+          <>
+            {today >= 0 ? (
+              <Today
+                stops={plans[today]}
+                minute={wib(now).minute}
+                date={dates[today] + " Jan"}
+                title={titles[today]}
+                color={colors[today]}
+                rows={(stops) => rows(stops, today)}
+                maps={direction}
+                open={(s) => {
+                  choose(today);
+                  select(s);
+                }}
+                tomorrow={plans[today + 1]?.[0]}
+              />
+            ) : (
+              <section className="hero">
+                <img src={skyline} alt="" />
+                <div>
+                  <span className="eyebrow">INDONESIA · 8–11 JAN 2027</span>
+                  <h1>Jakarta</h1>
+                  <p>4 days · 4 people · WIB</p>
+                  <button className="primary" onClick={() => go("Itinerary")}>
+                    Itinerary <ArrowRight size={16} />
+                  </button>
+                </div>
+              </section>
+            )}
             <div className="grid">
               <article>
                 <div className="between section">
@@ -519,54 +556,57 @@ function App({ user }: { user: Member | null }) {
                     <ChevronRight size={18} />
                   </button>
                 ))}
+                {(user || saved) && <OfflineSwitch days={shared.data?.days} />}
               </article>
-              <div className="stack">
-                <article>
-                  <div className="between section">
-                    <h2 className="label">Budget</h2>
-                    <button onClick={() => go("Wallet")}>
-                      <Wallet size={16} />
-                      Wallet
-                    </button>
-                  </div>
-                  {limit > 0 ? (
-                    <>
-                      <div className="between">
-                        <b className="money">
-                          RM {(limit - total).toFixed(2)} left
-                        </b>
-                        <small>of RM {limit}</small>
-                      </div>
-                      <progress value={Math.min(total, limit)} max={limit} />
-                    </>
-                  ) : (
-                    <small>No budget set</small>
-                  )}
-                </article>
-                <article>
-                  <div className="between section">
-                    <h2 className="label">Ideas · {ideas.length}</h2>
-                    {add}
-                  </div>
-                  {ideas.slice(0, 2).map((idea, i) => (
-                    <button
-                      className="row"
-                      key={idea.id ?? i}
-                      onClick={() => go("Ideas")}
-                    >
-                      <span className="symbol lilac">
-                        <MessagesSquare size={15} />
-                      </span>
-                      <span className="grow">
-                        <b>{idea.title}</b>
-                        {idea.author && <small>{idea.author}</small>}
-                      </span>
-                      <ChevronRight size={16} />
-                    </button>
-                  ))}
-                  {!ideas.length && <small>Share the first idea.</small>}
-                </article>
-              </div>
+              {!saved && (
+                <div className="stack">
+                  <article>
+                    <div className="between section">
+                      <h2 className="label">Budget</h2>
+                      <button onClick={() => go("Wallet")}>
+                        <Wallet size={16} />
+                        Wallet
+                      </button>
+                    </div>
+                    {limit > 0 ? (
+                      <>
+                        <div className="between">
+                          <b className="money">
+                            RM {(limit - total).toFixed(2)} left
+                          </b>
+                          <small>of RM {limit}</small>
+                        </div>
+                        <progress value={Math.min(total, limit)} max={limit} />
+                      </>
+                    ) : (
+                      <small>No budget set</small>
+                    )}
+                  </article>
+                  <article>
+                    <div className="between section">
+                      <h2 className="label">Ideas · {ideas.length}</h2>
+                      {add}
+                    </div>
+                    {ideas.slice(0, 2).map((idea, i) => (
+                      <button
+                        className="row"
+                        key={idea.id ?? i}
+                        onClick={() => go("Ideas")}
+                      >
+                        <span className="symbol lilac">
+                          <MessagesSquare size={15} />
+                        </span>
+                        <span className="grow">
+                          <b>{idea.title}</b>
+                          {idea.author && <small>{idea.author}</small>}
+                        </span>
+                        <ChevronRight size={16} />
+                      </button>
+                    ))}
+                    {!ideas.length && <small>Share the first idea.</small>}
+                  </article>
+                </div>
+              )}
             </div>
           </>
         ) : page === "Activity" ? null : (
@@ -589,7 +629,7 @@ function App({ user }: { user: Member | null }) {
                 <article>
                   <div className="between">
                     <h2>{titles[day]}</h2>
-                    {page === "Itinerary" && !user && (
+                    {page === "Itinerary" && !user && !saved && (
                       <button onClick={() => toggle(!compare)}>
                         <GitBranch size={17} />
                         {compare ? "Close" : "What if?"}
@@ -599,7 +639,7 @@ function App({ user }: { user: Member | null }) {
                   {page === "Explore" ? (
                     <>
                       <Area items={steps} open={select} />
-                      {rows(steps)}
+                      {rows(steps, day)}
                     </>
                   ) : user ? (
                     <DayPlan
@@ -611,7 +651,7 @@ function App({ user }: { user: Member | null }) {
                       done={(text) => tell({ text })}
                       ideas={() => go("Ideas")}
                     >
-                      {rows(steps)}
+                      {rows(steps, day)}
                     </DayPlan>
                   ) : compare ? (
                     <>
@@ -651,7 +691,7 @@ function App({ user }: { user: Member | null }) {
                       </button>
                     </>
                   ) : (
-                    rows(steps)
+                    rows(steps, day)
                   )}
                 </article>
               </>
@@ -815,7 +855,7 @@ function App({ user }: { user: Member | null }) {
                   ))}
                 </div>
                 {tabs}
-                {rows([days[0].stops[0]])}
+                {rows([days[0].stops[0]], 0)}
                 {add}
                 <button disabled>Unavailable</button>
                 <p role="status">Offline example · Changes pending</p>
@@ -825,6 +865,19 @@ function App({ user }: { user: Member | null }) {
             {page === "Components" && (
               <article>
                 <PlaceLookupSamples />
+              </article>
+            )}
+            {page === "Components" && (
+              <article>
+                <TodaySamples
+                  stops={days[1].stops as Stop[]}
+                  rows={(stops) => rows(stops, 1)}
+                  maps={direction}
+                  open={(s) => {
+                    choose(1);
+                    select(s);
+                  }}
+                />
               </article>
             )}
             {page === "Components" && (
@@ -845,7 +898,9 @@ function App({ user }: { user: Member | null }) {
           <span>
             {user
               ? "Synced with your group"
-              : "Guest preview · Changes reset on refresh"}
+              : saved
+                ? "Saved copy · Read only"
+                : "Guest preview · Changes reset on refresh"}
           </span>
           <button onClick={() => go("Components")}>
             <Palette size={16} />
@@ -979,6 +1034,45 @@ window.addEventListener("hashchange", () => {
   if (location.hash.startsWith("#pair=")) location.reload();
 });
 const root = createRoot(document.getElementById("root")!);
-api("me")
-  .catch(() => null)
-  .then((user) => root.render(<App user={user} />));
+const wait = (ms: number) =>
+  new Promise<never>((_, fail) => setTimeout(fail, ms, Error("slow")));
+/**
+ * With a saved copy, open it when the API can't be reached soon, then switch
+ * to the live app as soon as it can. Being signed out deletes the copy.
+ */
+async function start() {
+  const live = api("me");
+  let saved = offline.copy();
+  try {
+    const user = await (saved ? Promise.race([live, wait(4000)]) : live);
+    if (!user && saved) await offline.clear();
+    root.render(<App key="live" user={user} />);
+    return;
+  } catch {
+    if (!saved) return root.render(<App key="live" user={null} />);
+  }
+  root.render(<App key="saved" user={null} saved={saved} />);
+  let trying = false;
+  async function retry(pending?: Promise<Member | null>) {
+    if (trying || document.hidden) return;
+    trying = true;
+    try {
+      const user = await (pending ?? api("me"));
+      clearInterval(id);
+      window.removeEventListener("online", again);
+      document.removeEventListener("visibilitychange", again);
+      if (!user) await offline.clear();
+      root.render(<App key="live" user={user} />);
+      trying = true;
+      return;
+    } catch {
+      trying = false;
+    }
+  }
+  const again = () => void retry();
+  const id = setInterval(again, 10000);
+  window.addEventListener("online", again);
+  document.addEventListener("visibilitychange", again);
+  void retry(live); // it may only have been slow
+}
+void start();

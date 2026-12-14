@@ -4,6 +4,8 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-15 | No backup outside the server. The daily encrypted snapshots stay on the Droplet with their key | Owner accepts that losing the Droplet loses the private plan and wallet | Owner |
+| 2026-12-15 | Home becomes Today during the trip. Each member chooses whether a device keeps the plan for reading without signal | Useful while walking around; a shared laptop shouldn't keep a copy by default | Owner approved Today with offline reading; opt-in per the existing privacy rules, proposed by Claude Code |
 | 2026-12-14 | A place in Ideas has no day or time; an editor assigns them when adding it to the plan | It is only an idea at that point | Owner |
 | 2026-12-14 | Adding a place from Ideas uses the same form as Add stop | One way to enter a place, and nothing to retype | Owner |
 | 2026-12-14 | Change one stop at a time, saved at once with Undo; no whole-day drafts | Drafts were confusing and lost on reload | Owner, proposed by Claude Code |
