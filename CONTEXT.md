@@ -527,6 +527,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Fix the app sliding sideways after typing on iPhone: fields used 15 px text, which makes iOS zoom in and stay zoomed. Now 16 px, with a smoke check | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py with ideas.place deployed before its UI, schema 6 to 7. Upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | A place shared in Ideas needs no day or time. Editors give it both with Add to plan on its card, which then shows the day it is planned for (schema 7) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | New idea sheet has an Idea or Place toggle. Place uses the Add stop form plus a day, goes to a vote, and an editor adds it to the plan with one tap | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -819,29 +820,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-claude-schema-6-release.md -->
-
-# Server release: schema 6
-
-14 December 2026, 15:30 UTC · Claude Code, run over SSH with the owner's approval
-
-## Deployed
-`api.py` from main fe9326e, SHA-256 9eea4fe7452aae04643c5bf5453630458026911f3b9f4caa6aafc080a182d942. ledger.py, backup.py, dependencies and seed unchanged. `/api/health` returns schema 6 with `member-remove`. Down for about a second.
-
-## Checks
-- Encrypted backup restored to a throwaway copy. Upgrade run twice and rollback run once on it as the service user; rollback returned identical data. The copy was deleted.
-- Live: every table had the same row count and content hash before and after, apart from the new members.removed column.
-- Service active, no restarts or warnings. Plan, ideas, wallet, activity and members/remove return 401 when signed out.
-
-## Rollback
-Root-only copies are in /root/jakarta-private-backups: the schema 5 API and snapshots from before and after. Follow "Schema 6: member removal" in ARCHITECTURE.md.
-
-## Not checked yet
-- Removing a member on the live app; the owner does this.
-- Backups and their key are still only on the Droplet.
-
----
-
 <!-- file: notes/2026-12-14-claude-stops-and-members.md -->
 
 # Stops one at a time, and member removal
@@ -892,3 +870,19 @@ Owner answers to the six questions in docs/wallet-contract.md. Then: schema 5 mi
 - Smoke adds a UI round trip (owner adds a Rp 50.001 taxi, member sees "You owe", marks paid, rupiah settled).
 - Screens checked: guest 390 light; member (mocked API) 390 light, 320 dark, 1280 light; no overflow.
 - Not in the form yet: multiple payers, itemised bills, editing (void and re-add instead), cash exchange records.
+
+---
+
+<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
+
+# Sideways scrolling on iPhone
+- Assistant: Claude Code  ·  Date: 2026-12-15
+## Discussed
+Owner: the app becomes scrollable horizontally after certain actions.
+## Found
+No screen is wider than the phone: checked every page and sheet at 390 and 320 px in Chrome and WebKit with long names and links. Every field used 15 px text, and iOS zooms the page when a field under 16 px is focused, which leaves it able to slide sideways.
+## Changed (files)
+- prototype/style.css: all fields use 16 px text. Pinch zoom stays available.
+- backend/smoke.py: checks page width and field text size on Profile, Ideas, Add to plan and Wallet.
+## Not confirmed
+The zoom itself can't be reproduced off-device. The owner needs to confirm on the iPhone.
