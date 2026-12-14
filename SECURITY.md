@@ -20,3 +20,6 @@ One trip and one discoverable passkey per member. Use a synced passkey. Addition
 
 ## Phone approval
 Use only a code shown on a browser you control. A remote attacker can relay a QR image or code and device labels can be spoofed. Review the matching digits and device, then use the passkey for the account you intend to share with that browser. Codes expire after 120 seconds. Both start and review are rate limited. A separate HttpOnly cookie binds the pending request to the requesting browser. Approval requires a fresh user-verified assertion bound to the request. Claim consumes the request transactionally. Revocation stops future authenticated API access. Previously rendered data can remain visible until refresh.
+
+## Shared days
+Only members read shared schedules and revision history. The owner manages editor access from Profile. Members can propose complete day alternatives. The server verifies current editor permissions and the base version on every save. Changing protected stops or moving them across retained stops requires explicit owner confirmation. Votes have no authorization effect. Shared entries are text only. Never include credentials or documents. Map URLs come from the bundled public seed or an encoded Google Maps search.

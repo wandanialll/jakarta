@@ -154,6 +154,80 @@ def test(root):
             db.execute("update pairs set expires=0")
         assert post(laptop, "pair/claim", {"ref": req["ref"]}).status == 410
         assert post(a, "pair/review", {"code": req["code"]}).status == 404
+
+        # Member proposal, advisory vote, editor grants, stale writes and restore.
+        def read(p, path="plan"):
+            return p.request.get(url + "/api/" + path).json()
+
+        assert laptop.request.get(url + "/api/plan").status == 401
+        original = read(a)["days"][0]["stops"]
+        mid = read(a)["people"][0]["id"]
+        assert read(m)["people"] == []
+        grant = dict(id=mid, enabled=True)
+        assert post(m, "editor", grant).status == 403
+        proposed = [
+            *original,
+            dict(
+                id="cafe",
+                name="Late coffee",
+                notes="",
+                transport="Walk",
+                time="22:30",
+                fixed=False,
+            ),
+        ]
+
+        def change(stops, v=1, **kw):
+            return dict(
+                day=0, version=v, stops=stops, reason="Coffee after dinner", **kw
+            )
+
+        assert post(m, "plan", change(proposed)).status == 403
+        click(m, "Itinerary")
+        click(m, "Suggest changes")
+        click(m, "Add stop")
+        m.get_by_label("Place", exact=True).fill("Late coffee")
+        m.get_by_label("Time in Jakarta").fill("22:30")
+        m.get_by_label("Reason for change").fill("Coffee after dinner")
+        click(m, "Share suggestion")
+        m.get_by_text("Open alternative").wait_for()
+        item = read(a)["proposals"][0]
+        assert read(a)["days"][0]["version"] == 1
+        a.reload()
+        click(a, "Itinerary")
+        click(a, "Compare")
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        click(a, "Save day")
+        a.get_by_text("Day saved to the group itinerary.").wait_for()
+        assert read(m)["days"][0]["version"] == 2
+        assert read(m, "ideas")[0]["decision"].startswith("Applied")
+        assert post(a, "plan", change(proposed)).status == 409
+        assert post(a, "editor", grant).ok
+        assert read(m)["edit"]
+        for p in (m, a):
+            assert post(p, "plan", change(original[1:], 2)).status == 403
+        assert post(m, "plan", change(original[1:], 2, confirm=True)).status == 403
+        assert post(m, "plan", change([original[0], original[0]], 2)).status == 422
+        assert (
+            post(
+                m, "plan", change([*original, dict(proposed[-1], time="18:10")], 2)
+            ).status
+            == 422
+        )
+        assert post(m, "plan", change(original, 2)).ok
+        assert post(a, "plan", change(original, 2)).status == 409
+        assert post(a, "editor", dict(id=mid, enabled=False)).ok
+        assert post(m, "plan", change(proposed, 3)).status == 403
+        a.reload()
+        click(a, "Itinerary")
+        click(a, "History")
+        click(a, "Review undo")
+        click(a, "Save day")
+        a.get_by_text("Day saved to the group itinerary.").wait_for()
+        versions = read(a, "history/0")
+        assert versions[0]["version"] == 4 and versions[0]["stops"] == item["stops"]
+        assert versions[1]["author"] == "B"
+        assert post(a, "plan", change(original[1:], 4, confirm=True)).ok
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
         b.close()

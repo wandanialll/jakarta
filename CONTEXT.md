@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Keep shared days member-only, with editor grants and explicit owner confirmation for protected changes | Preserve the public itinerary while planning privately | Owner via ChatGPT |
 | 2026-12-14 | Allow phone approval with a fresh passkey and revocable laptop sessions | Support laptops without a synced credential | Owner via ChatGPT |
 | 2026-12-14 | Host member API and encrypted daily snapshots on the existing Droplet | Keep private state outside public releases and restrict enrollment to invitations | Owner via ChatGPT |
 | 2026-12-14 | Keep an audit PR for each change and let Codex merge its own tested PRs | Avoid routine manual merges | Owner via ChatGPT |
@@ -511,6 +512,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Add versioned days, alternatives, editor permissions, comparisons and restore | chatgpt/shared-days | ChatGPT |
 | 2026-12-14 | Add QR and six-digit sign-in with remote session revocation | chatgpt/phone-login | ChatGPT |
 | 2026-12-14 | Separate invitation verification from passkey creation and identify failed steps | chatgpt/passkey-retry | ChatGPT |
 | 2026-12-14 | Add passkeys, private profiles, shared ideas and encrypted local snapshots to the Droplet preview | chatgpt/member-access | ChatGPT |
@@ -778,23 +780,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-member-access.md -->
-
-# Member access
-
-## Discussed
-Keep the pastel preview and deploy on the existing Droplet with private storage and daily backups. Votes remain advisory.
-
-## Changed
-- backend/ adds schema 1, passkey registration and login, private profiles, invitations, group ideas, systemd units and encrypted backup tooling.
-- prototype/ and site/preview/ connect the member flows. Guest changes remain temporary.
-- ARCHITECTURE.md, SECURITY.md, decisions.md, docs/changelog.md, .gitignore and CONTEXT.md cover release boundaries and recovery.
-
-## Open questions
-Plan separate recovery credentials and off-host backups. Shared itinerary editing, trip overrides and spending remain future work.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-passkey-retry.md -->
 
 # Passkey registration follow-up
@@ -822,3 +807,18 @@ backend/api.py and backend/smoke.py add schema 2, approvals, device sessions and
 
 ## Open questions
 Check the camera handoff on physical devices. Account recovery remains separate.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-shared-days.md -->
+
+# Shared itinerary
+
+## Discussed
+Deploy private group editing to the existing Droplet and preserve public trip information. Owner grants editors and confirms protected changes.
+
+## Changed
+backend/api.py, backend/initial-days.json and backend/smoke.py add schema 3 and permissions tests. prototype/ and site/preview/ add day drafts, proposal comparisons, attributed revision restore and shared map lists. Updated SECURITY.md, ARCHITECTURE.md, decisions.md, docs/changelog.md and CONTEXT.md.
+
+## Open questions
+Public publishing of changes, custom pin coordinates and offline drafts are separate decisions.

@@ -82,7 +82,21 @@ CREATE TABLE pairs(ref TEXT PRIMARY KEY,binding TEXT UNIQUE,code TEXT UNIQUE,dev
 PRAGMA user_version=2;
 COMMIT;
 """)
-        elif v != 2:
+        if v in (0, 1, 2):
+            c.executescript("""
+BEGIN IMMEDIATE;
+CREATE TABLE editors(member TEXT PRIMARY KEY REFERENCES members);
+CREATE TABLE revisions(day INTEGER, version INTEGER, stops TEXT, author TEXT REFERENCES members, stamp INTEGER, reason TEXT, PRIMARY KEY(day,version));
+CREATE TABLE proposals(idea INTEGER PRIMARY KEY REFERENCES ideas, day INTEGER, base INTEGER, stops TEXT, applied INTEGER);
+""")
+            seed = json.loads(Path(__file__).with_name("initial-days.json").read_text())
+            for day, stops in enumerate(seed):
+                c.execute(
+                    "insert into revisions values(?,1,?,NULL,?,?)",
+                    (day, json.dumps(stops), now(), "Original itinerary"),
+                )
+            c.execute("pragma user_version=3")
+        elif v != 3:
             raise RuntimeError("Unsupported database schema")
     c.close()
 
@@ -570,6 +584,211 @@ def revoke(request: Request, p: Ref):
     return {}
 
 
+class Stop(Input):
+    id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")
+    name: str = Field(min_length=1, max_length=100)
+    time: str = Field(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
+    notes: str = Field(max_length=600)
+    transport: str = Field(max_length=160)
+    fixed: bool
+
+
+class Change(Input):
+    day: int = Field(ge=0, le=3)
+    version: int = Field(ge=1)
+    stops: list[Stop] = Field(min_length=1, max_length=32)
+    reason: str = Field(min_length=1, max_length=95)
+    suggest: bool = False
+    confirm: bool = False
+    idea: int | None = None
+
+
+class Editor(Input):
+    id: str
+    enabled: bool
+
+
+def can_edit(c, u):
+    return u["role"] == "owner" or bool(
+        c.execute("select 1 from editors where member=?", (u["id"],)).fetchone()
+    )
+
+
+@app.post("/api/editor")
+def editor(p: Editor, request: Request):
+    with db() as c:
+        member(c, request, True)
+        require(
+            c.execute(
+                "select 1 from members where id=? and role='member'", (p.id,)
+            ).fetchone(),
+            404,
+        )
+        c.execute(
+            "insert or ignore into editors values(?)"
+            if p.enabled
+            else "delete from editors where member=?",
+            (p.id,),
+        )
+    return {}
+
+
+def latest(c, day):
+    return c.execute(
+        "select * from revisions where day=? order by version desc limit 1", (day,)
+    ).fetchone()
+
+
+def snapshot(r):
+    return dict(
+        version=r["version"],
+        stops=json.loads(r["stops"]),
+        reason=r["reason"],
+        stamp=r["stamp"],
+    )
+
+
+@app.get("/api/plan")
+def shared(request: Request):
+    with db() as c:
+        u = member(c, request)
+        people = (
+            [
+                dict(
+                    id=r["id"],
+                    name=json.loads(r["profile"])["name"],
+                    edit=can_edit(c, r),
+                )
+                for r in c.execute("select * from members where role='member'")
+            ]
+            if u["role"] == "owner"
+            else []
+        )
+        proposals = [
+            dict(
+                idea=r["idea"],
+                day=r["day"],
+                version=r["base"],
+                stops=json.loads(r["stops"]),
+                title=r["title"],
+                author=json.loads(r["profile"])["name"],
+            )
+            for r in c.execute(
+                "select p.*,i.title,m.profile from proposals p join ideas i on p.idea=i.id join members m on i.member=m.id where p.applied is null and p.base=(select max(version) from revisions where day=p.day) order by idea desc"
+            )
+        ]
+        return dict(
+            days=[snapshot(latest(c, i)) for i in range(4)],
+            edit=can_edit(c, u),
+            people=people,
+            proposals=proposals,
+        )
+
+
+@app.get("/api/history/{day}")
+def history(day: int, request: Request, before: int = 2147483647):
+    with db() as c:
+        member(c, request)
+        return [
+            dict(
+                **snapshot(r),
+                author=json.loads(r["profile"])["name"] if r["profile"] else "Jakarta",
+            )
+            for r in c.execute(
+                "select r.*,m.profile from revisions r left join members m on m.id=r.author where day=? and r.version<? order by version desc limit 20",
+                (day, before),
+            )
+        ]
+
+
+def protected(rows):
+    # Compare fixed details and relative order against retained stops.
+    return [(s["id"], s) for s in rows if s["fixed"]]
+
+
+@app.post("/api/plan")
+def change(p: Change, request: Request):
+    with db() as c:
+        u = member(c, request)
+        r = latest(c, p.day)
+        require(
+            r["version"] == p.version,
+            409,
+            "The day changed. Compare the latest plan before saving.",
+        )
+        old = json.loads(r["stops"])
+        rows = [s.model_dump() for s in p.stops]
+        require(len({s.id for s in p.stops}) == len(rows), 422, "Duplicate stop.")
+        require(rows != old, 422, "Make a change first.")
+        data = json.dumps(rows)
+        if p.suggest:
+            title = f"Day {p.day + 1} · {p.reason}"
+            details = "\n".join(s.time + " · " + s.name for s in p.stops)
+            idea = c.execute(
+                "insert into ideas(member,title,details,nonce) values(?,?,?,?)",
+                (u["id"], title, details, token()),
+            ).lastrowid
+            c.execute(
+                "insert into proposals values(?,?,?,?,NULL)",
+                (idea, p.day, p.version, data),
+            )
+            return {"idea": idea}
+        require(can_edit(c, u), 403, "Editor access required.")
+        if p.idea is not None:
+            proposal = c.execute(
+                "select * from proposals where idea=? and day=? and base=? and applied is null",
+                (p.idea, p.day, p.version),
+            ).fetchone()
+            require(
+                proposal and json.loads(proposal["stops"]) == rows,
+                409,
+                "Review the original proposal again.",
+            )
+            c.execute(
+                "update proposals set applied=? where idea=?", (p.version + 1, p.idea)
+            )
+
+        def positions(items):
+            return {s["id"]: i for i, s in enumerate(items)}
+
+        a, b = positions(old), positions(rows)
+        moved = any(
+            (a[k] < a[j]) != (b[k] < b[j])
+            for k, _ in protected(old)
+            if k in b
+            for j in a.keys() & b.keys()
+        )
+        if moved or protected(old) != protected(rows):
+            require(
+                u["role"] == "owner" and p.confirm,
+                403,
+                "The owner must confirm changes to protected stops.",
+            )
+        require(
+            all(x.time < y.time for x, y in zip(p.stops, p.stops[1:])),
+            422,
+            "Adjust the times to follow the order of stops.",
+        )
+        c.execute(
+            "insert into revisions values(?,?,?,?,?,?)",
+            (p.day, p.version + 1, data, u["id"], now(), p.reason),
+        )
+        return {"version": p.version + 1}
+
+
+def decision(c, idea):
+    p = c.execute("select * from proposals where idea=?", (idea,)).fetchone()
+    if not p:
+        return None
+    if p["applied"]:
+        return f"Applied · revision {p['applied']}"
+    return (
+        "Open alternative"
+        if latest(c, p["day"])["version"] == p["base"]
+        else "Earlier plan · review before suggesting again"
+    )
+
+
 @app.get("/api/ideas")
 def ideas(request: Request):
     with db() as c:
@@ -599,6 +818,7 @@ def ideas(request: Request):
                     comments=comments,
                     vote=u["id"] in votes,
                     count=len(votes),
+                    decision=decision(c, i["id"]),
                 )
             )
         return rows

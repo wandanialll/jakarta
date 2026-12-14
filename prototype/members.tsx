@@ -15,6 +15,7 @@ export type Member = {
   invites: { ref: string; expires: number }[];
 };
 export type Idea = {
+  decision?: string;
   id?: number;
   author?: string;
   title: string;
