@@ -73,7 +73,16 @@ CREATE TABLE votes(member TEXT REFERENCES members,idea INTEGER REFERENCES ideas,
 PRAGMA user_version=1;
 COMMIT;
 """)
-        elif v != 1:
+        if v in (0, 1):
+            c.executescript("""
+BEGIN IMMEDIATE;
+ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Earlier session';
+ALTER TABLE challenges ADD COLUMN pair TEXT;
+CREATE TABLE pairs(ref TEXT PRIMARY KEY,binding TEXT UNIQUE,code TEXT UNIQUE,device TEXT,expires INTEGER,approved TEXT REFERENCES members);
+PRAGMA user_version=2;
+COMMIT;
+""")
+        elif v != 2:
             raise RuntimeError("Unsupported database schema")
     c.close()
 
@@ -106,8 +115,16 @@ async def guard(request: Request, next_handler):
                 hits.clear()
                 hits["minute"] = minute
             ip = request.client.host
-            hits[ip] = hits.get(ip, 0) + 1
-            if hits[ip] > 60:
+            bucket = (ip, "poll" if request.url.path == "/api/pair/claim" else "write")
+            hits[bucket] = hits.get(bucket, 0) + 1
+            if request.url.path in ("/api/pair/start", "/api/pair/review"):
+                k = (ip, request.url.path)
+                hits[k] = hits.get(k, 0) + 1
+                if hits[k] > 6:
+                    return JSONResponse(
+                        {"detail": "Too many attempts. Wait a minute."}, 429
+                    )
+            if hits[bucket] > (240 if bucket[1] == "poll" else 60):
                 return Response(status_code=429)
     res = await next_handler(request)
     res.headers["Cache-Control"] = "private, no-store"
@@ -223,7 +240,7 @@ def begin(p: Begin):
                 rp_id=RP, user_verification=UserVerificationRequirement.REQUIRED
             )
         c.execute(
-            "insert into challenges values(?,?,?,?,?,?)",
+            "insert into challenges(hash,challenge,expires,invite,uid,name) values(?,?,?,?,?,?)",
             (digest(ticket), options.challenge, now() + 180, h, uid, p.name),
         )
     return {"ticket": ticket, "options": json.loads(wa.options_to_json(options))}
@@ -291,15 +308,30 @@ def finish(p: Finish, response: Response, request: Request):
             raise
         except Exception:
             raise HTTPException(400, "Passkey verification failed.") from None
-        session = token()
-        c.execute(
-            "delete from sessions where hash=?",
-            (digest(request.cookies.get(COOKIE, "")),),
-        )
-        c.execute(
-            "insert into sessions values(?,?,?)",
-            (digest(session), uid, now() + 14 * DAY),
-        )
+        if ch["pair"]:
+            require(
+                c.execute(
+                    "update pairs set approved=? where ref=? and approved is null and expires>? and binding!=?",
+                    (uid, ch["pair"], now(), digest(request.cookies.get(PAIR, ""))),
+                ).rowcount
+                == 1,
+                410,
+                "Request expired or cancelled.",
+            )
+            return {"approved": True}
+        return create_session(c, request, response, uid, device(request))
+
+
+def create_session(c, request, response, uid, label):
+    session = token()
+    c.execute(
+        "delete from sessions where hash=?",
+        (digest(request.cookies.get(COOKIE, "")),),
+    )
+    c.execute(
+        "insert into sessions values(?,?,?,?)",
+        (digest(session), uid, now() + 14 * DAY, label),
+    )
     response.set_cookie(
         COOKIE,
         session,
@@ -310,6 +342,168 @@ def finish(p: Finish, response: Response, request: Request):
         path="/",
     )
     return {"ok": True}
+
+
+PAIR = "__Host-jakarta-pair"
+
+
+def device(request):
+    ua = request.headers.get("user-agent", "")
+    browser = next(
+        (
+            name
+            for key, name in [
+                ("Edg/", "Edge"),
+                ("Firefox", "Firefox"),
+                ("CriOS", "Chrome"),
+                ("Chrome", "Chrome"),
+                ("Safari", "Safari"),
+            ]
+            if key in ua
+        ),
+        "Browser",
+    )
+    osname = next(
+        (
+            x
+            for x in ["iPhone", "iPad", "Windows", "Android", "Macintosh", "Linux"]
+            if x in ua
+        ),
+        "unknown device",
+    )
+    return browser + " on " + osname
+
+
+class PairCode(Input):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+class PairId(Input):
+    ref: str = Field(min_length=43, max_length=43)
+
+
+@app.post("/api/pair/start")
+def pair_start(request: Request, response: Response):
+    secret = token()
+    ref = token()
+    with db() as c:
+        c.execute(
+            "delete from pairs where expires<=? or binding=?",
+            (now(), digest(request.cookies.get(PAIR, ""))),
+        )
+        for _ in range(10):
+            code = f"{secrets.randbelow(1000000):06d}"
+            if c.execute(
+                "insert or ignore into pairs values(?,?,?,?,?,NULL)",
+                (ref, digest(secret), digest(code), device(request), now() + 120),
+            ).rowcount:
+                break
+        else:
+            raise HTTPException(503, "Try again later.")
+    response.set_cookie(
+        PAIR,
+        secret,
+        max_age=120,
+        secure=True,
+        httponly=True,
+        samesite="strict",
+        path="/",
+    )
+    return dict(code=code, ref=ref)
+
+
+@app.post("/api/pair/review")
+def review(p: PairCode, request: Request):
+    with db() as c:
+        c.execute("delete from challenges where expires<=?", (now(),))
+        row = c.execute(
+            "select * from pairs where code=? and expires>? and approved is null and binding!=?",
+            (digest(p.code), now(), digest(request.cookies.get(PAIR, ""))),
+        ).fetchone()
+        require(row, 404, "Code unavailable. Check the requesting screen.")
+        options = wa.generate_authentication_options(
+            rp_id=RP, user_verification=UserVerificationRequirement.REQUIRED
+        )
+        ticket = token()
+        c.execute(
+            "insert into challenges(hash,challenge,expires,pair) values(?,?,?,?)",
+            (digest(ticket), options.challenge, row["expires"], row["ref"]),
+        )
+        return dict(
+            ticket=ticket,
+            options=json.loads(wa.options_to_json(options)),
+            device=row["device"],
+        )
+
+
+@app.post("/api/pair/claim")
+def claim(p: PairId, request: Request, response: Response):
+    with db() as c:
+        row = c.execute(
+            "select * from pairs where ref=? and binding=? and expires>?",
+            (p.ref, digest(request.cookies.get(PAIR, "")), now()),
+        ).fetchone()
+        require(row, 410, "Request expired or replaced.")
+        require(
+            not c.execute(
+                "select 1 from sessions where hash=? and expires>?",
+                (digest(request.cookies.get(COOKIE, "")), now()),
+            ).fetchone(),
+            409,
+            "Already signed in.",
+        )
+        if not row["approved"]:
+            return {"ok": False}
+        c.execute("delete from pairs where ref=?", (p.ref,))
+        response.delete_cookie(PAIR, secure=True, httponly=True, samesite="strict")
+        return create_session(
+            c, request, response, row["approved"], row["device"] + " · phone approval"
+        )
+
+
+@app.post("/api/pair/cancel")
+def cancel(p: PairId, request: Request):
+    with db() as c:
+        c.execute(
+            "delete from pairs where ref=? and binding=?",
+            (p.ref, digest(request.cookies.get(PAIR, ""))),
+        )
+    return {}
+
+
+@app.get("/api/devices")
+def devices(request: Request):
+    with db() as c:
+        uid = member(c, request)["id"]
+        current = digest(request.cookies[COOKIE])
+        return [
+            dict(
+                ref=r["hash"][:12],
+                device=r["device"],
+                expires=r["expires"],
+                current=r["hash"] == current,
+            )
+            for r in c.execute(
+                "select * from sessions where member=? and expires>? order by expires desc",
+                (uid, now()),
+            )
+        ]
+
+
+@app.post("/api/devices/revoke")
+def revoke_device(p: Ref, request: Request):
+    with db() as c:
+        uid = member(c, request)["id"]
+        require(
+            c.execute(
+                "delete from sessions where member=? and substr(hash,1,12)=? and hash!=?",
+                (uid, p.ref, digest(request.cookies[COOKIE])),
+            ).rowcount
+            == 1,
+            404,
+            "Session unavailable.",
+        )
+    return {}
 
 
 @app.post("/api/logout")

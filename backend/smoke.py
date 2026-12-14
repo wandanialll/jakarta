@@ -56,7 +56,7 @@ def test(root):
             )
             p.goto(link)
             p.get_by_label("Group display name").fill(name)
-            click(p,"Verify invitation")
+            click(p, "Verify invitation")
             with p.expect_response("**/api/finish") as r:
                 click(p, "Create passkey")
             assert r.value.ok, r.value.status
@@ -111,6 +111,49 @@ def test(root):
         click(a, "Sign in with passkey")
         a.get_by_text("Day by day").wait_for()
         assert a.request.get(url + "/api/me").json()["role"] == "owner"
+        laptop = b.new_page()
+        laptop.set_default_timeout(8500)
+        laptop.goto(url + "/preview/")
+        click(laptop, "Profile")
+        with laptop.expect_response("**/api/pair/start") as started:
+            click(laptop, "Sign in with phone")
+        req = started.value.json()
+        ref = {"ref": req["ref"]}
+        code = laptop.get_by_test_id("pair-code").inner_text()
+        assert code == req["code"] and len(code) == 6
+        assert post(m, "pair/claim", ref).status == 410
+        assert post(laptop, "pair/claim", ref).json() == {"ok": False}
+        click(a, "Profile")
+        click(a, "Approve a sign-in")
+        a.get_by_label("Six-digit code").fill(code)
+        click(a, "Review request")
+        click(a, "Approve with passkey")
+        laptop.get_by_text("Day by day").wait_for()
+        assert laptop.request.get(url + "/api/me").json()["role"] == "owner"
+        assert post(laptop, "pair/claim", ref).status == 410
+        assert post(a, "pair/review", {"code": code}).status == 404
+        session = next(
+            x for x in a.request.get(url + "/api/devices").json() if not x["current"]
+        )
+        assert post(m, "devices/revoke", {"ref": session["ref"]}).status == 404
+        click(a, "Refresh sessions")
+        click(a, "Revoke session")
+        a.get_by_text("Session revoked.").wait_for()
+        assert laptop.request.get(url + "/api/ideas").status == 401
+        req = post(laptop, "pair/start", {}).json()
+        a.goto("about:blank")
+        a.goto(url + "/preview/#pair=" + req["code"])
+        assert a.get_by_label("Six-digit code").input_value() == req["code"]
+        click(a, "Review request")
+        a.get_by_text("Approve with passkey").wait_for()
+        assert post(laptop, "pair/cancel", {"ref": req["ref"]}).ok
+        click(a, "Approve with passkey")
+        a.get_by_text("Request expired or cancelled.").wait_for()
+        req = post(laptop, "pair/start", {}).json()
+        with api.db() as db:
+            db.execute("update pairs set expires=0")
+        assert post(laptop, "pair/claim", {"ref": req["ref"]}).status == 410
+        assert post(a, "pair/review", {"code": req["code"]}).status == 404
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
         b.close()
