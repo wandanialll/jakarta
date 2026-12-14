@@ -10,7 +10,7 @@ The field trial is 8–11 January 2027 in Asia/Jakarta. Jakarta is a standalone 
 
 | Shipped | Where to look | Boundaries |
 | --- | --- | --- |
-| Pastel light and dark UI, four days, component catalogue, map and Google Maps directions | prototype/main.tsx, style.css, DESIGN_SYSTEM.md, /preview/components/ | Leaflet uses approximate curated pins. New places can open externally without a map pin. |
+| "Graphite + pastel, lean" light and dark UI (14 December redesign), four days, component catalogue, map and Google Maps directions | prototype/main.tsx, style.css, DESIGN_SYSTEM.md, /preview/components/ | Leaflet uses approximate curated pins. New places can open externally without a map pin. |
 | Invitations, passkeys, private profile, budgets and constraints | prototype/members.tsx, backend/api.py, PRs #7–8 | Single discoverable passkey per member. Enrollment and login are distinct. No recovery flow yet. |
 | Phone-approved sign-in and revocable browser sessions | PR #9, /api/pair/* and /api/devices | User confirmed laptop login works. Approval requires a fresh passkey. Never send invitation links or pairing codes to collaborators. |
 | Editor grants, protected commitments, day alternatives, stale edit checks and restore | prototype/shared.tsx, PR #10 | Drafts are in memory. Member polling runs every 12 seconds while visible. History records the author and reason. |

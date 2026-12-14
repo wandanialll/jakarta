@@ -61,7 +61,7 @@ def test(root):
             with p.expect_response("**/api/finish") as r:
                 click(p, "Create passkey")
             assert r.value.ok, r.value.status
-            p.get_by_text("Day by day").wait_for()
+            p.get_by_role("heading", name="Days", exact=True).wait_for()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
             click(p, "Profile")
             return p
@@ -69,7 +69,7 @@ def test(root):
         a = join("A", url + "/preview/#invite=" + owner, 390)
         a.get_by_label("General constraints").fill("Private test")
         click(a, "Save profile")
-        a.get_by_text("Day by day").wait_for()
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
         click(a, "Profile")
         assert a.get_by_label("General constraints").input_value() == "Private test"
         click(a, "Create invitation")
@@ -106,11 +106,11 @@ def test(root):
         assert "Private test" not in m.request.get(url + "/api/ideas").text()
         click(a, "Profile")
         click(a, "Sign out")
-        a.get_by_text("Day by day").wait_for()
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
         assert a.request.get(url + "/api/ideas").status == 401
         click(a, "Profile")
         click(a, "Sign in with passkey")
-        a.get_by_text("Day by day").wait_for()
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
         assert a.request.get(url + "/api/me").json()["role"] == "owner"
         laptop = b.new_page()
         laptop.set_default_timeout(8500)
@@ -129,7 +129,7 @@ def test(root):
         a.get_by_label("Six-digit code").fill(code)
         click(a, "Review request")
         click(a, "Approve with passkey")
-        laptop.get_by_text("Day by day").wait_for()
+        laptop.get_by_role("heading", name="Days", exact=True).wait_for()
         assert laptop.request.get(url + "/api/me").json()["role"] == "owner"
         assert post(laptop, "pair/claim", ref).status == 410
         assert post(a, "pair/review", {"code": code}).status == 404
@@ -312,9 +312,9 @@ def test(root):
         assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
         m.reload()
         click(m, "Wallet")
-        m.get_by_text("You owe Rp").wait_for()
+        m.locator(".balance.peach", has_text="You owe").get_by_text("Rp").wait_for()
         m.once("dialog", lambda d: d.accept())
-        click(m, "Mark paid")
+        m.get_by_role("button", name="Mark paid").first.click()
         m.get_by_text("Rupiah settled").wait_for()
         assert read(m, "wallet")["summary"]["IDR"]["net"] == 0
         api.hits.clear()
@@ -416,7 +416,7 @@ def test(root):
         a.once("dialog", lambda d: d.accept())
         click(a, "Update now")
         a.wait_for_url("**/preview/?v=*")
-        a.get_by_text("Day by day").wait_for()
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
         assert read(a, "me")["role"] == "owner"
         # The opted-in widget is mocked locally. No API key or billable request.
         a.route("**/api/maps", lambda route: route.fulfill(json={"key": "test-only"}))
@@ -470,7 +470,7 @@ def test(root):
         )
         a.goto(url + "/preview/?stale=1")
         a.wait_for_url("**/preview/?stale=1&reload=*")
-        a.get_by_text("Day by day").wait_for()
+        a.get_by_role("heading", name="Days", exact=True).wait_for()
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
         a.get_by_text("Place field").wait_for()

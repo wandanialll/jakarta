@@ -190,22 +190,19 @@ export function WalletPage({
   return (
     <>
       {!w.shared && (
-        <p className="notice lilac">
-          Sample wallet · resets on refresh. The shared wallet turns on with the
-          next server update.
-        </p>
+        <p className="notice lilac">Sample wallet · resets on refresh</p>
       )}
+      <Positions b={b} />
       <article>
-        <h2>Your position</h2>
-        <Positions b={b} />
-        <p>
-          Your spending ≈ <b>{fmt(b.spending_myr, "MYR")}</b>
-          {limit > 0 && <> of RM {limit} budget</>}
-        </p>
+        <h2 className="label section">Your spending</h2>
+        <div className="between">
+          <b className="money">{fmt(b.spending_myr, "MYR")}</b>
+          {limit > 0 && <small>of RM {limit}</small>}
+        </div>
         {limit > 0 && <progress value={Math.min(spent, limit)} max={limit} />}
         <small>
-          Trip estimate RM {budget.per_person_myr.join("–")} per person · RM 1 ≈
-          Rp {TRIP_RATE} ({fx.as_of})
+          Estimate RM {budget.per_person_myr.join("–")} each · RM 1 ≈ Rp{" "}
+          {TRIP_RATE} ({fx.as_of})
         </small>
         {!limit && <button onClick={() => go("Profile")}>Set a budget</button>}
       </article>
@@ -218,7 +215,15 @@ export function WalletPage({
 
 function Positions({ b }: { b: Book }) {
   const rows = CURRENCIES.filter((c) => b.summary[c]);
-  if (!rows.length) return <p>No shared costs yet.</p>;
+  if (!rows.length)
+    return (
+      <div className="positions">
+        <p className="balance">
+          <small>Your balance</small>
+          <strong>Nothing shared yet</strong>
+        </p>
+      </div>
+    );
   return (
     <div className="positions">
       {rows.map((c) => {
@@ -226,13 +231,19 @@ function Positions({ b }: { b: Book }) {
         return (
           <p
             key={c}
-            className={"pill " + (net > 0 ? "mint" : net < 0 ? "peach" : "")}
+            className={"balance " + (net > 0 ? "mint" : net < 0 ? "peach" : "")}
           >
-            {net > 0
-              ? `You're owed ${fmt(net, c)}`
-              : net < 0
-                ? `You owe ${fmt(-net, c)}`
-                : `${c === "IDR" ? "Rupiah" : "Ringgit"} settled`}
+            <small>
+              {net > 0
+                ? "You're owed"
+                : net < 0
+                  ? "You owe"
+                  : (c === "IDR" ? "Rupiah" : "Ringgit") + " settled"}
+            </small>
+            <strong className="money">
+              {net > 0 ? "+" : net < 0 ? "−" : ""}
+              {fmt(Math.abs(net), c)}
+            </strong>
           </p>
         );
       })}
@@ -248,19 +259,17 @@ function SettleUp({ w }: { w: Wallet }) {
   if (!items.length) return null;
   return (
     <article>
-      <h2>Settle up</h2>
-      <p>
-        Suggestions only. Record a repayment once the money has changed hands.
-      </p>
+      <h2 className="label section">Settle up</h2>
       {items.map(({ c, s: [from, to, amount] }) => (
         <div className="row" key={c + from + to}>
           <span className="grow">
             {from === b.me
               ? `You pay ${name(b, to)}`
-              : `${name(b, from)} pays you`}{" "}
-            <b className="money">{fmt(amount, c)}</b>
+              : `${name(b, from)} pays you`}
           </span>
+          <b className="money">{fmt(amount, c)}</b>
           <button
+            aria-label={"Mark paid: " + name(b, from) + " to " + them(b, to)}
             disabled={w.busy}
             onClick={() =>
               confirm(
@@ -279,7 +288,7 @@ function SettleUp({ w }: { w: Wallet }) {
               })
             }
           >
-            <Check size={16} /> Mark paid
+            <Check size={16} /> Paid
           </button>
         </div>
       ))}
@@ -330,7 +339,7 @@ function AddExpense({ w }: { w: Wallet }) {
   const each = Object.values(shares);
   return (
     <article>
-      <h2>Add an expense</h2>
+      <h2 className="label section">Add expense</h2>
       <form
         className="walletForm"
         onSubmit={async (e) => {
@@ -497,7 +506,7 @@ function History({ w }: { w: Wallet }) {
   if (!b.entries.length) return null;
   return (
     <article>
-      <h2>Entries</h2>
+      <h2 className="label section">Recent</h2>
       {[...b.entries].reverse().map((e) => {
         const cur = e.currency;
         return (
@@ -533,8 +542,7 @@ function History({ w }: { w: Wallet }) {
         );
       })}
       <small>
-        Only people in an entry can see it, the trip owner included. Wallet
-        entries never appear in trip activity.
+        Only people in an entry see it, the owner included. Never in activity.
       </small>
     </article>
   );
@@ -547,16 +555,24 @@ export function WalletSamples() {
     <>
       <h2>Wallet</h2>
       <div className="positions">
-        <p className="pill mint">You're owed Rp 188.250</p>
-        <p className="pill peach">You owe RM 20.00</p>
-        <p className="pill">Ringgit settled</p>
+        <p className="balance mint">
+          <small>You're owed</small>
+          <strong className="money">+Rp 188.250</strong>
+        </p>
+        <p className="balance peach">
+          <small>You owe</small>
+          <strong className="money">−RM 20.00</strong>
+        </p>
+        <p className="balance">
+          <small>Ringgit settled</small>
+          <strong className="money">RM 0.00</strong>
+        </p>
       </div>
       <div className="row">
-        <span className="grow">
-          Hakim pays you <b>Rp 70.000</b>
-        </span>
+        <span className="grow">Hakim pays you</span>
+        <b className="money">Rp 70.000</b>
         <button>
-          <Check size={16} /> Mark paid
+          <Check size={16} /> Paid
         </button>
       </div>
       <div className="row voided">

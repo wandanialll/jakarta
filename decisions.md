@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | New design system "Graphite + pastel, lean": flat graphite structure (one sans font, 12 px radius, hairline lists, graphite primary buttons), pastels kept as meaningful accents (day colours, stop types, balances, active tab) and the illustrated Home banner kept; fewer words and 24-hour times | The old look felt toy-like and wordy, but the owner liked the pastels and the illustration; chosen from mockups A–F | Owner via Claude Code |
 | 2026-12-14 | Wallet contract agreed as proposed: anyone in an expense can record it; only the recorder edits or voids; rupiah entries prefill the trip rate, editable, snapshotted; personal totals in ringgit; money-changer exchanges optional, personal, not spending; settle-up computed over the group and shown per person | Simple for four friends, private by default, correct balances | Owner via Claude Code |
 | 2026-12-14 | An idea's author or the trip owner can delete it; its comments, votes and proposal go, itinerary days and history stay, activity lines remain | Owner wants a way to remove ideas without touching the plan or needing a migration | Owner via Claude Code |
 | 2026-12-14 | Google search in the editor is for finding and verifying a location; the stop's card and Google Maps button are enough in the itinerary. The editor shows "Location verified on Google" with Remove instead of a Maps link chip | The chip duplicated the Maps button and its wording confused | Owner via Claude Code |
