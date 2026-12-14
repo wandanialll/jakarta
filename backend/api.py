@@ -2,7 +2,7 @@
 
 import asyncio
 import hashlib, json, os, secrets, sqlite3, sys, time
-from contextlib import contextmanager, asynccontextmanager
+from contextlib import closing, contextmanager, asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 from threading import Lock
@@ -58,7 +58,7 @@ def db():
 
 def migrate():
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with sqlite3.connect(ROOT / "members.sqlite") as c:
+    with closing(sqlite3.connect(ROOT / "members.sqlite")) as c, c:
         c.execute("pragma journal_mode=WAL")
         v = c.execute("pragma user_version").fetchone()[0]
         if v == 0:
@@ -117,9 +117,15 @@ CREATE TABLE wallet_submissions(id TEXT PRIMARY KEY,actor TEXT NOT NULL REFERENC
 PRAGMA user_version=5;
 COMMIT;
 """)
-        elif v != 5:
+        if v in (0, 1, 2, 3, 4, 5):
+            c.executescript("""
+BEGIN IMMEDIATE;
+ALTER TABLE members ADD COLUMN removed INTEGER NOT NULL DEFAULT 0;
+PRAGMA user_version=6;
+COMMIT;
+""")
+        elif v != 6:
             raise RuntimeError("Unsupported database schema")
-    c.close()
 
 
 @asynccontextmanager
@@ -229,7 +235,7 @@ def issue(c, role):
 
 def member(c, r, owner=False):
     user = c.execute(
-        "select m.* from members m join sessions s on s.member=m.id where s.hash=? and s.expires>?",
+        "select m.* from members m join sessions s on s.member=m.id where s.hash=? and s.expires>? and m.removed=0",
         (digest(r.cookies.get(COOKIE, "")), now()),
     ).fetchone()
     require(user, 401, "Sign in again.")
@@ -252,7 +258,7 @@ def health():
         return {
             "schema": c.execute("pragma user_version").fetchone()[0],
             # Lets a newer static UI offer actions only once this API has them.
-            "features": ["idea-delete", "wallet"],
+            "features": ["idea-delete", "wallet", "member-remove"],
         }
 
 
@@ -868,6 +874,10 @@ class Editor(Input):
     enabled: bool
 
 
+class Person(Input):
+    id: str = Field(min_length=1, max_length=64)
+
+
 def can_edit(c, u):
     return u["role"] == "owner" or bool(
         c.execute("select 1 from editors where member=?", (u["id"],)).fetchone()
@@ -880,7 +890,8 @@ def editor(p: Editor, request: Request):
         member(c, request, True)
         require(
             c.execute(
-                "select 1 from members where id=? and role='member'", (p.id,)
+                "select 1 from members where id=? and role='member' and removed=0",
+                (p.id,),
             ).fetchone(),
             404,
         )
@@ -890,6 +901,30 @@ def editor(p: Editor, request: Request):
             else "delete from editors where member=?",
             (p.id,),
         )
+    return {}
+
+
+@app.post("/api/members/remove")
+def remove_member(p: Person, request: Request):
+    """The owner takes someone off the trip. Access, votes and private profile
+    fields go; their name stays on ideas, comments, history and shared costs."""
+    with db() as c:
+        u = member(c, request, True)
+        row = c.execute(
+            "select * from members where id=? and role='member' and removed=0", (p.id,)
+        ).fetchone()
+        require(row, 404, "This person is no longer on the trip.")
+        old = json.loads(row["profile"])
+        kept = dict(name=old["name"], avatar=old["avatar"], limit=None, needs="", diet="")
+        c.execute("delete from pairs where approved=?", (p.id,))
+        # Push subscriptions go with their sessions.
+        for table in ("sessions", "keys", "editors", "reactions", "votes"):
+            c.execute(f"delete from {table} where member=?", (p.id,))
+        c.execute(
+            "update members set removed=1,profile=?,version=version+1 where id=?",
+            (json.dumps(kept), p.id),
+        )
+        record(c, u["id"], "Removed a member", old["name"])
     return {}
 
 
@@ -908,6 +943,39 @@ def snapshot(r):
     )
 
 
+def rebase(base, want, latest):
+    """Put a suggestion made against `base` on top of the `latest` day. Other
+    stops keep their newer details. None when it no longer fits: one of its
+    stops has changed since, a time is taken, or nothing would change."""
+    a, b, c = ({s["id"]: s for s in rows} for rows in (base, want, latest))
+    touched = {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)}
+    if any(c.get(k) != a.get(k) for k in touched):
+        return None
+    for k in touched:
+        if k in b:
+            c[k] = b[k]
+        else:
+            del c[k]
+    rows = sorted(c.values(), key=lambda s: s["time"])
+    times = [s["time"] for s in rows]
+    if not 1 <= len(rows) <= 32 or len(set(times)) < len(times) or rows == latest:
+        return None
+    return rows
+
+
+def fitted(c, p):
+    """An open proposal's stops for the day as it is now, or None."""
+    day = latest(c, p["day"])
+    if p["base"] == day["version"]:
+        return json.loads(p["stops"])
+    base = c.execute(
+        "select stops from revisions where day=? and version=?", (p["day"], p["base"])
+    ).fetchone()
+    return base and rebase(
+        json.loads(base["stops"]), json.loads(p["stops"]), json.loads(day["stops"])
+    )
+
+
 @app.get("/api/plan")
 def shared(request: Request):
     with db() as c:
@@ -919,7 +987,9 @@ def shared(request: Request):
                     name=json.loads(r["profile"])["name"],
                     edit=can_edit(c, r),
                 )
-                for r in c.execute("select * from members where role='member'")
+                for r in c.execute(
+                    "select * from members where role='member' and removed=0"
+                )
             ]
             if u["role"] == "owner"
             else []
@@ -928,14 +998,15 @@ def shared(request: Request):
             dict(
                 idea=r["idea"],
                 day=r["day"],
-                version=r["base"],
-                stops=json.loads(r["stops"]),
+                version=latest(c, r["day"])["version"],
+                stops=stops,
                 title=r["title"],
                 author=json.loads(r["profile"])["name"],
             )
             for r in c.execute(
-                "select p.*,i.title,m.profile from proposals p join ideas i on p.idea=i.id join members m on i.member=m.id where p.applied is null and p.base=(select max(version) from revisions where day=p.day) order by idea desc"
+                "select p.*,i.title,m.profile from proposals p join ideas i on p.idea=i.id join members m on i.member=m.id where p.applied is null order by idea desc"
             )
+            if (stops := fitted(c, r))
         ]
         return dict(
             days=[
@@ -1000,11 +1071,11 @@ def change(p: Change, request: Request):
         require(can_edit(c, u), 403, "Editor access required.")
         if p.idea is not None:
             proposal = c.execute(
-                "select * from proposals where idea=? and day=? and base=? and applied is null",
-                (p.idea, p.day, p.version),
+                "select * from proposals where idea=? and day=? and applied is null",
+                (p.idea, p.day),
             ).fetchone()
             require(
-                proposal and json.loads(proposal["stops"]) == rows,
+                proposal and fitted(c, proposal) == rows,
                 409,
                 "Review the original proposal again.",
             )
@@ -1054,7 +1125,7 @@ def decision(c, idea):
         return f"Applied · revision {p['applied']}"
     return (
         "Open alternative"
-        if latest(c, p["day"])["version"] == p["base"]
+        if fitted(c, p)
         else "Earlier plan · review before suggesting again"
     )
 
@@ -1258,8 +1329,12 @@ def wallet(request: Request):
         return dict(
             me=uid,
             people=[
-                dict(id=m["id"], name=json.loads(m["profile"])["name"])
-                for m in c.execute("select id,profile from members order by id")
+                dict(
+                    id=m["id"],
+                    name=json.loads(m["profile"])["name"],
+                    removed=bool(m["removed"]),
+                )
+                for m in c.execute("select id,profile,removed from members order by id")
             ],
             entries=[
                 dict(
@@ -1281,7 +1356,13 @@ def wallet_write(request: Request, p: WalletOp):
     """One add, edit or void. Private: never recorded in group activity."""
     with db() as c:
         uid = member(c, request)["id"]
-        members = {r[0] for r in c.execute("select id from members")}
+        # A removed member can still be repaid or repay, but joins no new expense.
+        repaying = p.entry and p.entry.kind == "repayment"
+        members = {
+            r["id"]
+            for r in c.execute("select id,removed from members")
+            if repaying or not r["removed"]
+        }
         kw = {}
         if p.op == "void":
             require(p.id and p.base is not None, 422, "Choose an entry to void.")
@@ -1291,6 +1372,14 @@ def wallet_write(request: Request, p: WalletOp):
             entry = wallet_entry(uid, p.entry)
             named = set(p.entry.paid) | set(p.entry.shares)
             named |= {p.entry.sender, p.entry.receiver} - {""}
+            if p.op == "edit":
+                old = c.execute(
+                    "select body from wallet_entries where id=? and creator=?",
+                    (p.entry.id, uid),
+                ).fetchone()
+                if old:
+                    body = json.loads(old[0])
+                    members |= set(body.get("paid", {})) | set(body.get("shares", {}))
             require(named <= members, 422, "Choose people from this trip.")
             kw = dict(entry=entry)
             if p.op == "edit":
@@ -1322,6 +1411,7 @@ def wallet_write(request: Request, p: WalletOp):
                 (p.submission, actor, fingerprint, json.dumps(result)),
             )
         return result
+
 
 if __name__ == "__main__":
     os.umask(0o077)

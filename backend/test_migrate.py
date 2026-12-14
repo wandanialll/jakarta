@@ -6,6 +6,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 
@@ -18,10 +19,11 @@ class Upgrade(unittest.TestCase):
             api.ROOT = Path(d)
             api.migrate()
             path = Path(d) / "members.sqlite"
-            with sqlite3.connect(path) as c:
+            with closing(sqlite3.connect(path)) as c, c:
                 # Roll the fresh database back to what production runs today.
                 c.executescript(
                     "drop table wallet_entries; drop table wallet_submissions;"
+                    "alter table members drop column removed;"
                     "pragma user_version=4;"
                 )
                 c.execute(
@@ -30,15 +32,17 @@ class Upgrade(unittest.TestCase):
                 )
                 days = c.execute("select count(*) from revisions").fetchone()[0]
             api.migrate()
-            with sqlite3.connect(path) as c:
-                self.assertEqual(c.execute("pragma user_version").fetchone()[0], 5)
-                self.assertEqual(c.execute("select id from members").fetchall(), [("m1",)])
+            with closing(sqlite3.connect(path)) as c, c:
+                self.assertEqual(c.execute("pragma user_version").fetchone()[0], 6)
+                self.assertEqual(
+                    c.execute("select id,removed from members").fetchall(), [("m1", 0)]
+                )
                 self.assertEqual(c.execute("select count(*) from revisions").fetchone()[0], days)
                 self.assertEqual(c.execute("select count(*) from wallet_entries").fetchone()[0], 0)
                 self.assertEqual(c.execute("pragma integrity_check").fetchone()[0], "ok")
             api.migrate()  # a restart changes nothing
-            with sqlite3.connect(path) as c:
-                c.execute("pragma user_version=6")
+            with closing(sqlite3.connect(path)) as c, c:
+                c.execute("pragma user_version=7")
             with self.assertRaises(RuntimeError):
                 api.migrate()
 

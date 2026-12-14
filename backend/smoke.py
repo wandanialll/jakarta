@@ -1,6 +1,7 @@
 """Run from repo root with Python Playwright, Chromium and backend dependencies."""
 
 import os, sqlite3, tempfile, threading, time
+from contextlib import closing
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import uvicorn
@@ -189,21 +190,23 @@ def test(root):
 
         assert post(m, "plan", change(proposed)).status == 403
         click(m, "Itinerary")
-        click(m, "Suggest changes")
-        click(m, "Add stop")
+        click(m, "Suggest a stop")
         m.get_by_label("Place", exact=True).fill("Late coffee")
-        m.get_by_label("Time in Jakarta").fill("22:30")
-        m.get_by_label("Reason for change").fill("Coffee after dinner")
-        click(m, "Suggest to group")
+        m.get_by_label("Time", exact=True).fill("22:30")
+        m.get_by_label("Getting there").fill("Walk")
+        m.get_by_label("Why").fill("Near the hotel")
+        click(m, "Suggest")
         m.get_by_text("Open alternative").wait_for()
+        m.get_by_text("Near the hotel").wait_for()
         item = read(a)["proposals"][0]
         assert read(a)["days"][0]["version"] == 1
         a.reload()
         click(a, "Itinerary")
-        click(a, "Compare")
+        a.get_by_role("button", name="Add Late coffee, 22:30").click()
+        a.get_by_text("Add 22:30 Late coffee · Walk").wait_for()
         assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
         click(a, "Add to itinerary")
-        a.get_by_text("Day saved to the group itinerary.").wait_for()
+        a.get_by_text("Added to the itinerary").wait_for()
         assert read(m)["days"][0]["version"] == 2
         assert read(m, "ideas")[0]["decision"].startswith("Applied")
         assert post(a, "plan", change(proposed)).status == 409
@@ -226,9 +229,9 @@ def test(root):
         a.reload()
         click(a, "Itinerary")
         click(a, "History")
-        click(a, "Review undo")
-        click(a, "Add to itinerary")
-        a.get_by_text("Day saved to the group itinerary.").wait_for()
+        a.get_by_role("button", name="Restore revision 2").click()
+        click(a, "Restore")
+        a.get_by_text("Day restored").wait_for()
         versions = read(a, "history/0")
         assert versions[0]["version"] == 4 and versions[0]["stops"] == item["stops"]
         assert versions[1]["author"] == "B"
@@ -297,9 +300,9 @@ def test(root):
         assert post(m, "wallet", dict(submission="wallet-s6", op="add", entry=payback)).ok
         assert read(a, "wallet")["summary"]["IDR"]["net"] == 30000
         assert post(m, "wallet", dict(submission="wallet-s7", op="void", id="dinner-0001", base=1)).status == 403
-        edit = dict(submission="wallet-s8", op="edit", base=1, entry={**dinner, "total": 80000, "paid": {aid: 80000}, "shares": {aid: 40000, mid_: 40000}})
-        assert post(a, "wallet", edit).json()["revision"] == 2
-        assert post(a, "wallet", {**edit, "submission": "wallet-s9"}).status == 409
+        edit_ = dict(submission="wallet-s8", op="edit", base=1, entry={**dinner, "total": 80000, "paid": {aid: 80000}, "shares": {aid: 40000, mid_: 40000}})
+        assert post(a, "wallet", edit_).json()["revision"] == 2
+        assert post(a, "wallet", {**edit_, "submission": "wallet-s9"}).status == 409
         assert post(a, "wallet", dict(submission="wallet-s10", op="void", id="kopi-00001", base=1)).status == 404
         assert read(m, "wallet")["summary"]["IDR"]["net"] == -20000
         assert laptop.request.get(url + "/api/wallet").status == 401
@@ -368,6 +371,7 @@ def test(root):
         } <= {e["kind"] for e in read(a, "activity")["events"]}
         a.reload()
         click(a, "Itinerary")
+        a.get_by_role("button", name="Add stop").wait_for()
         a.get_by_text("BNI City station", exact=True).first.click()
         click(a, "Concern · 0")
         a.get_by_text("Concern · 1", exact=True).wait_for()
@@ -438,7 +442,6 @@ def test(root):
             ),
         )
         click(a, "Itinerary")
-        click(a, "Edit day")
         click(a, "Add stop")
         # A refused key is diagnosed with Google's free IDs-only check.
         a.route(
@@ -456,13 +459,18 @@ def test(root):
         place.fill("Grand Indonesia")
         click(a, "Search Google")
         click(a, "Mock result for Grand Indonesia")
-        a.get_by_text("Location verified on Google").wait_for()
+        a.get_by_text("Verified on Google").wait_for()
         # The traveller's words stay the name; only the ID is linked.
         assert place.input_value() == "Grand Indonesia"
         assert a.locator("gmp-place-details").count() == 0
         click(a, "Remove")
-        a.get_by_text("Search Google to find and verify").wait_for()
-        click(a, "Discard draft")
+        a.get_by_text("Nothing goes to Google until you search.").wait_for()
+        a.once("dialog", lambda d: d.dismiss())
+        click(a, "Close")  # unsaved words are kept unless the traveller agrees
+        assert place.input_value() == "Grand Indonesia"
+        a.once("dialog", lambda d: d.accept())
+        click(a, "Close")
+        place.wait_for(state="detached")
         a.route(
             "**/preview/?stale=1",
             lambda r: r.fulfill(
@@ -475,13 +483,154 @@ def test(root):
         a.goto(url + "/preview/?stale=1")
         a.wait_for_url("**/preview/?stale=1&reload=*")
         a.get_by_role("heading", name="Days", exact=True).wait_for()
+        # One stop at a time: add, undo, edit over someone else's save, clash.
+        api.hits.clear()
+        a.unroute("**/api/maps")
+        assert post(a, "editor", grant).ok
+        m.goto(url + "/preview/")
+        click(m, "Profile")
+        click(m, "Sign in with passkey")
+        m.get_by_role("heading", name="Days", exact=True).wait_for()
+        click(a, "Itinerary")
+        click(a, "Sat 9")
+
+        def saturday(p=a):
+            return read(p)["days"][1]
+
+        def names(stops):
+            return [s["name"] for s in stops]
+
+        def theirs(**fields):
+            """B edits Istiqlal Mosque, or `stop`, straight through the API."""
+            now = saturday()
+            target = fields.pop("stop", "Istiqlal Mosque")
+            stops = [dict(s, **fields) if s["name"] == target else s for s in now["stops"]]
+            res = post(m, "plan", dict(day=1, version=now["version"], stops=stops, reason="B"))
+            assert res.ok, res.text()
+
+        def edit(name):
+            a.locator(".row", has_text=name).click()
+            click(a, "Edit")
+
+        # A suggestion outlives edits to other stops, not to its own.
+        now = saturday()
+        moved = [dict(s, time="16:20") if s["name"] == "Istiqlal Mosque" else s for s in now["stops"]]
+        body = dict(day=1, version=now["version"], stops=moved, suggest=True)
+        idea = post(m, "plan", dict(body, reason="Later mosque")).json()["idea"]
+
+        def offered():
+            return next((p for p in read(a)["proposals"] if p["idea"] == idea), None)
+
+        theirs(stop="Grand Indonesia", notes="East mall")
+        stops = {s["name"]: s for s in offered()["stops"]}
+        assert stops["Istiqlal Mosque"]["time"] == "16:20"
+        assert stops["Grand Indonesia"]["notes"] == "East mall"
+
+        start = saturday()
+        click(a, "Add stop")
+        a.get_by_label("Place", exact=True).fill("Kopi Sabang")
+        a.get_by_label("Time", exact=True).fill("17:00")
+        a.get_by_text("Jakarta Cathedral is already at 17:00").wait_for()
+        assert a.get_by_role("button", name="Add to Sat 9").is_disabled()
+        a.get_by_label("Time", exact=True).fill("17:15")
+        a.get_by_text("After Jakarta Cathedral").wait_for()
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        theirs(notes="Cover knees")  # a different stop, saved while A types
+        click(a, "Add to Sat 9")
+        a.get_by_text("Added to Sat 9").wait_for()
+        now = saturday()
+        at = names(now["stops"]).index("Kopi Sabang")
+        assert names(now["stops"])[at - 1] == "Jakarta Cathedral"
+        assert now["reason"] == "Added Kopi Sabang, 17:15"
+        assert "Cover knees" in [s["notes"] for s in now["stops"]]
+        assert offered() is None  # B changed the mosque itself
+        assert a.locator(".row.fresh").count() == 1
+        click(a, "Undo")
+        a.get_by_text("Undone").wait_for()
+        assert names(saturday()["stops"]) == names(start["stops"])
+        assert "Cover knees" in [s["notes"] for s in saturday()["stops"]]
+        # The same stop: A is shown B's version and nothing is overwritten.
+        edit("Monas park")
+        a.get_by_label("Time", exact=True).fill("17:40")
+        theirs(stop="Monas park", notes="Gate closed")
+        click(a, "Save")
+        a.get_by_text("B just changed this day.").wait_for()
+        assert a.get_by_label("Time", exact=True).input_value() == "17:40"
+        assert "Gate closed" in [s["notes"] for s in saturday()["stops"]]
+        click(a, "Use theirs")
+        a.get_by_label("Time", exact=True).fill("17:45")
+        click(a, "Save")
+        a.get_by_text("Saved · Sat 9").wait_for()
+        monas = next(s for s in saturday()["stops"] if s["name"] == "Monas park")
+        assert (monas["time"], monas["notes"]) == ("17:45", "Gate closed")
+        assert saturday()["reason"] == "Moved Monas park to 17:45"
+        edit("Grand Indonesia")
+        click(a, "Remove")
+        a.get_by_text("Removed from Sat 9").wait_for()
+        assert "Grand Indonesia" not in names(saturday()["stops"])
+        click(a, "Undo")
+        a.get_by_text("Undone").wait_for()
+        assert "Grand Indonesia" in names(saturday()["stops"])
+        # Protected stops: the owner confirms; an editor can only suggest.
+        edit("Thamrin Residence")
+        a.get_by_label("Note").fill("Meet in the lobby")
+        a.once("dialog", lambda d: d.dismiss())
+        click(a, "Save")
+        a.get_by_role("button", name="Save", exact=True).wait_for()
+        assert "Meet in the lobby" not in [s["notes"] for s in saturday()["stops"]]
+        a.once("dialog", lambda d: d.accept())
+        click(a, "Save")
+        a.get_by_text("Saved · Sat 9").wait_for()
+        assert "Meet in the lobby" in [s["notes"] for s in saturday()["stops"]]
+
+        # Removing a member: access ends, their name and shared costs stay.
+        api.hits.clear()
+        click(m, "Itinerary")
+        click(m, "Sat 9")
+        m.get_by_role("button", name="Add stop").wait_for()
+        m.locator(".row", has_text="Thamrin Residence").click()
+        m.get_by_role("button", name="Suggest a change").wait_for()
+        click(m, "Close")
+        post(m, "profile", dict(name="B", avatar="B", diet="Secret diet", needs="", limit=None, version=read(m, "me")["version"]))
+        before = read(a, "wallet")
+        assert post(m, "members/remove", {"id": mid}).status == 403
+        assert post(a, "members/remove", {"id": aid}).status == 404
+        click(a, "Profile")
+        a.once("dialog", lambda d: d.accept())
+        a.get_by_role("button", name="Remove B", exact=True).click()
+        a.get_by_role("button", name="Remove B", exact=True).wait_for(state="detached")
+        assert m.request.get(url + "/api/plan").status == 401
+        click(m, "Profile")
+        m.reload()
+        click(m, "Profile")
+        click(m, "Sign in with passkey")
+        m.get_by_text("Access denied").wait_for()
+        assert post(a, "members/remove", {"id": mid}).status == 404
+        assert post(a, "editor", grant).status == 404
+        gone = read(a, "wallet")
+        assert gone["entries"] == before["entries"] and gone["summary"] == before["summary"]
+        assert {p["name"]: p["removed"] for p in gone["people"]} == {"A": False, "B": True}
+        assert "B" in {r["author"] for r in read(a, "history/1")}
+        with api.db() as db:
+            row = db.execute("select profile from members where id=?", (mid,)).fetchone()
+            assert "Secret diet" not in row[0]
+        split = {**dinner, "id": "later-00001"}
+        assert post(a, "wallet", dict(submission="wallet-s11", op="add", entry=split)).status == 422
+        late = dict(payback, id="payback-02", total=1)
+        assert post(a, "wallet", dict(submission="wallet-s12", op="add", entry=late)).ok
+        fixed = dict(edit_, submission="wallet-s13", base=2, entry={**edit_["entry"], "label": "Dinner, corrected"})
+        assert post(a, "wallet", fixed).ok
+        click(a, "Wallet")
+        a.get_by_label("What for").wait_for()
+        # The open app catches up without a reload.
+        a.get_by_role("checkbox", name="B", exact=True).wait_for(state="detached")
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
         a.get_by_text("Place field").wait_for()
         b.close()
     backup.backup(root)
     backup.restore(next((root / "backups").glob("*.enc")), root / "check")
-    with sqlite3.connect(root / "check") as c:
+    with closing(sqlite3.connect(root / "check")) as c:
         assert c.execute("select count(*) from members").fetchone() == (2,)
         assert c.execute("pragma integrity_check").fetchone() == ("ok",)
     server.should_exit = True

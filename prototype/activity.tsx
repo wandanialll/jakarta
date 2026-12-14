@@ -57,15 +57,11 @@ export function Updates() {
   }, []);
   return ready ? (
     <div role="status" className="updateBar mint">
-      New version available · Save drafts first.
+      New version available
       <button
         className="primary"
         onClick={() => {
-          if (
-            confirm(
-              "Reload Jakarta? Unsaved drafts and temporary wallet entries will be lost.",
-            )
-          ) {
+          if (confirm("Reload Jakarta? Anything you haven’t saved is lost.")) {
             const next = new URL(location.href);
             next.searchParams.set("v", String(Date.now()));
             location.replace(next);
