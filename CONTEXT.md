@@ -525,6 +525,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Server release: api.py from main fe9326e deployed, schema 5 to 6. Member removal and longer-lived suggestions are live. Backup, upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Ideas page: one card per idea, comments as smaller nested bubbles (newest two, then Show all), full-day list of a suggested change folded, shorter labels | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Stops: add, edit, remove or suggest one stop in a bottom sheet, saved at once with Undo; whole-day drafts, arrows and typed reasons removed. Suggestions now survive edits to other stops. Owner can remove a member (schema 6, API release pending). Members never see the sample wallet while the app loads, and the open wallet refreshes itself. Found along the way: suggestions used to vanish on any edit to their day | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py and ledger.py from main 1300306 deployed, schema 4 to 5. Shared wallet and idea delete are live. Backup, restore test and migration rehearsal done first; existing tables unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -812,36 +813,26 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-claude-schema-5-release.md -->
+<!-- file: notes/2026-12-14-claude-schema-6-release.md -->
 
-# Server release: schema 5
+# Server release: schema 6
 
-14 December 2026, 15:08 UTC · Claude Code, run over SSH from the owner's laptop with the owner's approval
+14 December 2026, 15:30 UTC · Claude Code, run over SSH with the owner's approval
 
 ## Deployed
-
-`api.py` and `ledger.py` from main 1300306, replacing the API from d2ddd81. No dependency, seed or backup script changes. `/api/health` now returns schema 5 with `idea-delete` and `wallet`.
-
-| File | SHA-256 |
-| --- | --- |
-| api.py | 0376e7108aea63733344b3b413a8923e65d61b2b984ccaba1dce8e2f1636637c |
-| ledger.py | 15e4316ab5c87e69f2ca4c0c3ddecb90b73b90907aba3353c3cb69150b2020cc |
+`api.py` from main fe9326e, SHA-256 9eea4fe7452aae04643c5bf5453630458026911f3b9f4caa6aafc080a182d942. ledger.py, backup.py, dependencies and seed unchanged. `/api/health` returns schema 6 with `member-remove`. Down for about a second.
 
 ## Checks
-
-- Fresh encrypted backup, restored to a throwaway copy: integrity and foreign keys passed.
-- Migration rehearsed on that copy as the service user, twice. The copy was deleted afterwards.
-- Live: every schema 4 table had the same row count and content hash before and after. Only the two empty wallet tables were added.
-- Service active, no restarts or warnings. Plan, ideas, wallet and activity return 401 when signed out.
+- Encrypted backup restored to a throwaway copy. Upgrade run twice and rollback run once on it as the service user; rollback returned identical data. The copy was deleted.
+- Live: every table had the same row count and content hash before and after, apart from the new members.removed column.
+- Service active, no restarts or warnings. Plan, ideas, wallet, activity and members/remove return 401 when signed out.
 
 ## Rollback
-
-Root-only copies are in /root/jakarta-private-backups on the Droplet: the schema 4 API and encrypted snapshots from before and after the upgrade. Follow "Schema 5: wallet" in ARCHITECTURE.md. Wallet entries recorded since the release would exist only in the archive.
+Root-only copies are in /root/jakarta-private-backups: the schema 5 API and snapshots from before and after. Follow "Schema 6: member removal" in ARCHITECTURE.md.
 
 ## Not checked yet
-
-- The shared wallet and idea delete on a signed-in phone.
-- Backups and their key are still only on the Droplet. Off-host protection is open.
+- Removing a member on the live app; the owner does this.
+- Backups and their key are still only on the Droplet.
 
 ---
 
