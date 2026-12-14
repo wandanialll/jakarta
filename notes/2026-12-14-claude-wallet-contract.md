@@ -20,3 +20,11 @@ Owner answers to the six questions in docs/wallet-contract.md. Then: schema 5 mi
 - smoke: owner can't see a member's personal entry, retries, reused submission, unbalanced and unknown-person entries, repayment, stale edit, non-recorder void, signed-out 401, nothing in activity.
 - ARCHITECTURE.md "Schema 5: wallet" records the migration and rollback.
 - Not deployed. The pending release is api.py + ledger.py (idea delete and wallet together); see the deploy kit when Droplet access is back.
+
+## Follow-up: wallet page
+- prototype/ledger.ts mirrors backend/ledger.py (parse, fmt, allocate, half-even rate conversion, settle, local book); ledger.test.mjs checks the same numbers, including the acceptance fixture and exact halves.
+- prototype/wallet.tsx: useWallet (shared mode when /api/health lists wallet, else a labelled sample on the local engine), WalletPage (position pills, spending vs budget, settle-up with Mark paid, add expense with equal / just me / custom split and an editable rupiah rate saved per entry, entries with void for the recorder). Retries reuse the same submission and entry IDs until a write succeeds. Home's budget card uses wallet spending.
+- DESIGN_SYSTEM.md: pill, notice, wallet money colours, verified line, button wrapping.
+- Smoke adds a UI round trip (owner adds a Rp 50.001 taxi, member sees "You owe", marks paid, rupiah settled).
+- Screens checked: guest 390 light; member (mocked API) 390 light, 320 dark, 1280 light; no overflow.
+- Not in the form yet: multiple payers, itemised bills, editing (void and re-add instead), cash exchange records.
