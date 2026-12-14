@@ -42,7 +42,7 @@ Automated evidence so far includes a clean static publish, schema upgrades, encr
 
 ### 2. Wallet and settlement MVP — next feature
 
-- [ ] Agree on a sample ledger and API contract first. Support MYR in sen and IDR in whole rupiah. Use integer minor units. Store currency, original amount, date, rate source and an immutable conversion snapshot. Separate planned costs, cash movements, personal expenses and shared obligations.
+- [ ] Agree on a sample ledger and API contract first. Draft: [docs/wallet-contract.md](docs/wallet-contract.md), arithmetic in backend/ledger.py with tests (22 passing, acceptance fixture included). Waiting on the owner's answers to its six questions. Support MYR in sen and IDR in whole rupiah. Use integer minor units. Store currency, original amount, date, rate source and an immutable conversion snapshot. Separate planned costs, cash movements, personal expenses and shared obligations.
 - [ ] Start with a private wallet and persistent personal spending. Add equal and custom splits, selected participants, multiple payers, item shares, taxes and fees. Require both payer and share totals to balance. Distribute remainders deterministically by stable ID. Use idempotent writes and revision checks.
 - [ ] Show what I paid, my share, what I owe and what others owe me. Record partial repayments explicitly. A settlement must not count as new spending. Confirm simplified debt suggestions before recording anything. Never initiate a transfer.
 - [ ] Enforce participation on every read, write, export and event. Keep private amounts and labels out of group activity. No receipt upload until a separate content, access and deletion policy is accepted.

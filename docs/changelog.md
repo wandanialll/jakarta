@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Wallet contract draft and tested reference ledger (integer minor units, stable remainders, rate snapshots, idempotent submissions, revisions, voids, participant-only reads, group settle-up filtered per viewer) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Delete ideas (author or owner) via POST /api/ideas/{id}/delete; /api/health lists features so the UI shows Delete only once the API is deployed | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix the Ideas page layout: header no longer crushes on phones, status pills (lilac open, mint applied), grouped actions, comments section, buttons never break mid-word | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Replace the exact-place chip with a quiet "Location verified on Google" line and Remove | claude/intelligent-faraday-04z8xy | Claude Code |

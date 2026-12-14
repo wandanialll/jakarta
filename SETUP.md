@@ -62,7 +62,7 @@ Open the printed **local** link on that machine. Use localhost consistently for 
 ## Pull request checklist
 
 - Keep application code in prototype/ and backend/. Edit the source, then regenerate site/preview/. Review superseded assets against both entry HTML files. Keep the stable manifest identity, /preview/ scope and network-only navigation. Keep old manifest links compatible.
-- Test the requested change and failure paths. Run npm run preview:publish and python backend/smoke.py. Verify mobile and desktop widths, light/dark mode, update dismissal, permissions and anonymous denial. Record actual device coverage separately.
+- Test the requested change and failure paths. Run npm run preview:publish, python -m unittest discover -s backend -p 'test_*.py' and python backend/smoke.py. Verify mobile and desktop widths, light/dark mode, update dismissal, permissions and anonymous denial. Record actual device coverage separately.
 - Update docs/changelog.md, decisions.md when appropriate and notes/YYYY-MM-DD-assistant-topic.md. Run python scripts/build_context.py. For trip changes also update matching plan Markdown and data/trip.yaml. Keep private member edits out of those files.
 - Inspect git status and the staged diff for credentials and personal data. The static builder copies tracked and nonignored files into public raw output. Never run it over private files. It rewrites site/index.html. Test the staged tree in a disposable checkout instead.
 
