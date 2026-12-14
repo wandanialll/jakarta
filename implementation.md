@@ -64,6 +64,6 @@ Automated evidence so far includes a clean static publish, schema upgrades, encr
 
 ## Sharing work without collisions
 
-For the next cycle one assistant can own wallet API and migration tests while another runs device QA and documents issues. Agree on the contract before splitting UI and backend. Never assign simultaneous schema increments, edits to the same monolithic source file, or independent builds of site/preview/ against different main revisions. Rebase and rebuild after a competing merge. One release operator handles production at a time. Codex has standing approval to merge its own tested audit PRs. Other assistants follow AGENTS.md and the owner’s explicit directions.
+For the next cycle one assistant can own wallet API and migration tests while another runs device QA and documents issues. Agree on the contract before splitting UI and backend. Never assign simultaneous schema increments, edits to the same monolithic source file, or independent builds of site/preview/ against different main revisions. Rebase and rebuild after a competing merge. One release operator handles production at a time. Codex and Claude Code have standing approval to merge their own tested audit PRs. Other assistants follow AGENTS.md and the owner’s explicit directions.
 
 At handoff leave the branch, PR, schema number, tested commit, deployed revision, checks, unverified cases, rollback and next task in notes/. Leave credentials out. Read SETUP.md before touching the Droplet.

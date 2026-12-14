@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Claude Code merges its own tested PRs like Codex; PRs are an audit trail | Avoid waiting on the owner for routine merges | Owner via Claude Code |
 | 2026-12-14 | Fix Google Places before the wallet; adapt Mana's lookup (search on submit, explain failures, pastel tokens) instead of sharing code | Owner's lookup failed on a real iPhone; Mana's version is cheaper and says why it fails | Owner via Claude Code |
 | 2026-12-14 | Keep Home Screen updates in place, make push and Google Places optional and allow advisory votes on confirmed stops | Avoid reinstalls and keep changes visible to the group | Owner via ChatGPT |
 | 2026-12-14 | Keep shared days member-only, with editor grants and explicit owner confirmation for protected changes | Preserve the public itinerary while planning privately | Owner via ChatGPT |
@@ -514,6 +515,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Claude Code may merge its own tested PRs | #13 | Claude Code |
 | 2026-12-14 | Google Places lookup adapted from Mana: search on submit, failure diagnosis, pastel-styled Google cards, catalogue states; smoke test accepts a Chromium path | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Add Claude and Codex handoff, local API launcher, release guide and JSON manifest URL | chatgpt/setup | ChatGPT |
 | 2026-12-14 | Add activity, opt-in Web Push, saved-stop voting, Google Places lookup and Home Screen updates | chatgpt/activity | ChatGPT |
