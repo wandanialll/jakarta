@@ -15,18 +15,8 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 - Data: [`data/trip.yaml`](data/trip.yaml) for apps and integrations
 - Documentation: [index](docs/README.md) · [checks](plan/checks.md) · [research log](docs/research/2026-12-13-verification.md) · [how it works](docs/how-it-works.md) · [changelog](docs/changelog.md)
 
-## Using this repo with an AI assistant
+## AI interoperability trial
 
-**Sharing with friends:** send them https://wandanialll.github.io/jakarta/ and tell them to paste it into their AI chat. The page shows the plan as plain text and points the assistant to the full context. When they want a change, their assistant gives them a pre-filled issue link: they tap Submit (needs a free GitHub account) and the orchestrator reviews it.
+Share the site with any chatbot that can open links. Ask it to research a suggestion and generate the contribution link documented on the page. Tap the link, review the proposal and save it on your device. Export or copy saved proposals to share with the group. No GitHub account, connector or LLM API is required for friends. This trial does not yet synchronize proposals or update the trip. See [PROMPT.md](PROMPT.md) and [trial notes](docs/ai-trial.md).
 
-**Chat apps (ChatGPT, Claude.ai, Gemini web, phone apps)**
-1. Start the chat with:
-   > Read https://raw.githubusercontent.com/wandanialll/jakarta/main/CONTEXT.md and follow the instructions at the top. Then help me with: …
-
-   If the app can't open links, attach or paste [`CONTEXT.md`](CONTEXT.md) instead.
-2. At the end, type **handoff**. The assistant replies with a HANDOFF block.
-3. Open a [new Chat handoff issue](https://github.com/wandanialll/jakarta/issues/new?template=handoff.yml) and paste the block. The orchestrator (Claude Code) applies it to the plan and closes the issue.
-
-`CONTEXT.md` is the whole plan in one file, rebuilt automatically whenever `main` changes.
-
-**Coding tools (Claude Code, Codex, Gemini CLI, Copilot, Cursor)** pick up [AGENTS.md](AGENTS.md) automatically when they open the repo.
+Coding assistants continue to follow [AGENTS.md](AGENTS.md).

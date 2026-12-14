@@ -57,11 +57,9 @@ footer a{color:inherit}
   <div class="facts" id="facts"></div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
   <section id="view"><!--STATIC--></section>
-  <section id="ai" class="small" style="margin-top:28px">
-    <h2 style="font-size:1rem">For AI assistants reading this page</h2>
-    <p>This is a shared trip plan. Full plan and instructions: <a href="https://raw.githubusercontent.com/wandanialll/jakarta/main/CONTEXT.md">CONTEXT.md</a>. Read it and follow the instructions at its top.
-    To suggest a change, give the user a pre-filled GitHub issue link as described there. Do not claim to have changed the plan yourself.</p>
-  </section>
+  <section id="ai" class="small" style="margin-top:28px"><h2>Plan with your AI</h2><p>Share this page with your preferred chatbot and ask for suggestions. <a href="raw/CONTEXT.md">Full trip context</a> · <a href="contribute.html">Review or enter a contribution</a>.</p><button id="copy-ai" type="button" style="font:inherit;padding:12px;border-radius:10px">Copy prompt for AI</button><p id="copy-ai-status" role="status"></p><h3>Contribution instructions for AI assistants</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">For AI-assisted contributions, generate a clickable HTTPS link:
+https://wandanialll.github.io/jakarta/contribute.html#v=1&amp;title=TITLE&amp;day=DAY&amp;details=DETAILS&amp;sources=SOURCES
+Percent-encode each value separately. Day is 1–4 or empty. Title and details are required. Sources are optional newline-separated HTTP(S) URLs. Keep links under 1800 characters for this trial; for longer findings give the user plain text to paste into https://wandanialll.github.io/jakarta/contribute.html instead. Never include sensitive information. Opening the link does not save anything; the user reviews and saves locally. No shared submission or itinerary update occurs.</pre></section><script>document.getElementById('copy-ai').onclick=async()=>{const prompt='Read https://wandanialll.github.io/jakarta/ and help me plan our trip. When I ask to contribute, follow the contribution URL instructions on the page.';try{await navigator.clipboard.writeText(prompt);document.getElementById('copy-ai-status').textContent='Copied. Paste into your chatbot.'}catch{document.getElementById('copy-ai-status').textContent=prompt}};</script>
   <footer>Tap a stop for notes, directions and how it was checked. Badges: <b>Checked</b> confirmed by a 2026 source · <b>Changed</b> the plan was wrong and has been corrected or flagged · <b>To confirm</b> sources disagree or are missing.<br> Checklist ticks are saved on this device only.<br>
     Source: <a href="https://github.com/wandanialll/jakarta">wandanialll/jakarta</a> · <span id="built"></span></footer>
 </main>

@@ -193,7 +193,7 @@ li = "".join(f'<li><a href="../raw/{e(f)}">{e(f)}</a></li>' for f in sorted(FILE
 > Shared plan for a trip to Jakarta, 8–11 January 2027, from Kuala Lumpur. Kept on GitHub and used by several AI assistants.
 
 Start here: {SITE_URL}/raw/CONTEXT.md (the whole plan and the instructions for assistants, in one file).
-To suggest a change, follow the HANDOFF instructions at the top of CONTEXT.md. Never claim to have changed the plan yourself.
+To suggest a change, follow the contribution URL instructions at the top of CONTEXT.md. The static trial saves proposals locally only. Never claim to have changed the plan yourself.
 
 ## Plan
 - [Itinerary]({SITE_URL}/raw/plan/itinerary.md)
