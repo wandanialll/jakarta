@@ -38,7 +38,7 @@ The orchestrator (Claude Code) is responsible for this whole repo. It:
 - applies edits handed over by assistants that can't push.
 
 Branches:
-- `main`: the published plan. Integrations and web chats read from here. Use a pull request for the audit trail. The owner authorizes Codex to merge its own PRs after verifying the diff and checks unless explicitly asked to hold. Respect repository protections.
+- `main`: the published plan. Integrations and web chats read from here. Use a pull request for the audit trail. The owner authorizes Codex and Claude Code to merge their own PRs after verifying the diff and checks unless explicitly asked to hold. PRs are the audit trail, not a review queue. Respect repository protections.
 - `claude/vigilant-hopper-u6780z`: the orchestrator's working branch.
 - Every other assistant: your own branch `<assistant>/<topic>` (e.g. `chatgpt/bogor-food`) and a PR into `main`. Other assistants leave their PRs for review.
 

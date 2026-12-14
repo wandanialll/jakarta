@@ -80,7 +80,7 @@ git checkout-index -a --prefix="$scratch/"
 )
 ~~~
 
-Open an audit PR against main. Include tests, schema compatibility, backups and rollback. Follow AGENTS.md for merge authority. Codex can merge its own checked PRs. Claude should leave its PR for review unless separately authorized. Recheck main before release. The context workflow may create a later commit.
+Open an audit PR against main. Include tests, schema compatibility, backups and rollback. Follow AGENTS.md for merge authority. Codex and Claude Code merge their own checked PRs; the PR is the audit trail. Recheck main before release. The context workflow may create a later commit.
 
 ## Existing production system
 

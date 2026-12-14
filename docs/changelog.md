@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Claude Code may merge its own tested PRs | #13 | Claude Code |
 | 2026-12-14 | Google Places lookup adapted from Mana: search on submit, failure diagnosis, pastel-styled Google cards, catalogue states; smoke test accepts a Chromium path | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Add Claude and Codex handoff, local API launcher, release guide and JSON manifest URL | chatgpt/setup | ChatGPT |
 | 2026-12-14 | Add activity, opt-in Web Push, saved-stop voting, Google Places lookup and Home Screen updates | chatgpt/activity | ChatGPT |
