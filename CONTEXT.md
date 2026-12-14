@@ -89,6 +89,8 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Change one stop at a time, saved at once with Undo; no whole-day drafts | Drafts were confusing and lost on reload | Owner, proposed by Claude Code |
+| 2026-12-14 | The owner can remove a member; their name stays on past entries | Shared costs and history must still add up | Owner, proposed by Claude Code |
 | 2026-12-14 | New design system "Graphite + pastel, lean": flat graphite structure (one sans font, 12 px radius, hairline lists, graphite primary buttons), pastels kept as meaningful accents (day colours, stop types, balances, active tab) and the illustrated Home banner kept; fewer words and 24-hour times | The old look felt toy-like and wordy, but the owner liked the pastels and the illustration; chosen from mockups A–F | Owner via Claude Code |
 | 2026-12-14 | Wallet contract agreed as proposed: anyone in an expense can record it; only the recorder edits or voids; rupiah entries prefill the trip rate, editable, snapshotted; personal totals in ringgit; money-changer exchanges optional, personal, not spending; settle-up computed over the group and shown per person | Simple for four friends, private by default, correct balances | Owner via Claude Code |
 | 2026-12-14 | An idea's author or the trip owner can delete it; its comments, votes and proposal go, itinerary days and history stay, activity lines remain | Owner wants a way to remove ideas without touching the plan or needing a migration | Owner via Claude Code |
@@ -523,6 +525,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Stops: add, edit, remove or suggest one stop in a bottom sheet, saved at once with Undo; whole-day drafts, arrows and typed reasons removed. Suggestions now survive edits to other stops. Owner can remove a member (schema 6, API release pending). Members never see the sample wallet while the app loads, and the open wallet refreshes itself. Found along the way: suggestions used to vanish on any edit to their day | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py and ledger.py from main 1300306 deployed, schema 4 to 5. Shared wallet and idea delete are live. Backup, restore test and migration rehearsal done first; existing tables unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix list rows after the first being indented 8 px: a Profile button-spacing rule also matched row buttons. Smoke test now checks rows share one left edge | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Design system "Graphite + pastel, lean": new tokens (light and dark), sans-only type, flat buttons and fields, unboxed hairline lists, segmented day control in day colours, lilac active tab, 24-hour times, Home sections (Days, Budget, Ideas), wallet balance cards and shorter copy; DESIGN_SYSTEM.md rewritten. Fixes during the work: the `font: … inherit` shorthand is invalid and dropped button weights; field borders raised to 3:1 contrast | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -808,23 +811,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-claude-ideas-ui.md -->
-
-# Ideas page layout
-- Assistant: Claude Code  ·  Date: 2026-12-14
-## Discussed
-Owner: the Ideas page UI is broken. Screenshots of the member view (mocked API) at 390 px showed the header squeezed into one row ("Id/ea/s", "Refres/h", "Ad/d ide/a"), "Po/st" in every comment form, and cards without hierarchy.
-## Changed (files)
-- prototype/main.tsx: title and Add idea on one row; the vote note and an icon Refresh button below. Each card: author and a status pill (lilac Open alternative, mint Applied, outlined otherwise, always with an icon and text), title, details only when present, vote and Review day in one tool row, comments section with a count, stacked author and body, and the comment form.
-- prototype/style.css: buttons wrap only between words (global), .pill, .ideaMeta, .comments, .ideasNote. Existing tokens only.
-- backend/smoke.py: exact match for the Comment field (the new Comments section shares the word).
-## Checks
-preview:publish and smoke pass. Member view mocked at 390 light, 320 dark, 1280 light; guest view at the same widths; no horizontal overflow.
-## Open questions
-Deleting ideas (author or owner; deletes comments, votes and open proposals, keeps itinerary history) needs an API release on the Droplet. See the next note.
-
----
-
 <!-- file: notes/2026-12-14-claude-schema-5-release.md -->
 
 # Server release: schema 5
@@ -855,6 +841,24 @@ Root-only copies are in /root/jakarta-private-backups on the Droplet: the schema
 
 - The shared wallet and idea delete on a signed-in phone.
 - Backups and their key are still only on the Droplet. Off-host protection is open.
+
+---
+
+<!-- file: notes/2026-12-14-claude-stops-and-members.md -->
+
+# Stops one at a time, and member removal
+- Assistant: Claude Code  ·  Date: 2026-12-14
+## Discussed
+Owner found adding a stop confusing and approved a bottom sheet that saves at once, dropping the whole-day draft. Owner also asked for member removal.
+## Changed (files)
+- prototype/stops.ts (tests in stops.test.mjs): one-stop add, edit, remove; undo; clash detection; automatic history reason.
+- prototype/shared.tsx, main.tsx, place.tsx, style.css: stop sheet, suggestion review, history, Members with Editor switch and Remove, saved bar.
+- prototype/wallet.tsx: members always use the shared wallet; it refreshes while open; removed people are left out of new splits.
+- backend/api.py: schema 6 (members.removed), POST /api/members/remove, proposals re-applied to the latest day (test_rebase.py). migrate() now closes the database when it refuses a schema.
+## Release
+Merging publishes the static UI, which works on the schema 5 API: Remove stays hidden, and suggestions still retire on any edit until the API is released. The API needs the operator procedure in SETUP.md and the schema 6 notes in ARCHITECTURE.md.
+## Checks
+Unit tests (29 Python, 15 Node), preview:publish and smoke pass on Windows with Chrome, including simultaneous edits, same-stop conflict, undo, protected stops and removal. Screens checked at 390 px in light and dark. Not checked on a physical iPhone.
 
 ---
 
