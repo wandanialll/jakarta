@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Allow phone approval with a fresh passkey and revocable laptop sessions | Support laptops without a synced credential | Owner via ChatGPT |
 | 2026-12-14 | Host member API and encrypted daily snapshots on the existing Droplet | Keep private state outside public releases and restrict enrollment to invitations | Owner via ChatGPT |
 | 2026-12-14 | Keep an audit PR for each change and let Codex merge its own tested PRs | Avoid routine manual merges | Owner via ChatGPT |
 | 2026-12-14 | Build a standalone personal workspace with pastel UI, public trip summaries and invited editing | Keep planning usable across chatbots and on iPhone | Owner via ChatGPT |
@@ -510,6 +511,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Add QR and six-digit sign-in with remote session revocation | chatgpt/phone-login | ChatGPT |
 | 2026-12-14 | Separate invitation verification from passkey creation and identify failed steps | chatgpt/passkey-retry | ChatGPT |
 | 2026-12-14 | Add passkeys, private profiles, shared ideas and encrypted local snapshots to the Droplet preview | chatgpt/member-access | ChatGPT |
 | 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
@@ -776,24 +778,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-foundation.md -->
-
-# Personal trip workspace
-- Assistant: ChatGPT · Date: 2026-12-14
-## Discussed
-Use pastel surfaces, voluntary voting, persistent profiles with trip overrides and external navigation. Keep financial information private.
-## Changed (files)
-See PRODUCT.md and ROADMAP.md for the specifications and prototype/ for the isolated review build. The live itinerary remains on the legacy publisher.
-## Open questions
-Validate contributions on actual iPhones and agree on recovery before adding shared writes.
-
-## Preview deployment
-The owner requested persistent preview hosting on the existing Droplet. The prototype and catalogue use relative assets so the original itinerary remains at the site root. See ARCHITECTURE.md for release steps.
-
-The owner authorized Codex to merge its own checked pull requests. The PR remains the review and audit record.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-member-access.md -->
 
 # Member access
@@ -823,3 +807,18 @@ prototype/members.tsx verifies invitations before a direct passkey tap. Updated 
 
 ## Open questions
 Confirm enrollment on a physical iPhone. Revert the UI and bundle together if needed.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-phone-login.md -->
+
+# Phone sign-in
+
+## Discussed
+Use a phone passkey to approve a laptop session by QR or six-digit code.
+
+## Changed
+backend/api.py and backend/smoke.py add schema 2, approvals, device sessions and tests. prototype/ and site/preview/ add the sign-in and Trusted devices UI. Updated SECURITY.md, ARCHITECTURE.md, decisions.md, docs/changelog.md and CONTEXT.md.
+
+## Open questions
+Check the camera handoff on physical devices. Account recovery remains separate.

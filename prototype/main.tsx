@@ -1,4 +1,12 @@
-import { Access, api, invite, type Idea, type Member } from "./members";
+import {
+  Access,
+  PhoneAccess,
+  api,
+  pairing,
+  invite,
+  type Idea,
+  type Member,
+} from "./members";
 import { interpret } from "./interpret";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -136,7 +144,9 @@ function Area({ day, open }: { day: number; open: (s: Stop) => void }) {
 function App({ user }: { user: Member | null }) {
   const route = () =>
     location.pathname.endsWith("/components/") ? "Components" : "Home";
-  const [page, setPage] = useState(() => (invite ? "Profile" : route())),
+  const [page, setPage] = useState(() =>
+      invite || pairing ? "Profile" : route(),
+    ),
     [day, choose] = useState(0),
     [stop, select] = useState<Stop | null>(null);
   const base = new URL("./", document.baseURI);
@@ -672,7 +682,12 @@ function App({ user }: { user: Member | null }) {
                 <button onClick={() => go("Profile")}>Edit budget</button>
               </article>
             )}
-            {page === "Profile" && <Access user={user} />}
+            {page === "Profile" && (
+              <>
+                {!invite && <PhoneAccess user={user} />}
+                <Access user={user} />
+              </>
+            )}
             {page === "Profile" && user && (
               <article>
                 <h2>
@@ -800,6 +815,9 @@ function App({ user }: { user: Member | null }) {
     </div>
   );
 }
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#pair=")) location.reload();
+});
 const root = createRoot(document.getElementById("root")!);
 api("me")
   .catch(() => null)
