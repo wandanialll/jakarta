@@ -30,7 +30,8 @@ def test(root):
         owner = api.issue(db, "owner")
     with sync_playwright() as pw:
         b = pw.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=os.environ.get("JAKARTA_CHROMIUM", "/usr/bin/chromium"),
+            args=["--no-sandbox"],
         )
 
         def click(p, text):
@@ -336,7 +337,8 @@ def test(root):
                 content_type="application/javascript",
                 body="""
         google.maps.importLibrary=async()=>({
-          PlaceAutocompleteElement: class {constructor(){const b=document.createElement("button");b.innerText="Mock result";b.onclick=()=>b.dispatchEvent(Object.assign(new Event("gmp-select"),{placePrediction:{placeId:"ChIJLocalExample"}}));return b}},
+          PlaceSearchElement: class {constructor(){const box=document.createElement("gmp-place-search");setTimeout(()=>{const q=[...box.children].find(c=>c.textQuery)?.textQuery;if(q==="Broken")return box.dispatchEvent(new Event("gmp-error"));const b=document.createElement("button");b.innerText="Mock result for "+q;b.onclick=()=>box.dispatchEvent(Object.assign(new Event("gmp-select"),{place:{id:"ChIJLocalExample"}}));box.append(b);box.dispatchEvent(new Event("gmp-load"))});return box}},
+          PlaceTextSearchRequestElement: class {constructor(o){return Object.assign(document.createElement("div"),o)}},
           PlaceDetailsElement: class {constructor(){return document.createElement("gmp-place-details")}}
         });
         google.maps.__ib__();
@@ -346,8 +348,22 @@ def test(root):
         click(a, "Itinerary")
         click(a, "Edit day")
         click(a, "Add stop")
+        # A refused key is diagnosed with Google's free IDs-only check.
+        a.route(
+            "https://places.googleapis.com/**",
+            lambda route: route.fulfill(
+                status=403,
+                json={"error": {"status": "PERMISSION_DENIED", "details": [{"reason": "API_KEY_HTTP_REFERRER_BLOCKED"}]}},
+            ),
+        )
         click(a, "Find on Google Places")
-        click(a, "Mock result")
+        assert a.get_by_role("button", name="Search", exact=True).is_disabled()
+        a.get_by_label("Search Google Places").fill("Broken")
+        a.get_by_label("Search Google Places").press("Enter")
+        a.get_by_text("Google’s key doesn’t allow").wait_for()
+        a.get_by_label("Search Google Places").fill("Grand Indonesia")
+        click(a, "Search")
+        click(a, "Mock result for Grand Indonesia")
         a.get_by_text("Unlink place").wait_for()
         assert (
             a.locator("gmp-place-details-place-request").get_attribute("place")
@@ -369,6 +385,7 @@ def test(root):
         a.get_by_text("Day by day").wait_for()
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
+        a.get_by_text("Place lookup").wait_for()
         b.close()
     backup.backup(root)
     backup.restore(next((root / "backups").glob("*.enc")), root / "check")

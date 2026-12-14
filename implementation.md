@@ -16,7 +16,7 @@ The field trial is 8–11 January 2027 in Asia/Jakarta. Jakarta is a standalone 
 | Editor grants, protected commitments, day alternatives, stale edit checks and restore | prototype/shared.tsx, PR #10 | Drafts are in memory. Member polling runs every 12 seconds while visible. History records the author and reason. |
 | Suggestions, comments, votes, stop support and concerns | main.tsx, stopVote.tsx, backend/api.py | Votes never block publication. Changes to a stop reset its votes. Owners must explicitly confirm protected changes. |
 | Activity feed and optional push, installable app and update prompt | activity.tsx, prototype/public/, PR #11 | Generic push alerts for other members, recent 60 events in feed. Browser sessions own subscriptions. No offline data cache yet. |
-| Google Places | place.tsx, /api/maps | Opt-in Indonesian autocomplete and live UI Kit details. Persist an ID and traveller-written label. A linked listing is not proof of availability, hours or booking. Manual entry stays available. |
+| Google Places | place.tsx, /api/maps | Opt-in text search on submit (adapted from Mana) and live UI Kit details in pastel tokens. Failures name the cause using Google's free IDs-only check. Persist an ID and traveller-written label. A linked listing is not proof of availability, hours or booking. Manual entry stays available. |
 | Wallet and AI trial | main.tsx, interpret.ts, docs/ai-trial.md | Profile budget persists. Wallet entries reset on reload. Text, trial fragments and basic JSON can preview an idea. No v2 plan writes. |
 
 ## Decisions to preserve
@@ -34,7 +34,7 @@ These are proposed work packages, not parallel assignments. Select one per PR an
 ### 1. Validate the current release before expanding it
 
 - [ ] On two signed-in iPhones enable notifications from the bell inside the installed app. Have B suggest a stop, comment and vote. A should see activity and a generic lock-screen alert. Check tap-through, opt-out, logout and remote revocation. Repeat with notifications denied. Test Safari and a laptop as well.
-- [ ] Exercise a real Google result with the restricted key. Confirm Jakarta referrer access, JavaScript API, Places API (New), Places UI Kit, billing and quota. Verify address, opening hours, ratings and photos where supplied, attribution, Google Maps destination and manual fallback. Keep Google details out of stored itinerary data. Decide a separate project budget with the owner.
+- [ ] Exercise a real Google result with the restricted key. On 14 December the owner's iPhone showed "Google couldn't load this place" with the key shared from Mana, most likely because that key is restricted to Mana's site. A separate Jakarta key is needed. Confirm Jakarta referrer access, JavaScript API, Places API (New), Places UI Kit, billing and quota. Verify address, opening hours, ratings and photos where supplied, attribution, Google Maps destination and manual fallback. Keep Google details out of stored itinerary data. Decide a separate project budget with the owner.
 - [ ] On the next release leave an installed copy open with a draft. Resume and decline the update, then save and accept it. Verify new assets, retained login and no reinstall. Check iOS standalone and browser separately. Record version, date, browser, device and result in a note.
 - [ ] Confirm two real members see the same saved version, a stale writer must review changes, and protected changes cannot be approved by an editor. Test long names and keyboard layouts. Do not experiment on real itinerary data without permission.
 

@@ -507,10 +507,41 @@ article {
   font-size: 14px;
 }
 .lookup gmp-place-details,
-.lookup gmp-place-autocomplete {
+.lookup gmp-place-search {
   display: block;
   width: 100%;
   margin: 12px auto;
+  /* Google's UI Kit in our tokens. Its attribution keeps Google's own styling. */
+  --gmp-mat-color-surface: var(--panel);
+  --gmp-mat-color-on-surface: var(--ink);
+  --gmp-mat-color-on-surface-variant: var(--quiet);
+  --gmp-mat-color-primary: var(--action);
+  --gmp-mat-color-secondary-container: var(--mint);
+  --gmp-mat-color-on-secondary-container: var(--ink);
+  --gmp-mat-color-neutral-container: var(--blue);
+  --gmp-mat-color-on-neutral-container: var(--ink);
+  --gmp-mat-color-outline-decorative: var(--line);
+  --gmp-mat-font-family: system-ui, sans-serif;
+  --gmp-card-border-radius: 20px;
+  --gmp-dialog-border-radius: 20px;
+  --gmp-collage-border-radius-outer: 12px;
+  --gmp-button-border-radius: 24px;
+  --gmp-thumbnail-border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.placeSearch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.placeSearch input:not([type="checkbox"]) {
+  flex: 1;
+  min-height: 44px;
+}
+.placeSearch button {
+  flex-shrink: 0;
 }
 .checkBuild {
   margin-top: 24px;
