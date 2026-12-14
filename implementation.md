@@ -1,0 +1,69 @@
+# Jakarta implementation handoff
+
+Updated 14 December 2026 · [Repository](https://github.com/wandanialll/jakarta) · [Member app](https://jakarta.wandanial.com/preview/) · [Setup and release](SETUP.md)
+
+**Start here, Claude or Codex.** Read AGENTS.md, README.md, todo.md, decisions.md and recent notes. Check open PRs and the latest main before claiming work. This document is a snapshot of PRs #6–11 and the setup handoff. Update it as features ship. Product intent lives in PRODUCT.md, ROADMAP.md, DESIGN_SYSTEM.md, AI_INTEROP.md, SECURITY.md and DATA_MODEL.md. Some describe future capabilities. Verify the code before assuming one exists.
+
+## Current baseline
+
+The field trial is 8–11 January 2027 in Asia/Jakarta. Jakarta is a standalone planner for friends. The app currently supports one trip. The public itinerary at / and guest preview are seeded from public files. Signed-in members edit **private SQLite day revisions**. Editing YAML does not update those revisions. Never publish the private database through GitHub, CONTEXT.md or the legacy raw-file publisher.
+
+| Shipped | Where to look | Boundaries |
+| --- | --- | --- |
+| Pastel light and dark UI, four days, component catalogue, map and Google Maps directions | prototype/main.tsx, style.css, DESIGN_SYSTEM.md, /preview/components/ | Leaflet uses approximate curated pins. New places can open externally without a map pin. |
+| Invitations, passkeys, private profile, budgets and constraints | prototype/members.tsx, backend/api.py, PRs #7–8 | Single discoverable passkey per member. Enrollment and login are distinct. No recovery flow yet. |
+| Phone-approved sign-in and revocable browser sessions | PR #9, /api/pair/* and /api/devices | User confirmed laptop login works. Approval requires a fresh passkey. Never send invitation links or pairing codes to collaborators. |
+| Editor grants, protected commitments, day alternatives, stale edit checks and restore | prototype/shared.tsx, PR #10 | Drafts are in memory. Member polling runs every 12 seconds while visible. History records the author and reason. |
+| Suggestions, comments, votes, stop support and concerns | main.tsx, stopVote.tsx, backend/api.py | Votes never block publication. Changes to a stop reset its votes. Owners must explicitly confirm protected changes. |
+| Activity feed and optional push, installable app and update prompt | activity.tsx, prototype/public/, PR #11 | Generic push alerts for other members, recent 60 events in feed. Browser sessions own subscriptions. No offline data cache yet. |
+| Google Places | place.tsx, /api/maps | Opt-in Indonesian autocomplete and live UI Kit details. Persist an ID and traveller-written label. A linked listing is not proof of availability, hours or booking. Manual entry stays available. |
+| Wallet and AI trial | main.tsx, interpret.ts, docs/ai-trial.md | Profile budget persists. Wallet entries reset on reload. Text, trial fragments and basic JSON can preview an idea. No v2 plan writes. |
+
+## Decisions to preserve
+
+- Keep Jakarta independent of Mana. The **Google browser key and project are temporarily shared**. Never change Mana’s restrictions or rotate its key as part of Jakarta work. Provision a separate restricted key later. No Google key belongs in git.
+- Retain the pastel design system, accessible touch controls, dark mode and Google Maps navigation. Keep WhatsApp for general chat. No in-app LLM, required AI subscription, group kitty or money transfers.
+- Never request, store, upload, cache or export passports or legal documents. Avoid arbitrary uploads. Personal budgets, constraints, diet and spending are private by default, including from the trip owner.
+- Members can suggest. Editors can publish ordinary changes. Only the trip owner confirms protected changes. The suggestion creator should control collaborators and poll closure. A majority rule is an optional future setting for explicitly eligible ordinary decisions only.
+- Preserve Home Screen identity and scope. Never make reinstalling the upgrade procedure. Always test resume, stale bundles, update cancellation, account continuity and draft safety.
+
+## Next work in recommended order
+
+These are proposed work packages, not parallel assignments. Select one per PR and record the owner in a GitHub issue or draft PR.
+
+### 1. Validate the current release before expanding it
+
+- [ ] On two signed-in iPhones enable notifications from the bell inside the installed app. Have B suggest a stop, comment and vote. A should see activity and a generic lock-screen alert. Check tap-through, opt-out, logout and remote revocation. Repeat with notifications denied. Test Safari and a laptop as well.
+- [ ] Exercise a real Google result with the restricted key. Confirm Jakarta referrer access, JavaScript API, Places API (New), Places UI Kit, billing and quota. Verify address, opening hours, ratings and photos where supplied, attribution, Google Maps destination and manual fallback. Keep Google details out of stored itinerary data. Decide a separate project budget with the owner.
+- [ ] On the next release leave an installed copy open with a draft. Resume and decline the update, then save and accept it. Verify new assets, retained login and no reinstall. Check iOS standalone and browser separately. Record version, date, browser, device and result in a note.
+- [ ] Confirm two real members see the same saved version, a stale writer must review changes, and protected changes cannot be approved by an editor. Test long names and keyboard layouts. Do not experiment on real itinerary data without permission.
+
+Automated evidence so far includes a clean static publish, schema upgrades, encrypted snapshot restore, two virtual passkeys, a third requesting browser, editor permissions, stale writes, undo, reactions, session cleanup, simulated bundle changes and missing-module recovery. Push transport and Google widgets were mocked. Physical-device tests above remain open.
+
+### 2. Wallet and settlement MVP — next feature
+
+- [ ] Agree on a sample ledger and API contract first. Support MYR in sen and IDR in whole rupiah. Use integer minor units. Store currency, original amount, date, rate source and an immutable conversion snapshot. Separate planned costs, cash movements, personal expenses and shared obligations.
+- [ ] Start with a private wallet and persistent personal spending. Add equal and custom splits, selected participants, multiple payers, item shares, taxes and fees. Require both payer and share totals to balance. Distribute remainders deterministically by stable ID. Use idempotent writes and revision checks.
+- [ ] Show what I paid, my share, what I owe and what others owe me. Record partial repayments explicitly. A settlement must not count as new spending. Confirm simplified debt suggestions before recording anything. Never initiate a transfer.
+- [ ] Enforce participation on every read, write, export and event. Keep private amounts and labels out of group activity. No receipt upload until a separate content, access and deletion policy is accepted.
+- [ ] Acceptance fixture — A pays RM 100.01 for A, B and C. With stable ordering A/B/C, shares are 33.34, 33.34 and 33.33. B repays RM 10. A is owed RM 56.67. D, even as owner, sees no entry. Repeat with IDR, changed FX, retries, edits, voids and offline replay.
+
+### 3. Account and data durability
+
+- [ ] Allow multiple passkeys with reauthentication, named credentials, single-use hashed recovery codes, lost-device revocation and last-credential safeguards. Exercise owner recovery in staging.
+- [ ] Decide off-host encrypted backup ownership, key escrow, retention and restore drills. Protect the VAPID key separately. Current snapshots and keys share one Droplet. Inspect memory, disk and error rates before adding heavy jobs.
+- [ ] Before a second trip, scope membership, roles, profiles, invites, sessions, writes, ideas, histories, reactions, notifications and exports by trip. Test cross-trip ID substitution. Add reusable defaults with per-trip overrides, explicit clearing and consent for constraint visibility.
+
+### 4. Travel mode, decisions and interoperability
+
+- [ ] Today view in local time, next stop, meeting points, subgroup plans, duration, fixed windows and travel buffers. Show timing conflicts, route and cost differences before applying alternatives. Allow manual delays without silently moving protected stops.
+- [ ] Add opt-in offline reads first. Later queue typed operations in IndexedDB by account and trip, use stable submission IDs, recheck permissions and revisions on reconnect, surface conflicts and purge on logout. Keep the application shell updateable. Never cache sensitive responses indiscriminately or bulk-download public OSM tiles.
+- [ ] Give suggestion authors collaborator controls, deadlines, optional polls with explicit choices, and preserved decision tallies. Add quiet hours, event preferences, more specific activity links, delivery diagnostics and a feed retention policy.
+- [ ] Complete AI_INTEROP.md trials with real phones and ordinary chatbots. Public context must exclude private member data. Add a validated v2 preview, operation-level diffs, authentication continuity, stale handling and receipts. Opening a link must never write. Keep paste as fallback.
+- [ ] Decide whether to promote /preview/ and how to publish a reviewed public projection. Preserve existing links, manifest identity, passkey origin and private data boundaries. Review duplicate raw publication before cutover.
+
+## Sharing work without collisions
+
+For the next cycle one assistant can own wallet API and migration tests while another runs device QA and documents issues. Agree on the contract before splitting UI and backend. Never assign simultaneous schema increments, edits to the same monolithic source file, or independent builds of site/preview/ against different main revisions. Rebase and rebuild after a competing merge. One release operator handles production at a time. Codex has standing approval to merge its own tested audit PRs. Other assistants follow AGENTS.md and the owner’s explicit directions.
+
+At handoff leave the branch, PR, schema number, tested commit, deployed revision, checks, unverified cases, rollback and next task in notes/. Leave credentials out. Read SETUP.md before touching the Droplet.

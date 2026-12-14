@@ -513,6 +513,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Add Claude and Codex handoff, local API launcher, release guide and JSON manifest URL | chatgpt/setup | ChatGPT |
 | 2026-12-14 | Add activity, opt-in Web Push, saved-stop voting, Google Places lookup and Home Screen updates | chatgpt/activity | ChatGPT |
 | 2026-12-14 | Add versioned days, alternatives, editor permissions, comparisons and restore | chatgpt/shared-days | ChatGPT |
 | 2026-12-14 | Add QR and six-digit sign-in with remote session revocation | chatgpt/phone-login | ChatGPT |
@@ -782,21 +783,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-passkey-retry.md -->
-
-# Passkey registration follow-up
-
-## Discussed
-A mobile user reported a load failure while creating a passkey. The exact cause is unconfirmed.
-
-## Changed
-prototype/members.tsx verifies invitations before a direct passkey tap. Updated backend/smoke.py, site/preview/, docs/changelog.md and CONTEXT.md. No schema changes.
-
-## Open questions
-Confirm enrollment on a physical iPhone. Revert the UI and bundle together if needed.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-phone-login.md -->
 
 # Phone sign-in
@@ -809,6 +795,21 @@ backend/api.py and backend/smoke.py add schema 2, approvals, device sessions and
 
 ## Open questions
 Check the camera handoff on physical devices. Account recovery remains separate.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-setup.md -->
+
+# Setup and implementation handoff
+
+## Discussed
+Share development between Claude and Codex during usage resets. Keep a single release operator.
+
+## Changed
+implementation.md and SETUP.md capture release state, outstanding work and acceptance tests. CLAUDE.md points to both. backend/local.py serves the built preview and local API together. prototype/ and site/preview/ use a JSON manifest URL for MIME compatibility and retain the previous path. Updated docs/changelog.md and CONTEXT.md.
+
+## Open questions
+Physical iPhone notification and upgrade tests, shared Maps quota and off-host backups are still open. Next proposed feature is the wallet contract and settlement tests.
 
 ---
 
