@@ -39,6 +39,8 @@ import {
   GitBranch,
   Check,
   ClipboardPaste,
+  RefreshCw,
+  MessageCircle,
 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -462,14 +464,16 @@ function App({ user }: { user: Member | null }) {
           <>
             <div className="between">
               <h1>{page}</h1>
-              {page === "Ideas" && user && (
-                <>
-                  <p>Votes show support. They never block a decision.</p>
-                  <button onClick={refresh}>Refresh ideas</button>
-                </>
-              )}
               {page === "Ideas" && add}
             </div>
+            {page === "Ideas" && user && (
+              <div className="between ideasNote">
+                <p>Votes show support. They never block a decision.</p>
+                <button aria-label="Refresh ideas" onClick={refresh}>
+                  <RefreshCw size={18} />
+                </button>
+              </div>
+            )}
             {(page === "Itinerary" || page === "Explore") && (
               <>
                 {tabs}
@@ -551,79 +555,114 @@ function App({ user }: { user: Member | null }) {
                   );
                 }
                 return (
-                  <article key={idea.id ?? ideas.length - i}>
-                    <h2 className="wrap">{idea.title}</h2>
-                    {idea.author && <b>{idea.author}</b>}
-                    {idea.decision && <p>{idea.decision}</p>}
-                    {shared.data?.proposals
-                      .filter((p) => p.idea === idea.id)
-                      .map((p) => (
-                        <button
-                          key={p.idea}
-                          onClick={() => {
-                            choose(p.day);
-                            go("Itinerary");
-                          }}
+                  <article className="idea" key={idea.id ?? ideas.length - i}>
+                    <div className="ideaMeta">
+                      {idea.author && <b>{idea.author}</b>}
+                      {idea.decision && (
+                        <span
+                          className={
+                            "pill " +
+                            (idea.decision.startsWith("Applied")
+                              ? "mint"
+                              : idea.decision.startsWith("Open")
+                                ? "lilac"
+                                : "")
+                          }
                         >
-                          Review day {p.day + 1}
-                        </button>
+                          {idea.decision.startsWith("Applied") ? (
+                            <Check size={14} />
+                          ) : (
+                            <GitBranch size={14} />
+                          )}
+                          {idea.decision}
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="wrap">{idea.title}</h2>
+                    {idea.details && <p className="wrap">{idea.details}</p>}
+                    <div className="tools">
+                      <button
+                        className="peach"
+                        aria-pressed={idea.vote}
+                        disabled={busy}
+                        onClick={() =>
+                          user
+                            ? save(
+                                "ideas/" + idea.id + "/vote",
+                                { yes: !idea.vote },
+                                () => {},
+                              )
+                            : patch({ vote: !idea.vote })
+                        }
+                      >
+                        <Heart
+                          size={17}
+                          fill={idea.vote ? "currentColor" : "none"}
+                        />
+                        {idea.vote ? "In favour" : "Vote in favour"} ·{" "}
+                        {idea.count ?? Number(idea.vote)}
+                      </button>
+                      {shared.data?.proposals
+                        .filter((p) => p.idea === idea.id)
+                        .map((p) => (
+                          <button
+                            className="lilac"
+                            key={p.idea}
+                            onClick={() => {
+                              choose(p.day);
+                              go("Itinerary");
+                            }}
+                          >
+                            Review day {p.day + 1} <ArrowRight size={16} />
+                          </button>
+                        ))}
+                    </div>
+                    <section className="comments" aria-label="Comments">
+                      <small>
+                        <MessageCircle size={14} />
+                        {idea.comments.length
+                          ? idea.comments.length +
+                            (idea.comments.length === 1
+                              ? " comment"
+                              : " comments")
+                          : "No comments yet"}
+                      </small>
+                      {idea.comments.map((c, j) => (
+                        <p key={j}>
+                          <b>{c.author}</b>
+                          <span className="wrap">{c.body}</span>
+                        </p>
                       ))}
-                    <p className="wrap">{idea.details}</p>
-                    <button
-                      className="peach"
-                      aria-pressed={idea.vote}
-                      disabled={busy}
-                      onClick={() =>
-                        user
-                          ? save(
-                              "ideas/" + idea.id + "/vote",
-                              { yes: !idea.vote },
-                              () => {},
-                            )
-                          : patch({ vote: !idea.vote })
-                      }
-                    >
-                      <Heart
-                        size={17}
-                        fill={idea.vote ? "currentColor" : "none"}
-                      />{" "}
-                      {idea.vote ? "In favour" : "Vote in favour"} ·{" "}
-                      {idea.count ?? Number(idea.vote)}
-                    </button>
-                    {idea.comments.map((c, j) => (
-                      <p key={j}>
-                        <b>{c.author}</b> {c.body}
-                      </p>
-                    ))}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const f = e.currentTarget,
-                          c = String(new FormData(f).get("comment")).trim();
-                        if (!c) return;
-                        if (user)
-                          return void save(
-                            "ideas/" + idea.id + "/comment",
-                            { body: c },
-                            () => f.reset(),
-                          );
-                        patch({
-                          comments: [
-                            ...idea.comments,
-                            { author: name, body: c },
-                          ],
-                        });
-                        f.reset();
-                      }}
-                    >
-                      <input
-                        aria-label="Comment"
-                        name="comment"
-                        required
-                        placeholder="Add a comment"
-                      />
-                      <button disabled={busy}>Post</button>
-                    </form>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const f = e.currentTarget,
+                            c = String(new FormData(f).get("comment")).trim();
+                          if (!c) return;
+                          if (user)
+                            return void save(
+                              "ideas/" + idea.id + "/comment",
+                              { body: c },
+                              () => f.reset(),
+                            );
+                          patch({
+                            comments: [
+                              ...idea.comments,
+                              { author: name, body: c },
+                            ],
+                          });
+                          f.reset();
+                        }}
+                      >
+                        <input
+                          aria-label="Comment"
+                          name="comment"
+                          required
+                          placeholder="Add a comment"
+                        />
+                        <button disabled={busy}>Post</button>
+                      </form>
+                    </section>
                   </article>
                 );
               })}

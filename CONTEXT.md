@@ -520,6 +520,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Fix the Ideas page layout: header no longer crushes on phones, status pills (lilac open, mint applied), grouped actions, comments section, buttons never break mid-word | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Replace the exact-place chip with a quiet "Location verified on Google" line and Remove | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Remove Show Google listing and the auto card after picking; the exact-place chip opens Google Maps | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Remove the itinerary row previews added in #16 (source and bundle reverted together) | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -797,21 +798,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-setup.md -->
-
-# Setup and implementation handoff
-
-## Discussed
-Share development between Claude and Codex during usage resets. Keep a single release operator.
-
-## Changed
-implementation.md and SETUP.md capture release state, outstanding work and acceptance tests. CLAUDE.md points to both. backend/local.py serves the built preview and local API together. prototype/ and site/preview/ use a JSON manifest URL for MIME compatibility and retain the previous path. Updated docs/changelog.md and CONTEXT.md.
-
-## Open questions
-Physical iPhone notification and upgrade tests, shared Maps quota and off-host backups are still open. Next proposed feature is the wallet contract and settlement tests.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-shared-days.md -->
 
 # Shared itinerary
@@ -869,3 +855,20 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 
 ## Follow-up: verified line instead of chip
 - Owner: the stop's card plus its Google Maps button is enough in the itinerary; Google's search UI is for finding and verifying a location. The editor's link chip was replaced with "✓ Location verified on Google" and a Remove button. Hint after picking: "Name it the way your group says it." Unused .chip styles removed. 320 px check: Remove stays on one line, no overflow.
+
+---
+
+<!-- file: notes/2026-12-14-claude-ideas-ui.md -->
+
+# Ideas page layout
+- Assistant: Claude Code  ·  Date: 2026-12-14
+## Discussed
+Owner: the Ideas page UI is broken. Screenshots of the member view (mocked API) at 390 px showed the header squeezed into one row ("Id/ea/s", "Refres/h", "Ad/d ide/a"), "Po/st" in every comment form, and cards without hierarchy.
+## Changed (files)
+- prototype/main.tsx: title and Add idea on one row; the vote note and an icon Refresh button below. Each card: author and a status pill (lilac Open alternative, mint Applied, outlined otherwise, always with an icon and text), title, details only when present, vote and Review day in one tool row, comments section with a count, stacked author and body, and the comment form.
+- prototype/style.css: buttons wrap only between words (global), .pill, .ideaMeta, .comments, .ideasNote. Existing tokens only.
+- backend/smoke.py: exact match for the Comment field (the new Comments section shares the word).
+## Checks
+preview:publish and smoke pass. Member view mocked at 390 light, 320 dark, 1280 light; guest view at the same widths; no horizontal overflow.
+## Open questions
+Deleting ideas (author or owner; deletes comments, votes and open proposals, keeps itinerary history) needs an API release on the Droplet. See the next note.

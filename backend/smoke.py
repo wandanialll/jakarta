@@ -98,7 +98,7 @@ def test(root):
         click(m, "Ideas")
         click(m, "Vote in favour · 0")
         m.get_by_text("In favour · 1").wait_for()
-        m.get_by_label("Comment").fill("Yes")
+        m.get_by_label("Comment", exact=True).fill("Yes")
         click(m, "Post")
         m.get_by_text("Yes", exact=False).first.wait_for()
         click(a, "Refresh ideas")
