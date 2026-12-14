@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Server release: api.py and ledger.py from main 1300306 deployed, schema 4 to 5. Shared wallet and idea delete are live. Backup, restore test and migration rehearsal done first; existing tables unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix list rows after the first being indented 8 px: a Profile button-spacing rule also matched row buttons. Smoke test now checks rows share one left edge | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Design system "Graphite + pastel, lean": new tokens (light and dark), sans-only type, flat buttons and fields, unboxed hairline lists, segmented day control in day colours, lilac active tab, 24-hour times, Home sections (Days, Budget, Ideas), wallet balance cards and shorter copy; DESIGN_SYSTEM.md rewritten. Fixes during the work: the `font: … inherit` shorthand is invalid and dropped button weights; field borders raised to 3:1 contrast | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet page: your position per currency, settle-up with Mark paid, add expense (equal, just me, custom; editable rupiah rate), entries with void; shared once the API is deployed, labelled sample until then; browser mirror of the ledger with parity tests; design system patterns | claude/intelligent-faraday-04z8xy | Claude Code |
