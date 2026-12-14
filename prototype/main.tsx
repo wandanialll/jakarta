@@ -4,6 +4,7 @@ import { PlaceLookupSamples, mapsLink } from "./place";
 import {
   DayPlan,
   Members,
+  PlanSheet,
   saveStop,
   StopSamples,
   StopSheet,
@@ -206,7 +207,8 @@ function App({ user }: { user: Member | null }) {
     [limit, setLimit] = useState(user ? (user.limit ?? 0) : 600),
     [diet, setDiet] = useState(user ? user.diet : ""),
     [needs, setNeeds] = useState(user ? user.needs : "");
-  const [sharing, share] = useState(false);
+  const [sharing, share] = useState(false),
+    [planning, arrange] = useState<Idea | null>(null);
   const [ideas, list] = useState<Idea[]>(
     user
       ? []
@@ -246,7 +248,8 @@ function App({ user }: { user: Member | null }) {
   }, [page]);
   // Delete appears only once the member API supports it (see /api/health).
   const [deletable, allowDelete] = useState(!user),
-    [removable, allowRemove] = useState(false);
+    [removable, allowRemove] = useState(false),
+    [placing, allowPlaces] = useState(false);
   useEffect(() => {
     if (user)
       fetch("/api/health", { cache: "no-store" })
@@ -254,6 +257,7 @@ function App({ user }: { user: Member | null }) {
         .then((h) => {
           allowDelete(!!h.features?.includes("idea-delete"));
           allowRemove(!!h.features?.includes("member-remove"));
+          allowPlaces(!!h.features?.includes("idea-place"));
         })
         .catch(() => {});
   }, []);
@@ -662,6 +666,14 @@ function App({ user }: { user: Member | null }) {
                 const proposal = shared.data?.proposals.find(
                   (p) => p.idea === idea.id,
                 );
+                // A planned place keeps the idea's ID as its stop ID, so the
+                // card follows the stop through moves, removal and undo.
+                const on =
+                  idea.place == null
+                    ? undefined
+                    : shared.data?.days.findIndex((d) =>
+                        d.stops.some((s) => s.id === "idea-" + idea.id),
+                      );
                 return (
                   <IdeaCard
                     key={idea.id ?? "local-" + (ideas.length - i)}
@@ -692,6 +704,12 @@ function App({ user }: { user: Member | null }) {
                     remove={
                       deletable && (!user || idea.mine || owner)
                         ? () => remove(idea)
+                        : undefined
+                    }
+                    planned={on === undefined ? on : dates[on]}
+                    plan={
+                      on === -1 && shared.data?.edit
+                        ? () => arrange(idea)
                         : undefined
                     }
                     review={
@@ -853,20 +871,30 @@ function App({ user }: { user: Member | null }) {
           }}
         />
       )}
+      {planning && (
+        <PlanSheet
+          start={{
+            id: "idea-" + planning.id,
+            name: planning.title.slice(0, 100),
+            notes: planning.details.slice(0, 600),
+            placeId: planning.place || undefined,
+          }}
+          dates={dates}
+          first={day}
+          shared={shared}
+          owner={owner}
+          close={() => arrange(null)}
+          saved={(day, op) => {
+            arrange(null);
+            changed(day, op);
+          }}
+        />
+      )}
       {sharing && (
         <IdeaSheet
           guest={!user}
-          shared={shared}
-          owner={owner}
-          dates={dates}
-          first={day}
+          places={placing}
           close={() => share(false)}
-          suggested={(problem) => {
-            share(false);
-            void refresh();
-            go("Ideas");
-            tell({ text: problem ?? "Shared with the group" });
-          }}
           send={async (idea, nonce) => {
             if (user) {
               await api("ideas", { ...idea, nonce });

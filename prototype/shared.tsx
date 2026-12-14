@@ -231,16 +231,11 @@ type StopProps = {
   owner: boolean;
   close: () => void;
   saved?: (op: Op) => void;
-  suggested: (problem?: string) => void;
+  suggested?: (problem?: string) => void;
 };
 /** What a form holds, so its sheet knows whether closing loses anything. */
-export type Held = {
-  busy: boolean;
-  dirty: boolean;
-  name: string;
-  notes: string;
-};
-export const EMPTY: Held = { busy: false, dirty: false, name: "", notes: "" };
+export type Held = { busy: boolean; dirty: boolean };
+const EMPTY: Held = { busy: false, dirty: false };
 export const mayLeave = (h: Held) =>
   !h.busy && (!h.dirty || confirm("Discard what you typed?"));
 
@@ -262,8 +257,53 @@ export function StopSheet(p: StopProps) {
   );
 }
 
+/** Give a place from Ideas its day and time. */
+export function PlanSheet({
+  start,
+  dates,
+  first,
+  ...p
+}: Pick<StopProps, "shared" | "owner" | "close"> & {
+  start: Partial<Entry>;
+  dates: string[];
+  first: number;
+  saved: (day: number, op: Op) => void;
+}) {
+  const held = useRef(EMPTY);
+  const [day, pick] = useState(first);
+  return (
+    <Sheet
+      title="Add to plan"
+      leave={() => mayLeave(held.current) && p.close()}
+    >
+      <span className="fieldLabel">Day</span>
+      <div className="tabs" role="group" aria-label="Day">
+        {dates.map((d, i) => (
+          <button
+            key={d}
+            aria-pressed={i === day}
+            onClick={() => held.current.busy || pick(i)}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
+      <StopForm
+        shared={p.shared}
+        owner={p.owner}
+        close={p.close}
+        target={{ day, suggest: false }}
+        label={dates[day]}
+        start={start}
+        held={held}
+        saved={(op) => p.saved(day, op)}
+      />
+    </Sheet>
+  );
+}
+
 /** The fields and saving for one stop, the same in every sheet that has one. */
-export function StopForm({
+function StopForm({
   target,
   label,
   shared,
@@ -288,9 +328,8 @@ export function StopForm({
     transport: f.transport.trim(),
     notes: f.notes.trim(),
   };
-  const dirty = was
-    ? !same(was, now)
-    : !!(now.name || now.time || now.transport || now.notes);
+  const [initial] = useState(f);
+  const dirty = !same(was ?? initial, now);
   const taken = stops.find((s) => s.id !== f.id && s.time === f.time);
   const before = after(stops, f.time, f.id);
   const ready = now.name && now.time && dirty && !taken && !busy && !clash;
@@ -298,8 +337,6 @@ export function StopForm({
   held.current = {
     busy,
     dirty: dirty || !!why.trim(),
-    name: f.name,
-    notes: f.notes,
   };
   async function send(op: Op) {
     wait(true);
@@ -316,7 +353,7 @@ export function StopForm({
             (problem =
               "Suggestion shared, but your reason didn’t save. Add it as a comment."),
         );
-      suggested(problem);
+      suggested?.(problem);
     } catch (e) {
       if (e instanceof Clash) {
         await shared.sync();

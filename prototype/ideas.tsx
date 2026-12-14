@@ -2,16 +2,19 @@ import { useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
+  ExternalLink,
   GitBranch,
   Heart,
   Lightbulb,
   MapPin,
   MessageCircle,
+  Plus,
   Trash2,
 } from "lucide-react";
 import type { Idea } from "./members";
 import { interpret } from "./interpret";
-import { EMPTY, mayLeave, Sheet, StopForm, type usePlan } from "./shared";
+import { mapsLink, PlaceField } from "./place";
+import { mayLeave, Sheet } from "./shared";
 
 const SHOWN = 2;
 
@@ -36,6 +39,8 @@ export function IdeaCard({
   comment,
   remove,
   review,
+  plan,
+  planned,
 }: {
   idea: Idea;
   dates: string[];
@@ -44,6 +49,10 @@ export function IdeaCard({
   comment: (body: string, done: () => void) => void;
   remove?: () => void;
   review?: () => void;
+  /** A place that isn't in the plan yet, for editors. */
+  plan?: () => void;
+  /** The day a place was added to. */
+  planned?: string;
 }) {
   const [writing, write] = useState(false),
     [all, expand] = useState(false),
@@ -55,7 +64,13 @@ export function IdeaCard({
   const by = [idea.author, n && dates[Number(n) - 1]]
     .filter(Boolean)
     .join(" · ");
-  const state = idea.decision ? status(idea.decision) : null;
+  const state = idea.decision
+    ? status(idea.decision)
+    : idea.place == null
+      ? null
+      : planned
+        ? { tone: "mint", Icon: Check, text: "In the plan · " + planned }
+        : { tone: "blue", Icon: MapPin, text: "Place" };
   const total = idea.comments.length;
   const shown = all ? idea.comments : idea.comments.slice(-SHOWN);
   return (
@@ -79,6 +94,16 @@ export function IdeaCard({
         <span className={"pill " + state.tone}>
           <state.Icon size={14} /> {state.text}
         </span>
+      )}
+      {idea.place && (
+        <a
+          className="mapLink"
+          href={mapsLink(idea.title, idea.place)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Google Maps <ExternalLink size={13} />
+        </a>
       )}
       {idea.details &&
         (n ? (
@@ -105,6 +130,11 @@ export function IdeaCard({
         {review && (
           <button className="lilac" onClick={review}>
             Review <ArrowRight size={16} />
+          </button>
+        )}
+        {plan && (
+          <button onClick={plan}>
+            <Plus size={16} /> Add to plan
           </button>
         )}
       </div>
@@ -154,29 +184,21 @@ export function IdeaCard({
 }
 
 /**
- * Share an idea: free text, or a place with the same form as Add stop, which
- * an editor can then add to the plan in one tap. Pasting a chatbot's answer, a
- * trial link or JSON into the first field fills in both text fields.
+ * Share an idea, in words or as a place. No day or time: an editor gives a
+ * place those when it goes in the plan. Pasting a chatbot's answer, a trial
+ * link or JSON into the first field fills in both.
  */
 export function IdeaSheet({
   guest,
-  shared,
-  owner,
-  dates,
-  first,
+  places,
   close,
   send,
-  suggested,
 }: {
   guest: boolean;
-  shared: ReturnType<typeof usePlan>;
-  owner: boolean;
-  dates: string[];
-  first: number;
+  places: boolean;
   close: () => void;
-  suggested: (problem?: string) => void;
   send: (
-    idea: { title: string; details: string },
+    idea: { title: string; details: string; place?: string },
     nonce: string,
   ) => Promise<void>;
 }) {
@@ -184,25 +206,14 @@ export function IdeaSheet({
     [busy, wait] = useState(false),
     [error, warn] = useState("");
   const [place, choose] = useState(false),
-    [day, pick] = useState(first);
-  const held = useRef(EMPTY);
+    [id, link] = useState<string>();
   // The same words retried after a dropped connection stay one idea.
   const last = useRef({ key: "", nonce: "" });
-  const idea = { title: f.title.trim(), details: f.details.trim() };
-  if (!place)
-    held.current = {
-      busy,
-      dirty: !!(idea.title || idea.details),
-      name: f.title,
-      notes: f.details,
-    };
-  // What was typed carries over when switching between the two.
-  function swap(next: boolean) {
-    if (next === place || held.current.busy) return;
-    set({ title: held.current.name, details: held.current.notes });
-    warn("");
-    choose(next);
-  }
+  const idea = {
+    title: f.title.trim(),
+    details: f.details.trim(),
+    ...(place ? { place: id ?? "" } : {}),
+  };
   async function submit() {
     if (!idea.title || busy) return;
     const key = JSON.stringify(idea);
@@ -218,43 +229,41 @@ export function IdeaSheet({
     }
   }
   return (
-    <Sheet title="New idea" leave={() => mayLeave(held.current) && close()}>
-      {!guest && (
+    <Sheet
+      title="New idea"
+      leave={() =>
+        mayLeave({ busy, dirty: !!(idea.title || idea.details) }) && close()
+      }
+    >
+      {places && (
         <div className="tabs" role="group" aria-label="Kind">
-          <button aria-pressed={!place} onClick={() => swap(false)}>
+          <button
+            aria-pressed={!place}
+            disabled={busy}
+            onClick={() => choose(false)}
+          >
             <Lightbulb size={16} /> Idea
           </button>
-          <button aria-pressed={place} onClick={() => swap(true)}>
+          <button
+            aria-pressed={place}
+            disabled={busy}
+            onClick={() => choose(true)}
+          >
             <MapPin size={16} /> Place
           </button>
         </div>
       )}
-      {place ? (
-        <>
-          <span className="fieldLabel">Day</span>
-          <div className="tabs" role="group" aria-label="Day">
-            {dates.map((d, i) => (
-              <button key={d} aria-pressed={i === day} onClick={() => pick(i)}>
-                {d}
-              </button>
-            ))}
-          </div>
-          <StopForm
-            target={{ day, suggest: true }}
-            label={dates[day]}
-            shared={shared}
-            owner={owner}
-            close={close}
-            suggested={suggested}
-            held={held}
-            start={{
-              name: f.title.slice(0, 100),
-              notes: f.details.slice(0, 600),
+      <fieldset disabled={busy}>
+        {place ? (
+          <PlaceField
+            name={f.title}
+            id={id}
+            change={(x) => {
+              if (x.name !== undefined) set({ ...f, title: x.name });
+              if ("placeId" in x) link(x.placeId);
             }}
           />
-        </>
-      ) : (
-        <fieldset disabled={busy}>
+        ) : (
           <label>
             What’s the idea?
             <input
@@ -284,37 +293,35 @@ export function IdeaSheet({
               }}
             />
           </label>
-          <label>
-            Details
-            <textarea
-              rows={3}
-              value={f.details}
-              maxLength={12000}
-              placeholder="Optional: a link, price or why"
-              onChange={(e) => set({ ...f, details: e.target.value })}
-            />
-          </label>
-          <p className="notice lilac">
-            {guest
-              ? "Sample only. Nothing is shared."
+        )}
+        <label>
+          Details
+          <textarea
+            rows={3}
+            value={f.details}
+            maxLength={12000}
+            placeholder="Optional: a link, price or why"
+            onChange={(e) => set({ ...f, details: e.target.value })}
+          />
+        </label>
+        <p className="notice lilac">
+          {guest
+            ? "Sample only. Nothing is shared."
+            : place
+              ? "Vote first. An editor picks the day and time later."
               : "Everyone can vote and comment. The plan doesn’t change."}
-          </p>
-          {error && <p role="alert">{error}</p>}
-          <div className="actions">
-            <button
-              className="primary"
-              disabled={!idea.title || busy}
-              onClick={submit}
-            >
-              {busy
-                ? "Sharing…"
-                : guest
-                  ? "Add to preview"
-                  : "Share with group"}
-            </button>
-          </div>
-        </fieldset>
-      )}
+        </p>
+        {error && <p role="alert">{error}</p>}
+        <div className="actions">
+          <button
+            className="primary"
+            disabled={!idea.title || busy}
+            onClick={submit}
+          >
+            {busy ? "Sharing…" : guest ? "Add to preview" : "Share with group"}
+          </button>
+        </div>
+      </fieldset>
     </Sheet>
   );
 }
@@ -343,6 +350,14 @@ export function IdeaSamples({ dates }: { dates: string[] }) {
           },
           {
             ...base,
+            title: "Kopi Es Tak Kie",
+            author: "Nur",
+            details: "Old Chinatown coffee",
+            place: "ChIJ-sample-only",
+            count: 1,
+          },
+          {
+            ...base,
             title: "Day 2 · Add Sate Khas Senayan, 21:45",
             author: "Aisyah",
             details: "18:15 · Dinner\n21:45 · Sate Khas Senayan",
@@ -360,6 +375,7 @@ export function IdeaSamples({ dates }: { dates: string[] }) {
           comment={none}
           remove={none}
           review={idea.decision ? none : undefined}
+          plan={idea.place ? none : undefined}
         />
       ))}
     </>

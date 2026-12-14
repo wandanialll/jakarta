@@ -24,6 +24,7 @@ class Upgrade(unittest.TestCase):
                 c.executescript(
                     "drop table wallet_entries; drop table wallet_submissions;"
                     "alter table members drop column removed;"
+                    "alter table ideas drop column place;"
                     "pragma user_version=4;"
                 )
                 c.execute(
@@ -33,7 +34,7 @@ class Upgrade(unittest.TestCase):
                 days = c.execute("select count(*) from revisions").fetchone()[0]
             api.migrate()
             with closing(sqlite3.connect(path)) as c, c:
-                self.assertEqual(c.execute("pragma user_version").fetchone()[0], 6)
+                self.assertEqual(c.execute("pragma user_version").fetchone()[0], 7)
                 self.assertEqual(
                     c.execute("select id,removed from members").fetchall(), [("m1", 0)]
                 )
@@ -42,7 +43,7 @@ class Upgrade(unittest.TestCase):
                 self.assertEqual(c.execute("pragma integrity_check").fetchone()[0], "ok")
             api.migrate()  # a restart changes nothing
             with closing(sqlite3.connect(path)) as c, c:
-                c.execute("pragma user_version=7")
+                c.execute("pragma user_version=8")
             with self.assertRaises(RuntimeError):
                 api.migrate()
 

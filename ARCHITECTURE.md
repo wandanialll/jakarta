@@ -55,3 +55,9 @@ Adds members.removed (0 or 1) and nothing else. POST /api/members/remove (owner 
 This release also re-applies open proposals to the latest day when they are read or applied. A proposal retires only when its own stop changed, its time is taken or it would change nothing.
 
 Back up and keep a separate encrypted copy before restarting. To roll back, stop the service, take a fresh backup, archive the schema 6 database with WAL privately, and on a working copy run `ALTER TABLE members DROP COLUMN removed` (SQLite 3.35+) and set user_version=5 in a transaction. Verify integrity, install it and restart the schema 5 API. Removed people stay locked out, because their passkeys are gone, but reappear in member lists.
+
+## Schema 7: places in Ideas
+
+Adds ideas.place and nothing else: NULL for an idea in words, an empty string for a place typed by hand, otherwise Google's place ID. Existing ideas stay NULL. POST /api/ideas accepts an optional `place`; GET returns it. /api/health lists `idea-place`, and the UI shows the Place toggle only then, so release the API before the UI. A place added to the plan becomes a stop with the ID `idea-<idea id>`; the card reads its status from the days, so moving, removing or undoing the stop needs no extra bookkeeping.
+
+Back up and keep a separate encrypted copy before restarting. To roll back, stop the service, take a fresh backup, archive the schema 7 database with WAL privately, and on a working copy run `ALTER TABLE ideas DROP COLUMN place` and set user_version=6 in a transaction. Verify integrity, install it and restart the schema 6 API. Places become ordinary ideas and lose their Google link; stops already in the plan are unaffected.
