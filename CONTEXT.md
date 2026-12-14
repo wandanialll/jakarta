@@ -51,6 +51,10 @@ Share the site with any chatbot that can open links. Ask it to research a sugges
 
 Coding assistants continue to follow [AGENTS.md](AGENTS.md).
 
+## Application preview
+
+See [product brief](PRODUCT.md), [delivery gates](ROADMAP.md) and [local build](ARCHITECTURE.md). The prototype uses temporary browser state.
+
 ---
 
 <!-- file: todo.md -->
@@ -85,6 +89,8 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Keep an audit PR for each change and let Codex merge its own tested PRs | Avoid routine manual merges | Owner via ChatGPT |
+| 2026-12-14 | Build a standalone personal workspace with pastel UI, public trip summaries and invited editing | Keep planning usable across chatbots and on iPhone | Owner via ChatGPT |
 | 2026-12-14 | Publish main on the Jakarta Droplet alongside GitHub Pages | Automatic deployment without a personal computer | Owner via ChatGPT |
 | 2026-12-13 | Monas tower in the 7–10 pm session; Saturday afternoon reordered (Istiqlal 4:15, Monas park 5:30, dinner on Sabang 6:15, tower 7:00, Grand Indonesia 8:30) | The tower is closed 4–7 pm; shopping after sunset suits the Sabbath | Owner, from Claude Code's checks |
 | 2026-12-13 | Board the Bogor train at Gondangdia instead of Sudirman | Gondangdia is on the Bogor line: no change at Manggarai | Owner, from Claude Code's checks |
@@ -503,6 +509,8 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
+| 2026-12-14 | Add application specifications and an isolated interactive prototype | chatgpt/jakarta-foundation | ChatGPT |
 | 2026-12-14 | Document automatic deployment to jakarta.wandanial.com and HTTPS checks | chatgpt/jakarta-deployment | ChatGPT |
 | 2026-12-13 | Applied at the owner's request: Monas tower moved to 7 pm with Saturday afternoon reordered; Bogor train boards at Gondangdia; budget RM375–565 from checked costs; Whoosh fare updated | #3 | Claude Code |
 | 2026-12-13 | Full documentation in the site: every Markdown file rendered as a page, raw files published, verification status on each stop, research log, this changelog, how-it-works guide, `llms.txt` | #3 | Claude Code |
@@ -765,21 +773,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-13-claude-verification.md -->
-
-# Verification of the itinerary
-- Assistant: Claude (Claude Code)  ·  Date: 2026-12-13
-## Discussed
-Checked every claim, opening hour, price and transport leg against 2026 sources; added costs, travel times and a what-to-bring list.
-## Changed (files)
-plan/checks.md (new), plan/itinerary.md + data/trip.yaml (Cathedral, Monas, Kebon Sirih, CFD notes), plan/money.md (rate), plan/getting-around.md, plan/sources.md, todo.md, AGENTS.md.
-## Open questions
-- Move the Monas tower to the 7 pm session? (proposal in plan/checks.md, not applied)
-- Board the Bogor train at Gondangdia instead of Sudirman to skip the Manggarai change?
-- JCC service time; By The Sea bag drop; mangrove foreigner price; airline and terminal.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-ai-trial.md -->
 
 # Static AI interoperability trial
@@ -810,3 +803,21 @@ Verified HTTPS for the itinerary, four days of JSON data, contribution form, doc
 
 ## Open questions
 Should future contribution links use the new domain? The existing GitHub Pages links remain intact.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-foundation.md -->
+
+# Personal trip workspace
+- Assistant: ChatGPT · Date: 2026-12-14
+## Discussed
+Use pastel surfaces, voluntary voting, persistent profiles with trip overrides and external navigation. Keep financial information private.
+## Changed (files)
+See PRODUCT.md and ROADMAP.md for the specifications and prototype/ for the isolated review build. The live itinerary remains on the legacy publisher.
+## Open questions
+Validate contributions on actual iPhones and agree on recovery before adding shared writes.
+
+## Preview deployment
+The owner requested persistent preview hosting on the existing Droplet. The prototype and catalogue use relative assets so the original itinerary remains at the site root. See ARCHITECTURE.md for release steps.
+
+The owner authorized Codex to merge its own checked pull requests. The PR remains the review and audit record.

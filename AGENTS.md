@@ -32,15 +32,15 @@ Whatever chat you are in, read here first and write back here before you finish.
 ## Orchestrator and branches
 
 The orchestrator (Claude Code) is responsible for this whole repo. It:
-- reviews every pull request from other assistants and integrations,
+- reviews handoffs from other assistants and integrations,
 - keeps `plan/`, `data/trip.yaml`, `todo.md` and `decisions.md` consistent with each other,
 - resolves conflicts between assistants: the user's latest stated wish wins, recorded in `decisions.md`,
 - applies edits handed over by assistants that can't push.
 
 Branches:
-- `main`: the published plan. Integrations and web chats read from here. Only the user merges into it.
+- `main`: the published plan. Integrations and web chats read from here. Use a pull request for the audit trail. The owner authorizes Codex to merge its own PRs after verifying the diff and checks unless explicitly asked to hold. Respect repository protections.
 - `claude/vigilant-hopper-u6780z`: the orchestrator's working branch.
-- Every other assistant: your own branch `<assistant>/<topic>` (e.g. `chatgpt/bogor-food`) and a PR into `main`. Leave it for the orchestrator to review before the user merges.
+- Every other assistant: your own branch `<assistant>/<topic>` (e.g. `chatgpt/bogor-food`) and a PR into `main`. Other assistants leave their PRs for review.
 
 ## Handoffs from chat-only assistants
 
@@ -86,3 +86,9 @@ If you can't write to GitHub, give the user the note and the file edits to paste
 - `days[]`: title, date, `stops[]` of time, name, maps?, transport?, notes?
 
 Add fields freely; bump `schema_version` only when renaming or removing one.
+
+## Application work
+
+Use PRODUCT.md, ARCHITECTURE.md, DESIGN_SYSTEM.md, DATA_MODEL.md, AI_INTEROP.md, SECURITY.md and ROADMAP.md for the application. The branch and merge rules above still apply. The GitHub handoff is for repository maintenance only. Travellers use the app. Product changes without itinerary edits do not require changing trip YAML or the travel checklist.
+
+Keep the prototype isolated. Run npm ci and npm run build in prototype/. For preview or trip seed changes, run npm run preview:publish and include the refreshed site/preview assets in the same PR. Verify both preview entry points and the live itinerary after deployment. Reuse tokens and components. Verify mobile and desktop layouts and report actual device coverage. Keep private content, credentials, legal documents and passports out of the repo and application. Never execute pasted contributions. Rebuild CONTEXT.md and smoke-test the existing publisher in a disposable checkout before release. Record new migrations and rollback steps.

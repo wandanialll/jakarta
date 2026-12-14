@@ -20,3 +20,7 @@ Four days in Jakarta from KL, staying at Thamrin Residence: arrive Friday night,
 Share the site with any chatbot that can open links. Ask it to research a suggestion and generate the contribution link documented on the page. Tap the link, review the proposal and save it on your device. Export or copy saved proposals to share with the group. No GitHub account, connector or LLM API is required for friends. This trial does not yet synchronize proposals or update the trip. See [PROMPT.md](PROMPT.md) and [trial notes](docs/ai-trial.md).
 
 Coding assistants continue to follow [AGENTS.md](AGENTS.md).
+
+## Application preview
+
+See [product brief](PRODUCT.md), [delivery gates](ROADMAP.md) and [local build](ARCHITECTURE.md). The prototype uses temporary browser state.
