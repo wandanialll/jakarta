@@ -12,6 +12,7 @@ import {
   type Member,
 } from "./members";
 import { interpret } from "./interpret";
+import { useWallet, WalletPage, WalletSamples } from "./wallet";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -205,9 +206,7 @@ function App({ user }: { user: Member | null }) {
           },
         ],
   );
-  const [expenses, spend] = useState(
-    user ? [] : [{ label: "Airport train · sample", cost: 18 }],
-  );
+  const wallet = useWallet(user);
   const [notice, notify] = useState(""),
     [busy, working] = useState(false);
   const nonce = useRef("");
@@ -289,7 +288,7 @@ function App({ user }: { user: Member | null }) {
   }, [page, day]);
   const steps = plans[day],
     alt = alts[day] || steps,
-    total = expenses.reduce((a, b) => a + b.cost, 0);
+    total = (wallet.book?.spending_myr ?? 0) / 100;
   const tabs = (
     <div className="tabs">
       {dates.map((d, i) => (
@@ -778,61 +777,7 @@ function App({ user }: { user: Member | null }) {
               </article>
             )}
             {page === "Wallet" && (
-              <article>
-                <h2>RM {total.toFixed(2)} spent</h2>
-                <p>
-                  Personal budget {limit ? "RM " + limit : "unset"} · Trip
-                  estimate RM {budget.per_person_myr.join("–")} per person
-                </p>
-                <p>
-                  RM 1 ≈ IDR {fx.idr_per_myr} · {fx.as_of}
-                </p>
-                {expenses.map((e, i) => (
-                  <div className="row" key={i}>
-                    <b className="grow">{e.label}</b>RM {e.cost.toFixed(2)}
-                    <button
-                      aria-label={"Remove " + e.label}
-                      onClick={() => spend(expenses.filter((x) => x !== e))}
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                ))}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const f = e.currentTarget,
-                      d = new FormData(f);
-                    if (String(d.get("item")).trim())
-                      spend([
-                        ...expenses,
-                        {
-                          label: String(d.get("item")),
-                          cost: Number(d.get("cost")),
-                        },
-                      ]);
-                    f.reset();
-                  }}
-                >
-                  <input
-                    required
-                    placeholder="Item"
-                    aria-label="Item"
-                    name="item"
-                  />
-                  <input
-                    required
-                    type="number"
-                    min=".01"
-                    step=".01"
-                    name="cost"
-                    placeholder="MYR"
-                    aria-label="MYR"
-                  />
-                  <button className="primary">Add</button>
-                </form>
-                <button onClick={() => go("Profile")}>Edit budget</button>
-              </article>
+              <WalletPage w={wallet} limit={limit} go={go} />
             )}
             {page === "Profile" && (
               <>
@@ -936,13 +881,20 @@ function App({ user }: { user: Member | null }) {
                 <PlaceLookupSamples />
               </article>
             )}
+            {page === "Components" && (
+              <article>
+                <WalletSamples />
+              </article>
+            )}
           </>
         )}
         <Updates />
         <footer>
           <span>
             {user
-              ? "Profile, ideas and saved days sync · Wallet entries reset on refresh"
+              ? wallet.shared
+                ? "Profile, ideas, saved days and wallet sync"
+                : "Profile, ideas and saved days sync · Wallet is a sample until the next server update"
               : "Guest preview · Changes reset on refresh"}
           </span>
           <button onClick={() => go("Components")}>

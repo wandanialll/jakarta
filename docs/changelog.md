@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Wallet page: your position per currency, settle-up with Mark paid, add expense (equal, just me, custom; editable rupiah rate), entries with void; shared once the API is deployed, labelled sample until then; browser mirror of the ledger with parity tests; design system patterns | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet API: schema 5 (wallet_entries, wallet_submissions), GET and POST /api/wallet on the reference ledger, health feature `wallet`, upgrade test from schema 4 | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet contract draft and tested reference ledger (integer minor units, stable remainders, rate snapshots, idempotent submissions, revisions, voids, participant-only reads, group settle-up filtered per viewer) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Delete ideas (author or owner) via POST /api/ideas/{id}/delete; /api/health lists features so the UI shows Delete only once the API is deployed | claude/intelligent-faraday-04z8xy | Claude Code |

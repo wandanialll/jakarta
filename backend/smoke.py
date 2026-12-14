@@ -301,6 +301,22 @@ def test(root):
         assert laptop.request.get(url + "/api/wallet").status == 401
         assert not {"wallet"} & {e["kind"].lower() for e in read(m, "activity")["events"]}
         assert all("Dinner" != e["text"] for e in read(m, "activity")["events"])
+        # The wallet page writes through the same API.
+        a.reload()
+        click(a, "Wallet")
+        a.get_by_label("What for").fill("Taxi")
+        a.get_by_label("Amount").fill("50.001")
+        a.get_by_text("Rp 25.001").wait_for()  # leftover rupiah by stable ID
+        click(a, "Add expense")
+        a.get_by_text("Taxi", exact=True).wait_for()
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        m.reload()
+        click(m, "Wallet")
+        m.get_by_text("You owe Rp").wait_for()
+        m.once("dialog", lambda d: d.accept())
+        click(m, "Mark paid")
+        m.get_by_text("Rupiah settled").wait_for()
+        assert read(m, "wallet")["summary"]["IDR"]["net"] == 0
         api.hits.clear()
         # Temporary signing key and mocked push transport, never contact a provider.
         import base64

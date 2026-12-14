@@ -641,3 +641,74 @@ button {
 .comments form button {
   flex-shrink: 0;
 }
+/* Wallet: mint is money coming to you, peach money you owe; always in words. */
+.notice {
+  border-radius: 20px;
+  padding: 12px 16px;
+  margin: 0 0 12px;
+}
+.positions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.positions .pill {
+  min-height: 36px;
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
+}
+.walletForm {
+  display: block;
+}
+.walletForm fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.walletForm legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.walletForm .tabs {
+  margin: 0 0 8px;
+}
+.amountRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.amountRow label {
+  flex: 1 1 160px;
+}
+.amountRow input:not([type="checkbox"]) {
+  margin-bottom: 0;
+}
+select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0 16px;
+  padding: 0 12px;
+  border: 1px solid var(--quiet);
+  border-radius: 12px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+.walletForm .row input.share {
+  width: 140px;
+  margin: 0;
+}
+.money {
+  white-space: nowrap;
+}
+.voided {
+  opacity: 0.6;
+}
+.voided b {
+  text-decoration: line-through;
+}
