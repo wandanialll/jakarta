@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Jakarta Trip Journal",
+  "short_name": "Jakarta",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#d5eee2",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

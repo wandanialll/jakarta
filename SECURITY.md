@@ -23,3 +23,6 @@ Use only a code shown on a browser you control. A remote attacker can relay a QR
 
 ## Shared days
 Only members read shared schedules and revision history. The owner manages editor access from Profile. Members can propose complete day alternatives. The server verifies current editor permissions and the base version on every save. Changing protected stops or moving them across retained stops requires explicit owner confirmation. Votes have no authorization effect. Shared entries are text only. Never include credentials or documents. Map URLs come from the bundled public seed or an encoded Google Maps search.
+
+## Activity and notifications
+Only signed-in members can read activity and stop reactions. A reaction is advisory and cleared on stop changes. Push is per session, opt-in, excludes the actor and uses generic lock screen copy. Subscriptions cascade on session deletion. Restrict delivery to supported HTTPS push hosts without redirects. Coalesce activity and retry transient failures. Do not log endpoints, keys or private activity. Restoring a database requires clearing subscriptions when clearing sessions. The browser-visible Google key must remain restricted. Loading Google Places shares requests with Google, so retain manual entry and never preload its script.

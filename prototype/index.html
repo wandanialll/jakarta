@@ -7,6 +7,24 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#d5eee2" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <script>
+      // A restored document may reference an asset retired between releases.
+      window.addEventListener("error", function (event) {
+        const el = event.target;
+        if (!(el instanceof HTMLScriptElement && el.type === "module")) return;
+        const url = new URL(location.href);
+        if (!url.searchParams.has("reload")) {
+          url.searchParams.set("reload", Date.now());
+          location.replace(url);
+        } else {
+          const root = document.getElementById("root");
+          if (root) root.textContent = "Jakarta couldn’t start. Check your connection and reload.";
+        }
+      }, true);
+    </script>
     <title>Jakarta • Trip journal</title>
   </head>
   <body style="margin: 0">

@@ -1,3 +1,6 @@
+import { Activity, Updates } from "./activity";
+import { StopVote } from "./stopVote";
+import { PlaceLookup } from "./place";
 import { DayEditor, Editors, usePlan } from "./shared";
 import {
   Access,
@@ -58,8 +61,18 @@ const titles = [
   "PIK & departure",
 ];
 const colors = ["mint", "peach", "lilac", "blue"];
-type Stop = (typeof days)[number]["stops"][number];
+type Stop = (typeof days)[number]["stops"][number] & {
+  id?: string;
+  placeId?: string;
+};
 function direction(s: Stop) {
+  if (s.placeId)
+    return (
+      "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(s.name) +
+      "&query_place_id=" +
+      encodeURIComponent(s.placeId)
+    );
   return (
     s.maps ||
     "https://www.google.com/maps/search/?api=1&query=" +
@@ -152,7 +165,11 @@ function App({ user }: { user: Member | null }) {
   const route = () =>
     location.pathname.endsWith("/components/") ? "Components" : "Home";
   const [page, setPage] = useState(() =>
-      invite || pairing ? "Profile" : route(),
+      invite || pairing
+        ? "Profile"
+        : user && location.hash === "#activity"
+          ? "Activity"
+          : route(),
     ),
     [day, choose] = useState(0),
     [stop, select] = useState<Stop | null>(null);
@@ -289,7 +306,16 @@ function App({ user }: { user: Member | null }) {
           </span>
           <span className="grow">
             <b>{s.name}</b>
-            <small>{s.transport}</small>
+            <small>
+              {s.transport}
+              {s.placeId ? " · Maps linked" : ""}
+            </small>
+            {s.id && shared.data?.days[day]?.opinions?.[s.id] && (
+              <small>
+                {shared.data.days[day].opinions?.[s.id].yes} support ·{" "}
+                {shared.data.days[day].opinions?.[s.id].no} concerns
+              </small>
+            )}
           </span>
           <span className="time">{s.time}</span>
           <ChevronRight size={16} />
@@ -328,6 +354,20 @@ function App({ user }: { user: Member | null }) {
             </button>
           ))}
         </nav>
+        {user && (
+          <Activity
+            open={page === "Activity"}
+            go={() => go("Activity")}
+            visit={(target) => {
+              if (target === null) go("Ideas");
+              else if (target === -1) go("Home");
+              else {
+                choose(target);
+                go("Itinerary");
+              }
+            }}
+          />
+        )}
         <button
           aria-label="Switch theme"
           onClick={() => setTheme(theme === "light" ? "dark" : "light")}
@@ -343,6 +383,7 @@ function App({ user }: { user: Member | null }) {
         </button>
       </header>
       <main>
+        <div id="feed" />
         {shared.error && <p role="alert">{shared.error}</p>}
         {notice && <p role="alert">{notice}</p>}
         {page === "Home" ? (
@@ -426,7 +467,7 @@ function App({ user }: { user: Member | null }) {
               </div>
             </div>
           </>
-        ) : (
+        ) : page === "Activity" ? null : (
           <>
             <div className="between">
               <h1>{page}</h1>
@@ -832,6 +873,7 @@ function App({ user }: { user: Member | null }) {
             )}
           </>
         )}
+        <Updates />
         <footer>
           <span>
             {user
@@ -855,6 +897,29 @@ function App({ user }: { user: Member | null }) {
             </div>
             <h2>{stop.name}</h2>
             <p>{stop.notes}</p>
+            {stop.placeId && <PlaceLookup id={stop.placeId} />}
+            {user &&
+              stop.id &&
+              shared.data &&
+              (shared.data.days[day].stops.some(
+                (s) =>
+                  s.id === stop.id &&
+                  s.name === stop.name &&
+                  s.time === stop.time &&
+                  s.notes === stop.notes &&
+                  s.transport === stop.transport &&
+                  s.placeId === stop.placeId,
+              ) ? (
+                <StopVote
+                  id={stop.id}
+                  day={day}
+                  version={shared.data.days[day].version}
+                  counts={shared.data.days[day].opinions?.[stop.id]}
+                  sync={shared.sync}
+                />
+              ) : (
+                <p>This stop changed. Reopen it to vote.</p>
+              ))}
             <a
               className="primary"
               href={direction(stop)}

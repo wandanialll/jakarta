@@ -1,4 +1,5 @@
 fastapi==0.168.0
 uvicorn==0.56.0
 webauthn==3.0.1
-cryptography>=46,<49
+cryptography>=47,<52
+pywebpush==2.5.0
