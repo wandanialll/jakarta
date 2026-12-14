@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { GitBranch, History, Plus, Trash2, X } from "lucide-react";
 import { api } from "./members";
 import { PlaceField } from "./place";
@@ -218,8 +224,46 @@ const blank = (): Entry => ({
   fixed: false,
 });
 
+type StopProps = {
+  target: Target;
+  label: string;
+  shared: Shared;
+  owner: boolean;
+  close: () => void;
+  saved?: (op: Op) => void;
+  suggested: (problem?: string) => void;
+};
+/** What a form holds, so its sheet knows whether closing loses anything. */
+export type Held = {
+  busy: boolean;
+  dirty: boolean;
+  name: string;
+  notes: string;
+};
+export const EMPTY: Held = { busy: false, dirty: false, name: "", notes: "" };
+export const mayLeave = (h: Held) =>
+  !h.busy && (!h.dirty || confirm("Discard what you typed?"));
+
 /** Add, edit or suggest one stop. */
-export function StopSheet({
+export function StopSheet(p: StopProps) {
+  const held = useRef(EMPTY);
+  const { stop, suggest } = p.target;
+  const title = suggest
+    ? stop
+      ? "Suggest a change"
+      : "Suggest a stop · " + p.label
+    : stop
+      ? "Edit stop"
+      : "New stop · " + p.label;
+  return (
+    <Sheet title={title} leave={() => mayLeave(held.current) && p.close()}>
+      <StopForm {...p} held={held} />
+    </Sheet>
+  );
+}
+
+/** The fields and saving for one stop, the same in every sheet that has one. */
+export function StopForm({
   target,
   label,
   shared,
@@ -227,18 +271,12 @@ export function StopSheet({
   close,
   saved,
   suggested,
-}: {
-  target: Target;
-  label: string;
-  shared: Shared;
-  owner: boolean;
-  close: () => void;
-  saved: (op: Op) => void;
-  suggested: (problem?: string) => void;
-}) {
+  held,
+  start,
+}: StopProps & { held: RefObject<Held>; start?: Partial<Entry> }) {
   const { day, suggest } = target;
   const [was, rebase] = useState(target.stop),
-    [f, set] = useState<Entry>(() => target.stop ?? blank()),
+    [f, set] = useState<Entry>(() => target.stop ?? { ...blank(), ...start }),
     [why, explain] = useState(""),
     [busy, wait] = useState(false),
     [error, warn] = useState(""),
@@ -257,10 +295,12 @@ export function StopSheet({
   const before = after(stops, f.time, f.id);
   const ready = now.name && now.time && dirty && !taken && !busy && !clash;
   const patch = (x: Partial<Entry>) => set({ ...f, ...x });
-  function leave() {
-    if (busy) return;
-    if (!(dirty || why.trim()) || confirm("Discard what you typed?")) close();
-  }
+  held.current = {
+    busy,
+    dirty: dirty || !!why.trim(),
+    name: f.name,
+    notes: f.notes,
+  };
   async function send(op: Op) {
     wait(true);
     warn("");
@@ -268,7 +308,7 @@ export function StopSheet({
       const r = await saveStop(day, op, { owner, suggest });
       if (!r) return;
       await shared.sync();
-      if (!suggest) return saved(op);
+      if (!suggest) return saved?.(op);
       let problem: string | undefined;
       if (why.trim() && r.idea)
         await api(`ideas/${r.idea}/comment`, { body: why.trim() }).catch(
@@ -289,161 +329,152 @@ export function StopSheet({
       wait(false);
     }
   }
-  const title = suggest
-    ? was
-      ? "Suggest a change"
-      : "Suggest a stop · " + label
-    : was
-      ? "Edit stop"
-      : "New stop · " + label;
   return (
-    <Sheet title={title} leave={leave}>
-      <fieldset disabled={busy}>
-        <PlaceField name={f.name} id={f.placeId} change={patch} />
-        <div className="pair">
-          <label>
-            Time
-            <input
-              type="time"
-              value={f.time}
-              onChange={(e) => patch({ time: e.target.value })}
-            />
-          </label>
-          <label>
-            Getting there
-            <input
-              value={f.transport}
-              maxLength={160}
-              placeholder="Walk, Grab…"
-              onChange={(e) => patch({ transport: e.target.value })}
-            />
-          </label>
-        </div>
-        {taken ? (
-          <small role="alert">
-            {taken.name} is already at {taken.time}. Pick another time.
-          </small>
-        ) : (
-          f.time && (
-            <small>{before ? "After " + before.name : "First stop"}</small>
-          )
-        )}
+    <fieldset disabled={busy}>
+      <PlaceField name={f.name} id={f.placeId} change={patch} />
+      <div className="pair">
         <label>
-          Note
-          <textarea
-            rows={2}
-            value={f.notes}
-            maxLength={600}
-            placeholder="Optional"
-            onChange={(e) => patch({ notes: e.target.value })}
+          Time
+          <input
+            type="time"
+            value={f.time}
+            onChange={(e) => patch({ time: e.target.value })}
           />
         </label>
-        {suggest && (
-          <label>
-            Why
-            <input
-              value={why}
-              maxLength={300}
-              placeholder="Optional"
-              onChange={(e) => explain(e.target.value)}
-            />
-          </label>
-        )}
-        {was && owner && !suggest && (
-          <label className="row">
-            <span className="grow">
-              Protected
-              <small>Only you can change it</small>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
-              aria-label="Protected"
-              checked={f.fixed}
-              onChange={() => patch({ fixed: !f.fixed })}
-            />
-          </label>
-        )}
-        {suggest && (
-          <p className="notice lilac">
-            Goes to Ideas for a vote. An editor adds it.
-          </p>
-        )}
-        {error && <p role="alert">{error}</p>}
-        {clash && (
-          <div className="notice peach" role="alert">
-            {clash.theirs ? (
-              <>
-                <b>{clash.by} just changed this day.</b> This stop is now{" "}
-                {clash.theirs.time} · {clash.theirs.name}
-                {clash.theirs.transport && " · " + clash.theirs.transport}
-                {clash.theirs.notes && " · " + clash.theirs.notes}
-                <div className="tools">
-                  <button
-                    onClick={() => {
-                      rebase(clash.theirs);
-                      meet(null);
-                    }}
-                  >
-                    Keep mine
-                  </button>
-                  <button
-                    onClick={() => {
-                      rebase(clash.theirs);
-                      set(clash.theirs!);
-                      meet(null);
-                    }}
-                  >
-                    Use theirs
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <b>{clash.by} just changed this day.</b> This stop was removed.
-                <div className="tools">
-                  <button
-                    onClick={() => {
-                      rebase(undefined);
-                      meet(null);
-                    }}
-                  >
-                    Add it back
-                  </button>
-                  <button onClick={close}>Leave it out</button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-        <div className="actions">
-          {was && (
-            <button
-              className="danger"
-              disabled={busy || !!clash || stops.length < 2}
-              onClick={() => send({ kind: "remove", was })}
-            >
-              <Trash2 size={16} /> {suggest ? "Suggest removing" : "Remove"}
-            </button>
+        <label>
+          Getting there
+          <input
+            value={f.transport}
+            maxLength={160}
+            placeholder="Walk, Grab…"
+            onChange={(e) => patch({ transport: e.target.value })}
+          />
+        </label>
+      </div>
+      {taken ? (
+        <small role="alert">
+          {taken.name} is already at {taken.time}. Pick another time.
+        </small>
+      ) : (
+        f.time && (
+          <small>{before ? "After " + before.name : "First stop"}</small>
+        )
+      )}
+      <label>
+        Note
+        <textarea
+          rows={2}
+          value={f.notes}
+          maxLength={600}
+          placeholder="Optional"
+          onChange={(e) => patch({ notes: e.target.value })}
+        />
+      </label>
+      {suggest && (
+        <label>
+          Why
+          <input
+            value={why}
+            maxLength={300}
+            placeholder="Optional"
+            onChange={(e) => explain(e.target.value)}
+          />
+        </label>
+      )}
+      {was && owner && !suggest && (
+        <label className="row">
+          <span className="grow">
+            Protected
+            <small>Only you can change it</small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Protected"
+            checked={f.fixed}
+            onChange={() => patch({ fixed: !f.fixed })}
+          />
+        </label>
+      )}
+      {suggest && (
+        <p className="notice lilac">
+          Goes to Ideas for a vote. An editor adds it.
+        </p>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {clash && (
+        <div className="notice peach" role="alert">
+          {clash.theirs ? (
+            <>
+              <b>{clash.by} just changed this day.</b> This stop is now{" "}
+              {clash.theirs.time} · {clash.theirs.name}
+              {clash.theirs.transport && " · " + clash.theirs.transport}
+              {clash.theirs.notes && " · " + clash.theirs.notes}
+              <div className="tools">
+                <button
+                  onClick={() => {
+                    rebase(clash.theirs);
+                    meet(null);
+                  }}
+                >
+                  Keep mine
+                </button>
+                <button
+                  onClick={() => {
+                    rebase(clash.theirs);
+                    set(clash.theirs!);
+                    meet(null);
+                  }}
+                >
+                  Use theirs
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <b>{clash.by} just changed this day.</b> This stop was removed.
+              <div className="tools">
+                <button
+                  onClick={() => {
+                    rebase(undefined);
+                    meet(null);
+                  }}
+                >
+                  Add it back
+                </button>
+                <button onClick={close}>Leave it out</button>
+              </div>
+            </>
           )}
-          <button
-            className="primary"
-            disabled={!ready}
-            onClick={() =>
-              send(was ? { kind: "edit", was, now } : { kind: "add", now })
-            }
-          >
-            {busy
-              ? "Saving…"
-              : suggest
-                ? "Suggest"
-                : was
-                  ? "Save"
-                  : "Add to " + label}
-          </button>
         </div>
-      </fieldset>
-    </Sheet>
+      )}
+      <div className="actions">
+        {was && (
+          <button
+            className="danger"
+            disabled={busy || !!clash || stops.length < 2}
+            onClick={() => send({ kind: "remove", was })}
+          >
+            <Trash2 size={16} /> {suggest ? "Suggest removing" : "Remove"}
+          </button>
+        )}
+        <button
+          className="primary"
+          disabled={!ready}
+          onClick={() =>
+            send(was ? { kind: "edit", was, now } : { kind: "add", now })
+          }
+        >
+          {busy
+            ? "Saving…"
+            : suggest
+              ? "Suggest"
+              : was
+                ? "Save"
+                : "Add to " + label}
+        </button>
+      </div>
+    </fieldset>
   );
 }
 

@@ -998,6 +998,14 @@ label.row {
   }
 }
 
+/* Looks like a field label, for a group of buttons that has its own name. */
+.fieldLabel {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* Place: Google search lives inside the field. */
 .placeInput {
   position: relative;

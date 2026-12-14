@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Adding a place from Ideas uses the same form as Add stop | One way to enter a place, and nothing to retype | Owner |
 | 2026-12-14 | Change one stop at a time, saved at once with Undo; no whole-day drafts | Drafts were confusing and lost on reload | Owner, proposed by Claude Code |
 | 2026-12-14 | The owner can remove a member; their name stays on past entries | Shared costs and history must still add up | Owner, proposed by Claude Code |
 | 2026-12-14 | New design system "Graphite + pastel, lean": flat graphite structure (one sans font, 12 px radius, hairline lists, graphite primary buttons), pastels kept as meaningful accents (day colours, stop types, balances, active tab) and the illustrated Home banner kept; fewer words and 24-hour times | The old look felt toy-like and wordy, but the owner liked the pastels and the illustration; chosen from mockups A–F | Owner via Claude Code |

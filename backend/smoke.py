@@ -562,6 +562,29 @@ def test(root):
         a.get_by_text("Undone").wait_for()
         assert names(saturday()["stops"]) == names(start["stops"])
         assert "Cover knees" in [s["notes"] for s in saturday()["stops"]]
+        # Ideas: a place uses the Add stop form, and is added in one tap.
+        click(a, "Ideas")
+        click(a, "Add idea")
+        a.get_by_label("What’s the idea?").fill("Sate Jaya Agung")
+        a.get_by_label("Details").fill("Try the goat")
+        click(a, "Place")
+        assert a.get_by_label("Place", exact=True).input_value() == "Sate Jaya Agung"
+        assert a.get_by_label("Note").input_value() == "Try the goat"
+        a.get_by_role("group", name="Day").get_by_role("button", name="Sat 9").click()
+        a.get_by_label("Time", exact=True).fill("21:50")
+        a.get_by_text("After Grand Indonesia").wait_for()
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        click(a, "Suggest")
+        a.get_by_role("heading", name="Add Sate Jaya Agung, 21:50").wait_for()
+        assert "Sate Jaya Agung" not in names(saturday()["stops"])
+        a.get_by_role("article", name="Add Sate Jaya Agung, 21:50").get_by_role(
+            "button", name="Review"
+        ).click()
+        a.get_by_role("button", name="Add Sate Jaya Agung, 21:50").click()
+        click(a, "Add to itinerary")
+        a.get_by_text("Added to the itinerary").wait_for()
+        added = next(s for s in saturday()["stops"] if s["name"] == "Sate Jaya Agung")
+        assert (added["time"], added["notes"]) == ("21:50", "Try the goat")
         # The same stop: A is shown B's version and nothing is overwritten.
         edit("Monas park")
         a.get_by_label("Time", exact=True).fill("17:40")
