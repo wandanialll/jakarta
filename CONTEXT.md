@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | An idea's author or the trip owner can delete it; its comments, votes and proposal go, itinerary days and history stay, activity lines remain | Owner wants a way to remove ideas without touching the plan or needing a migration | Owner via Claude Code |
 | 2026-12-14 | Google search in the editor is for finding and verifying a location; the stop's card and Google Maps button are enough in the itinerary. The editor shows "Location verified on Google" with Remove instead of a Maps link chip | The chip duplicated the Maps button and its wording confused | Owner via Claude Code |
 | 2026-12-14 | Replace in-app Google place cards with Open in Google Maps (place ID link); Search Google is the only billed step | Maps links are free and the Maps app shows hours, photos and reviews better on a phone | Owner via Claude Code |
 | 2026-12-14 | Drop the Google strips from itinerary rows; Google details stay one tap away in each stop (Show Google listing) | The free tier is 1,000 requests a month and row strips reload on every view, so they would use it up before the trip | Owner via Claude Code |
@@ -520,6 +521,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Delete ideas (author or owner) via POST /api/ideas/{id}/delete; /api/health lists features so the UI shows Delete only once the API is deployed | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix the Ideas page layout: header no longer crushes on phones, status pills (lilac open, mint applied), grouped actions, comments section, buttons never break mid-word | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Replace the exact-place chip with a quiet "Location verified on Google" line and Remove | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Remove Show Google listing and the auto card after picking; the exact-place chip opens Google Maps | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -798,21 +800,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-shared-days.md -->
-
-# Shared itinerary
-
-## Discussed
-Deploy private group editing to the existing Droplet and preserve public trip information. Owner grants editors and confirms protected changes.
-
-## Changed
-backend/api.py, backend/initial-days.json and backend/smoke.py add schema 3 and permissions tests. prototype/ and site/preview/ add day drafts, proposal comparisons, attributed revision restore and shared map lists. Updated SECURITY.md, ARCHITECTURE.md, decisions.md, docs/changelog.md and CONTEXT.md.
-
-## Open questions
-Public publishing of changes, custom pin coordinates and offline drafts are separate decisions.
-
----
-
 <!-- file: notes/2026-12-14-claude-google-places.md -->
 
 # Google Places lookup
@@ -855,6 +842,23 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 
 ## Follow-up: verified line instead of chip
 - Owner: the stop's card plus its Google Maps button is enough in the itinerary; Google's search UI is for finding and verifying a location. The editor's link chip was replaced with "✓ Location verified on Google" and a Remove button. Hint after picking: "Name it the way your group says it." Unused .chip styles removed. 320 px check: Remove stays on one line, no overflow.
+
+---
+
+<!-- file: notes/2026-12-14-claude-idea-delete.md -->
+
+# Delete ideas
+- Assistant: Claude Code  ·  Date: 2026-12-14
+## Discussed
+Owner: there is no way to delete an idea. Chosen: the author and the trip owner can delete; deleting removes the idea, its comments, votes and proposal row; itinerary days and revision history are untouched; activity lines stay (activity.idea has no foreign key, so "View ideas" just opens the list).
+## Changed (files)
+- backend/api.py: POST /api/ideas/{id}/delete (404 if gone, 403 unless author or owner, records "Deleted an idea"); ideas rows carry `mine`; /api/health returns `features: ["idea-delete"]`. No schema change (still 4), no new dependencies.
+- prototype/main.tsx, members.tsx: trash button with a native confirm on cards the viewer may delete; shown only when /api/health lists idea-delete, so the static release is safe before the API is deployed. Guests delete sample ideas locally.
+- backend/smoke.py: permissions, replay 404, anonymous 401, days and history unchanged after deleting an applied idea, UI delete, activity event; resets the shared-IP write limiter after the block.
+## Release
+Merging publishes only the static UI. The API needs the authorized operator (owner, DigitalOcean Web Console): back up, copy, replace /opt/jakarta-api/api.py with the reviewed file verified by SHA-256, restart jakarta-api, check /api/health shows idea-delete. Rollback: restore api.py.before-delete and restart; no schema change to undo.
+## Checks
+preview:publish and smoke pass. API not yet deployed at time of writing.
 
 ---
 

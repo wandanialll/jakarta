@@ -41,6 +41,7 @@ import {
   ClipboardPaste,
   RefreshCw,
   MessageCircle,
+  Trash2,
 } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -232,6 +233,25 @@ function App({ user }: { user: Member | null }) {
       return () => clearInterval(id);
     }
   }, [page]);
+  // Delete appears only once the member API supports it (see /api/health).
+  const [deletable, allowDelete] = useState(!user);
+  useEffect(() => {
+    if (user)
+      fetch("/api/health", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((h) => allowDelete(!!h.features?.includes("idea-delete")))
+        .catch(() => {});
+  }, []);
+  function remove(idea: Idea) {
+    if (
+      !confirm(
+        `Delete “${idea.title}”? Its comments and votes are deleted too. The itinerary stays as it is.`,
+      )
+    )
+      return;
+    if (!user) return list(ideas.filter((x) => x !== idea));
+    void save("ideas/" + idea.id + "/delete", {}, () => {});
+  }
   async function save(path: string, data: object, done: () => void) {
     working(true);
     notify("");
@@ -616,6 +636,16 @@ function App({ user }: { user: Member | null }) {
                             Review day {p.day + 1} <ArrowRight size={16} />
                           </button>
                         ))}
+                      {deletable &&
+                        (!user || idea.mine || user.role === "owner") && (
+                          <button
+                            aria-label={"Delete " + idea.title}
+                            disabled={busy}
+                            onClick={() => remove(idea)}
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        )}
                     </div>
                     <section className="comments" aria-label="Comments">
                       <small>
