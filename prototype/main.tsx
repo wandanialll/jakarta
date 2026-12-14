@@ -1,6 +1,6 @@
 import { Activity, Updates } from "./activity";
 import { StopVote } from "./stopVote";
-import { PlaceLookup } from "./place";
+import { PlaceLookup, PlaceLookupSamples } from "./place";
 import { DayEditor, Editors, usePlan } from "./shared";
 import {
   Access,
@@ -869,6 +869,11 @@ function App({ user }: { user: Member | null }) {
                 <button disabled>Unavailable</button>
                 <p role="status">Offline example · Changes pending</p>
                 <p role="alert">Conflict example · Review departure time</p>
+              </article>
+            )}
+            {page === "Components" && (
+              <article>
+                <PlaceLookupSamples />
               </article>
             )}
           </>
