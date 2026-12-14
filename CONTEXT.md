@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Google search in the editor is for finding and verifying a location; the stop's card and Google Maps button are enough in the itinerary. The editor shows "Location verified on Google" with Remove instead of a Maps link chip | The chip duplicated the Maps button and its wording confused | Owner via Claude Code |
 | 2026-12-14 | Replace in-app Google place cards with Open in Google Maps (place ID link); Search Google is the only billed step | Maps links are free and the Maps app shows hours, photos and reviews better on a phone | Owner via Claude Code |
 | 2026-12-14 | Drop the Google strips from itinerary rows; Google details stay one tap away in each stop (Show Google listing) | The free tier is 1,000 requests a month and row strips reload on every view, so they would use it up before the trip | Owner via Claude Code |
 | 2026-12-14 | Show a compact Google strip (photo, rating, open now) under each Google-picked stop in the itinerary; the traveller's name stays the title | Owner wants a preview in the itinerary; loading near the screen keeps billed requests low | Owner via Claude Code |
@@ -519,6 +520,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Replace the exact-place chip with a quiet "Location verified on Google" line and Remove | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Remove Show Google listing and the auto card after picking; the exact-place chip opens Google Maps | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Remove the itinerary row previews added in #16 (source and bundle reverted together) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Compact Google preview under linked stops in the itinerary, loaded near the screen, members only | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -864,3 +866,6 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 ## Follow-up: open in Google Maps
 - Owner suggested opening Google Maps instead of in-app cards. Removed Show Google listing (stop sheet and editor) and the card that loaded after picking a result. The mint chip is now a link, "Exact place on Google Maps ↗", built from the traveller's name and the place ID (mapsLink, shared with the stop's Google Maps button).
 - Only Search Google calls a billed API now. Smoke checks the chip's link carries the place ID and that no Google card renders.
+
+## Follow-up: verified line instead of chip
+- Owner: the stop's card plus its Google Maps button is enough in the itinerary; Google's search UI is for finding and verifying a location. The editor's link chip was replaced with "✓ Location verified on Google" and a Remove button. Hint after picking: "Name it the way your group says it." Unused .chip styles removed. 320 px check: Remove stays on one line, no overflow.

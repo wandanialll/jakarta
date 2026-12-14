@@ -363,15 +363,12 @@ def test(root):
         place.fill("Grand Indonesia")
         click(a, "Search Google")
         click(a, "Mock result for Grand Indonesia")
-        a.get_by_text("Exact place on Google Maps").wait_for()
+        a.get_by_text("Location verified on Google").wait_for()
         # The traveller's words stay the name; only the ID is linked.
         assert place.input_value() == "Grand Indonesia"
-        # Checking the pick opens Google Maps (a free link), not a billed card.
-        link = a.get_by_role("link", name="Exact place on Google Maps")
-        assert "query_place_id=ChIJLocalExample" in link.get_attribute("href")
         assert a.locator("gmp-place-details").count() == 0
-        click(a, "Remove the Google Maps place")
-        a.get_by_text("Saved as typed.").wait_for()
+        click(a, "Remove")
+        a.get_by_text("Search Google to find and verify").wait_for()
         click(a, "Discard draft")
         a.route(
             "**/preview/?stale=1",

@@ -1,6 +1,6 @@
 /// <reference types="google.maps" />
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, MapPin, Search, X } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { api } from "./members";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
@@ -256,40 +256,28 @@ export function PlaceField({
         </button>
       </form>
       {id ? (
-        <p className="chip mint">
-          <MapPin size={16} />
-          <a
-            className="grow"
-            href={mapsLink(query, id)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Exact place on Google Maps <ExternalLink size={14} />
-          </a>
+        <p className="between">
+          <span>
+            <Check size={16} /> Location verified on Google
+          </span>
           <button
-            aria-label="Remove the Google Maps place"
             onClick={() => {
               change({ placeId: undefined });
               pick(false);
             }}
           >
-            <X size={16} />
+            Remove
           </button>
         </p>
       ) : (
         !asked && (
           <p>
-            Saved as typed. Search Google to open the exact place in Google
-            Maps; your words go to Google only when you search.
+            Search Google to find and verify the location. Your words go to
+            Google only when you search.
           </p>
         )
       )}
-      {id && picked && (
-        <p>
-          Tap the chip to check it’s the right place. Name it the way your group
-          says it.
-        </p>
-      )}
+      {id && picked && <p>Name it the way your group says it.</p>}
       {asked && msg && <p role="status">{msg}</p>}
       {asked && (
         <>
@@ -338,17 +326,11 @@ export function PlaceLookupSamples() {
           <Search size={16} /> Search Google
         </button>
       </form>
-      <p className="chip mint">
-        <MapPin size={16} />
-        <a
-          className="grow"
-          href={mapsLink("Grand Indonesia", "ChIJExamplePlace")}
-        >
-          Exact place on Google Maps <ExternalLink size={14} />
-        </a>
-        <button aria-label="Remove the Google Maps place">
-          <X size={16} />
-        </button>
+      <p className="between">
+        <span>
+          <Check size={16} /> Location verified on Google
+        </span>
+        <button>Remove</button>
       </p>
       <form className="placeSearch" onSubmit={(e) => e.preventDefault()}>
         <label className="grow">
