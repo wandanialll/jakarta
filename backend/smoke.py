@@ -63,6 +63,10 @@ def test(root):
             assert r.value.ok, r.value.status
             p.get_by_role("heading", name="Days", exact=True).wait_for()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            edges = p.eval_on_selector_all(
+                ".row", "els => els.map(e => Math.round(e.getBoundingClientRect().left))"
+            )
+            assert len(set(edges)) == 1, edges  # list rows share one left edge
             click(p, "Profile")
             return p
 
