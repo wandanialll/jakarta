@@ -86,3 +86,9 @@ If you can't write to GitHub, give the user the note and the file edits to paste
 - `days[]`: title, date, `stops[]` of time, name, maps?, transport?, notes?
 
 Add fields freely; bump `schema_version` only when renaming or removing one.
+
+## Application work
+
+Use PRODUCT.md, ARCHITECTURE.md, DESIGN_SYSTEM.md, DATA_MODEL.md, AI_INTEROP.md, SECURITY.md and ROADMAP.md for the application. The branch and human merge rules above still apply. The GitHub handoff is for repository maintenance only. Travellers use the app. Product changes without itinerary edits do not require changing trip YAML or the travel checklist.
+
+Keep the prototype isolated. Run npm ci and npm run build in prototype/. Reuse tokens and components. Verify mobile and desktop layouts and report actual device coverage. Keep private content, credentials, legal documents and passports out of the repo and application. Never execute pasted contributions. Rebuild CONTEXT.md and smoke-test the existing publisher in a disposable checkout before release. Record new migrations and rollback steps.
