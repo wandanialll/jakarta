@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Merge the stop name and Google search into one place field; remove "Maps linked" from stop rows; Google card in the stop sheet only on request | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Claude Code may merge its own tested PRs | #13 | Claude Code |
 | 2026-12-14 | Google Places lookup adapted from Mana: search on submit, failure diagnosis, pastel-styled Google cards, catalogue states; smoke test accepts a Chromium path | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Add Claude and Codex handoff, local API launcher, release guide and JSON manifest URL | chatgpt/setup | ChatGPT |

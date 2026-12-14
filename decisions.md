@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | One place field: typed words are the stop name, Search Google links only the place ID ("Exact place on Google Maps"); no Google name in the itinerary list; no linked marker on rows | Two inputs for one thing was clunky, Google's text can't be stored, and "linked" meant nothing to travellers | Owner via Claude Code |
 | 2026-12-14 | Claude Code merges its own tested PRs like Codex; PRs are an audit trail | Avoid waiting on the owner for routine merges | Owner via Claude Code |
 | 2026-12-14 | Fix Google Places before the wallet; adapt Mana's lookup (search on submit, explain failures, pastel tokens) instead of sharing code | Owner's lookup failed on a real iPhone; Mana's version is cheaper and says why it fails | Owner via Claude Code |
 | 2026-12-14 | Keep Home Screen updates in place, make push and Google Places optional and allow advisory votes on confirmed stops | Avoid reinstalls and keep changes visible to the group | Owner via ChatGPT |

@@ -13,3 +13,10 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 - Owner: create a Jakarta-only browser key (website restriction https://jakarta.wandanial.com/*, APIs: Maps JavaScript API and Places API (New), daily quota), put it in /var/lib/jakarta-api/maps-browser-key, then retest on the iPhone. The new message should name the cause if it still fails.
 - After merge: confirm how the real UI Kit picks up the pastel properties in light and dark on iOS.
 - Next: wallet ledger contract (implementation.md priority 2).
+
+## Follow-up: one place field
+- Owner confirmed the lookup works on their iPhone after the release.
+- Owner found the flow clunky (name box, then a separate Google box, then "enter your own name"). Agreed: one Place field. Typed words are the stop name. Search Google (button or keyboard search key) shows Google's results; picking one keeps the typed words and stores only the place ID. A mint chip "Exact place on Google Maps" with ✕ replaces the vague "linked". Keep as typed dismisses results.
+- Owner: the itinerary list never shows Google's live name; no linked marker on stop rows (the old " · Maps linked" text was removed).
+- The stop sheet and editor show Google's card only on "Show Google listing", because each card is a billed request.
+- Checks: preview:publish and smoke passed (one-field flow, refusal diagnosis, unlink). Catalogue at 320 light, 390 dark, 1280 light: no overflow. Real Google widgets mocked in tests; not yet retested on the iPhone.

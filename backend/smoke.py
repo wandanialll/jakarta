@@ -356,20 +356,23 @@ def test(root):
                 json={"error": {"status": "PERMISSION_DENIED", "details": [{"reason": "API_KEY_HTTP_REFERRER_BLOCKED"}]}},
             ),
         )
-        click(a, "Find on Google Places")
-        assert a.get_by_role("button", name="Search", exact=True).is_disabled()
-        a.get_by_label("Search Google Places").fill("Broken")
-        a.get_by_label("Search Google Places").press("Enter")
+        place = a.get_by_label("Place", exact=True)
+        assert a.get_by_role("button", name="Search Google", exact=True).is_disabled()
+        place.fill("Broken")
+        place.press("Enter")
         a.get_by_text("Google’s key doesn’t allow").wait_for()
-        a.get_by_label("Search Google Places").fill("Grand Indonesia")
-        click(a, "Search")
+        place.fill("Grand Indonesia")
+        click(a, "Search Google")
         click(a, "Mock result for Grand Indonesia")
-        a.get_by_text("Unlink place").wait_for()
+        a.get_by_text("Exact place on Google Maps").wait_for()
+        # The traveller's words stay the name; only the ID is linked.
+        assert place.input_value() == "Grand Indonesia"
         assert (
             a.locator("gmp-place-details-place-request").get_attribute("place")
             == "ChIJLocalExample"
         )
-        click(a, "Unlink place")
+        click(a, "Remove the Google Maps place")
+        a.get_by_text("Saved as typed.").wait_for()
         click(a, "Discard draft")
         a.route(
             "**/preview/?stale=1",
@@ -385,7 +388,7 @@ def test(root):
         a.get_by_text("Day by day").wait_for()
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
-        a.get_by_text("Place lookup").wait_for()
+        a.get_by_text("Place field").wait_for()
         b.close()
     backup.backup(root)
     backup.restore(next((root / "backups").glob("*.enc")), root / "check")

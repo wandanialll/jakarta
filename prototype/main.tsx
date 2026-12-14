@@ -306,10 +306,7 @@ function App({ user }: { user: Member | null }) {
           </span>
           <span className="grow">
             <b>{s.name}</b>
-            <small>
-              {s.transport}
-              {s.placeId ? " · Maps linked" : ""}
-            </small>
+            <small>{s.transport}</small>
             {s.id && shared.data?.days[day]?.opinions?.[s.id] && (
               <small>
                 {shared.data.days[day].opinions?.[s.id].yes} support ·{" "}

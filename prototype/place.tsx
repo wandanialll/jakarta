@@ -1,6 +1,6 @@
 /// <reference types="google.maps" />
 import { useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { MapPin, Search, X } from "lucide-react";
 import { api } from "./members";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
@@ -107,23 +107,9 @@ const ROW = [
 
 const JAKARTA = { center: { lat: -6.2, lng: 106.82 }, radius: 45000 };
 
-export function PlaceLookup({
-  id,
-  choose,
-}: {
-  id?: string;
-  choose?: (id?: string) => void;
-}) {
-  const results = useRef<HTMLDivElement>(null),
-    card = useRef<HTMLDivElement>(null),
-    [active, set] = useState(false),
-    [query, type] = useState(""),
-    [asked, ask] = useState(""),
-    [msg, say] = useState("");
-  const callback = useRef(choose);
-  callback.current = choose;
-
-  // Report a failure with its likely cause.
+/** Watches for page-level failures while Google is in use; `fail` explains a widget error. */
+function useGoogleStatus(active: boolean) {
+  const [msg, say] = useState("");
   const fail = useRef<() => void>(() => {});
   useEffect(() => {
     if (!active) return;
@@ -147,15 +133,32 @@ export function PlaceLookup({
       window.removeEventListener("jakarta-google-auth", rejected);
     };
   }, [active]);
+  return { msg, say, fail };
+}
 
-  // Results for the submitted search.
+const problem = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Google's result list for a submitted query. Picking one gives its place ID. */
+function Results({
+  query,
+  pick,
+  say,
+  fail,
+}: {
+  query: string;
+  pick: (id: string) => void;
+  say: (m: string) => void;
+  fail: { current: () => void };
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const chosen = useRef(pick);
+  chosen.current = pick;
   useEffect(() => {
-    if (!active || !asked || !callback.current) return;
     let cancelled = false;
     say("Asking Google…");
     places()
       .then((g) => {
-        if (cancelled || !results.current) return;
+        if (cancelled || !host.current) return;
         const search = new g.PlaceSearchElement({
           selectable: true,
           truncationPreferred: true,
@@ -167,7 +170,7 @@ export function PlaceLookup({
         search.append(
           template,
           new g.PlaceTextSearchRequestElement({
-            textQuery: asked,
+            textQuery: query,
             locationBias: JAKARTA,
             maxResultCount: 6,
           }),
@@ -176,36 +179,42 @@ export function PlaceLookup({
           if (!cancelled)
             say(
               search.places?.length === 0
-                ? `Nothing found for “${asked}”.`
-                : "",
+                ? `Nothing on Google for “${query}”. Keep it as typed or try other words.`
+                : "Pick the right place, or keep it as typed.",
             );
         });
         search.addEventListener("gmp-error", () => fail.current());
         search.addEventListener("gmp-select", (e) => {
-          const placeId = (e as google.maps.places.PlaceSelectEvent).place?.id;
-          if (!cancelled && placeId) {
-            ask("");
-            callback.current?.(placeId);
-          }
+          const id = (e as google.maps.places.PlaceSelectEvent).place?.id;
+          if (!cancelled && id) chosen.current(id);
         });
-        results.current.replaceChildren(search);
+        host.current.replaceChildren(search);
       })
-      .catch(
-        (e) => !cancelled && say(e instanceof Error ? e.message : String(e)),
-      );
+      .catch((e) => !cancelled && say(problem(e)));
     return () => {
       cancelled = true;
-      results.current?.replaceChildren();
+      host.current?.replaceChildren();
     };
-  }, [active, asked]);
+  }, [query]);
+  return <div ref={host} />;
+}
 
-  // Google's card for the linked place.
+/** Google's live card for a place ID. Shown, never stored. */
+function Details({
+  id,
+  say,
+  fail,
+}: {
+  id: string;
+  say: (m: string) => void;
+  fail: { current: () => void };
+}) {
+  const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!active || !id) return;
     let cancelled = false;
     places()
       .then((g) => {
-        if (cancelled || !card.current) return;
+        if (cancelled || !host.current) return;
         const details = new g.PlaceDetailsElement();
         const request = document.createElement(
           "gmp-place-details-place-request",
@@ -216,102 +225,136 @@ export function PlaceLookup({
           document.createElement("gmp-place-all-content"),
         );
         details.addEventListener("gmp-error", () => fail.current());
-        card.current.replaceChildren(details);
+        host.current.replaceChildren(details);
         say("");
       })
-      .catch(
-        (e) => !cancelled && say(e instanceof Error ? e.message : String(e)),
-      );
+      .catch((e) => !cancelled && say(problem(e)));
     return () => {
       cancelled = true;
-      card.current?.replaceChildren();
+      host.current?.replaceChildren();
     };
-  }, [active, id]);
+  }, [id]);
+  return <div ref={host} />;
+}
 
+/**
+ * The stop's place: one field. Typed words are the stop's name. Search Google
+ * (opt-in, per tap) shows results for those words; picking one keeps the words
+ * as the name and stores only Google's place ID, so Google Maps opens the exact
+ * place. Nothing Google wrote is stored.
+ */
+export function PlaceField({
+  name,
+  id,
+  change,
+}: {
+  name: string;
+  id?: string;
+  change: (fields: { name?: string; placeId?: string }) => void;
+}) {
+  const [asked, ask] = useState(""),
+    [card, show] = useState(false);
+  const { msg, say, fail } = useGoogleStatus(!!asked || card);
+  const query = name.trim();
   return (
     <div className="lookup">
-      <button
-        className="blue"
-        onClick={() => {
-          set(!active);
-          ask("");
-          say("");
+      <form
+        className="placeSearch"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (query) {
+            ask(query === asked ? query + " " : query);
+            show(false);
+          }
         }}
       >
-        {active
-          ? "Hide Google Places"
-          : id
-            ? "View Google place"
-            : "Find on Google Places"}
-      </button>
-      {id && choose && <button onClick={() => choose()}>Unlink place</button>}
-      {choose && (
-        <p>
-          {id
-            ? "Place ID linked. Check the listing and enter your own stop name."
-            : "Manual entry · Optional search sends your words to Google when you tap Search. Keep your own label for the itinerary."}
+        <label className="grow">
+          Place
+          <input
+            value={name}
+            maxLength={100}
+            enterKeyHint="search"
+            placeholder="Name or address"
+            onChange={(e) => change({ name: e.target.value })}
+          />
+        </label>
+        <button className="blue" type="submit" disabled={!query}>
+          <Search size={16} /> Search Google
+        </button>
+      </form>
+      {id ? (
+        <p className="chip mint">
+          <MapPin size={16} />
+          <span className="grow">Exact place on Google Maps</span>
+          <button
+            aria-label="Remove the Google Maps place"
+            onClick={() => {
+              change({ placeId: undefined });
+              show(false);
+            }}
+          >
+            <X size={16} />
+          </button>
         </p>
+      ) : (
+        !asked && (
+          <p>
+            Saved as typed. Search Google to open the exact place in Google
+            Maps; your words go to Google only when you search.
+          </p>
+        )
       )}
-      {active && choose && (
-        <SearchForm
-          query={query}
-          type={type}
-          search={(q) => ask(q === asked ? q + " " : q)}
-        />
+      {id && !card && !asked && (
+        <button onClick={() => show(true)}>Show Google listing</button>
       )}
-      {active && <p role="status">{msg}</p>}
-      <div ref={results} />
-      <div ref={card} />
+      {(asked || card) && msg && <p role="status">{msg}</p>}
+      {asked && (
+        <>
+          <Results
+            query={asked.trim()}
+            say={say}
+            fail={fail}
+            pick={(placeId) => {
+              change({ placeId });
+              ask("");
+              show(true);
+              say("Name it the way your group says it.");
+            }}
+          />
+          <button onClick={() => ask("")}>Keep as typed</button>
+        </>
+      )}
+      {id && card && <Details id={id} say={say} fail={fail} />}
     </div>
   );
 }
 
-function SearchForm({
-  query,
-  type,
-  search,
-  disabled,
-}: {
-  query: string;
-  type: (q: string) => void;
-  search: (q: string) => void;
-  disabled?: boolean;
-}) {
+/** A saved stop's Google card, on request (each card is a billed request). */
+export function PlaceLookup({ id }: { id: string }) {
+  const [active, set] = useState(false);
+  const { msg, say, fail } = useGoogleStatus(active);
   return (
-    <form
-      className="placeSearch"
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (query.trim()) search(query.trim());
-      }}
-    >
-      <input
-        aria-label="Search Google Places"
-        placeholder="Place name or address"
-        value={query}
-        maxLength={120}
-        enterKeyHint="search"
-        disabled={disabled}
-        onChange={(e) => type(e.target.value)}
-      />
-      <button
-        className="primary"
-        type="submit"
-        disabled={disabled || !query.trim()}
-      >
-        <Search size={16} /> Search
+    <div className="lookup">
+      <button className="blue" onClick={() => set(!active)}>
+        {active ? "Hide Google listing" : "Show Google listing"}
       </button>
-    </form>
+      {active && msg && <p role="status">{msg}</p>}
+      {active && <Details id={id} say={say} fail={fail} />}
+    </div>
   );
 }
 
-/** Catalogue states for the lookup. Static: nothing here calls Google. */
+/** Catalogue states for the place field. Static: nothing here calls Google. */
 export function PlaceLookupSamples() {
-  const [query, type] = useState("Grand Indonesia");
+  const [name, type] = useState("grand indonesia");
   const states = [
-    ["Loading", "Asking Google…"],
-    ["Empty", "Nothing found for “Kopi Kenangan Sabang”."],
+    ["Searching", "Asking Google…"],
+    ["Results", "Pick the right place, or keep it as typed."],
+    [
+      "Empty",
+      "Nothing on Google for “kopi kenangan sabang”. Keep it as typed or try other words.",
+    ],
     ["Failure", reasons.API_KEY_HTTP_REFERRER_BLOCKED],
     [
       "Not configured",
@@ -320,14 +363,35 @@ export function PlaceLookupSamples() {
   ];
   return (
     <div className="lookup">
-      <h2>Place lookup</h2>
-      <SearchForm query={query} type={type} search={() => {}} />
-      <SearchForm
-        query="Jalan Haji Agus Salim, Kebon Sirih, Menteng, Central Jakarta City, Jakarta"
-        type={() => {}}
-        search={() => {}}
-        disabled
-      />
+      <h2>Place field</h2>
+      <form className="placeSearch" onSubmit={(e) => e.preventDefault()}>
+        <label className="grow">
+          Place
+          <input value={name} onChange={(e) => type(e.target.value)} />
+        </label>
+        <button className="blue" type="submit" disabled={!name.trim()}>
+          <Search size={16} /> Search Google
+        </button>
+      </form>
+      <p className="chip mint">
+        <MapPin size={16} />
+        <span className="grow">Exact place on Google Maps</span>
+        <button aria-label="Remove the Google Maps place">
+          <X size={16} />
+        </button>
+      </p>
+      <form className="placeSearch" onSubmit={(e) => e.preventDefault()}>
+        <label className="grow">
+          Place · long text
+          <input
+            readOnly
+            value="Jalan Haji Agus Salim, Kebon Sirih, Menteng, Central Jakarta City"
+          />
+        </label>
+        <button className="blue" type="submit" disabled>
+          <Search size={16} /> Search Google
+        </button>
+      </form>
       {states.map(([label, text]) => (
         <p key={label}>
           <b>{label}</b> · {text}
