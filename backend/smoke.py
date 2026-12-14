@@ -189,7 +189,7 @@ def test(root):
         m.get_by_label("Place", exact=True).fill("Late coffee")
         m.get_by_label("Time in Jakarta").fill("22:30")
         m.get_by_label("Reason for change").fill("Coffee after dinner")
-        click(m, "Share suggestion")
+        click(m, "Suggest to group")
         m.get_by_text("Open alternative").wait_for()
         item = read(a)["proposals"][0]
         assert read(a)["days"][0]["version"] == 1
@@ -197,7 +197,7 @@ def test(root):
         click(a, "Itinerary")
         click(a, "Compare")
         assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        click(a, "Save day")
+        click(a, "Add to itinerary")
         a.get_by_text("Day saved to the group itinerary.").wait_for()
         assert read(m)["days"][0]["version"] == 2
         assert read(m, "ideas")[0]["decision"].startswith("Applied")
@@ -222,12 +222,151 @@ def test(root):
         click(a, "Itinerary")
         click(a, "History")
         click(a, "Review undo")
-        click(a, "Save day")
+        click(a, "Add to itinerary")
         a.get_by_text("Day saved to the group itinerary.").wait_for()
         versions = read(a, "history/0")
         assert versions[0]["version"] == 4 and versions[0]["stops"] == item["stops"]
         assert versions[1]["author"] == "B"
         assert post(a, "plan", change(original[1:], 4, confirm=True)).ok
+        # Temporary signing key and mocked push transport, never contact a provider.
+        import base64
+        from unittest.mock import patch
+        import requests
+        from cryptography.hazmat.primitives import serialization as fmt
+        from cryptography.hazmat.primitives.asymmetric import ec
+
+        key = ec.generate_private_key(ec.SECP256R1())
+        (root / "push.pem").write_bytes(
+            key.private_bytes(
+                fmt.Encoding.PEM, fmt.PrivateFormat.PKCS8, fmt.NoEncryption()
+            )
+        )
+
+        def enc(b):
+            return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+        clientkey = ec.generate_private_key(ec.SECP256R1())
+        sub = dict(
+            endpoint="https://web.push.apple.com/example",
+            keys=dict(
+                auth=enc(os.urandom(16)),
+                p256dh=enc(
+                    clientkey.public_key().public_bytes(
+                        fmt.Encoding.X962, fmt.PublicFormat.UncompressedPoint
+                    )
+                ),
+            ),
+        )
+        assert (
+            post(m, "push", {**sub, "endpoint": "https://example.org/no"}).status == 422
+        )
+        assert post(m, "push", sub).ok
+        assert read(m, "activity")["enabled"]
+        assert laptop.request.get(url + "/api/activity").status == 401
+        assert laptop.request.get(url + "/api/maps").status == 401
+        assert read(a, "maps") == {"key": ""}
+        assert {
+            "Commented",
+            "Voted",
+            "Shared an idea",
+            "Suggested a change",
+            "Updated day 1",
+        } <= {e["kind"] for e in read(a, "activity")["events"]}
+        a.reload()
+        click(a, "Itinerary")
+        a.get_by_text("BNI City station", exact=True).first.click()
+        click(a, "Concern · 0")
+        a.get_by_text("Concern · 1", exact=True).wait_for()
+        click(a, "Close")
+        assert read(m)["days"][0]["opinions"]["seed-0-1"] == dict(mine=0, yes=0, no=1)
+        resp = requests.Response()
+        resp.status_code = 201
+        with patch.object(requests.Session, "post", return_value=resp) as send:
+            api.deliver()
+            assert send.call_count == 1
+            assert send.call_args.kwargs["allow_redirects"] is False
+            assert requests.structures.CaseInsensitiveDict(
+                send.call_args.kwargs["headers"]
+            )["authorization"].startswith("vapid ")
+        reaction = dict(day=0, version=5, stop="seed-0-1", value=1)
+        assert post(m, "reaction", reaction).ok
+        assert post(m, "reaction", reaction).ok
+        assert read(a)["days"][0]["opinions"]["seed-0-1"]["yes"] == 1
+        assert post(m, "reaction", dict(reaction, value=0)).ok
+        updated = original[1:]
+        updated[0] = dict(updated[0], placeId="ChIJExamplePlace")
+        assert post(a, "plan", change(updated, 5)).ok
+        assert read(a)["days"][0]["opinions"] == {}
+        assert post(m, "reaction", reaction).status == 409
+        a.locator(".bell").click()
+        a.get_by_text("Trip activity").wait_for()
+        a.get_by_text("Raised a concern").wait_for()
+        assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert post(m, "logout", {}).ok
+        with api.db() as db:
+            assert db.execute("select count(*) from subscriptions").fetchone()[0] == 0
+        # Simulate a changed release while the old app and worker are running.
+        assert a.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)")
+        assert a.evaluate("caches.keys()") == []
+        click(a, "Check for updates")
+        a.get_by_text("You're up to date.").wait_for()
+        a.route(
+            "**/preview/?check=*",
+            lambda r: r.fulfill(
+                content_type="text/html",
+                body='<script type="module" src="./assets/new.js"></script>',
+            ),
+        )
+        click(a, "Check for updates")
+        a.get_by_text("Update now").wait_for()
+        a.once("dialog", lambda d: d.dismiss())
+        click(a, "Update now")
+        a.get_by_text("Trip activity").wait_for()
+        a.unroute("**/preview/?check=*")
+        a.once("dialog", lambda d: d.accept())
+        click(a, "Update now")
+        a.wait_for_url("**/preview/?v=*")
+        a.get_by_text("Day by day").wait_for()
+        assert read(a, "me")["role"] == "owner"
+        # The opted-in widget is mocked locally. No API key or billable request.
+        a.route("**/api/maps", lambda route: route.fulfill(json={"key": "test-only"}))
+        a.route(
+            "https://maps.googleapis.com/**",
+            lambda route: route.fulfill(
+                content_type="application/javascript",
+                body="""
+        google.maps.importLibrary=async()=>({
+          PlaceAutocompleteElement: class {constructor(){const b=document.createElement("button");b.innerText="Mock result";b.onclick=()=>b.dispatchEvent(Object.assign(new Event("gmp-select"),{placePrediction:{placeId:"ChIJLocalExample"}}));return b}},
+          PlaceDetailsElement: class {constructor(){return document.createElement("gmp-place-details")}}
+        });
+        google.maps.__ib__();
+        """,
+            ),
+        )
+        click(a, "Itinerary")
+        click(a, "Edit day")
+        click(a, "Add stop")
+        click(a, "Find on Google Places")
+        click(a, "Mock result")
+        a.get_by_text("Unlink place").wait_for()
+        assert (
+            a.locator("gmp-place-details-place-request").get_attribute("place")
+            == "ChIJLocalExample"
+        )
+        click(a, "Unlink place")
+        click(a, "Discard draft")
+        a.route(
+            "**/preview/?stale=1",
+            lambda r: r.fulfill(
+                content_type="text/html",
+                body=Path("site/preview/index.html")
+                .read_text()
+                .replace("./assets/index-", "./assets/retired-"),
+            ),
+        )
+        a.goto(url + "/preview/?stale=1")
+        a.wait_for_url("**/preview/?stale=1&reload=*")
+        a.get_by_text("Day by day").wait_for()
         a.goto(url + "/preview/components/")
         a.get_by_text("Surfaces & actions").wait_for()
         b.close()

@@ -1,5 +1,6 @@
 """Single-trip member service. Never place its state directory in a release."""
 
+import asyncio
 import hashlib, json, os, secrets, sqlite3, sys, time
 from contextlib import contextmanager, asynccontextmanager
 from pathlib import Path
@@ -96,7 +97,17 @@ CREATE TABLE proposals(idea INTEGER PRIMARY KEY REFERENCES ideas, day INTEGER, b
                     (day, json.dumps(stops), now(), "Original itinerary"),
                 )
             c.execute("pragma user_version=3")
-        elif v != 3:
+        if v in (0, 1, 2, 3):
+            c.executescript("""
+BEGIN IMMEDIATE;
+ALTER TABLE members ADD COLUMN seen INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE reactions(day INTEGER,stop TEXT,member TEXT REFERENCES members,value INTEGER,PRIMARY KEY(day,stop,member));
+CREATE TABLE activity(id INTEGER PRIMARY KEY,actor TEXT REFERENCES members,kind TEXT,text TEXT,day INTEGER,idea INTEGER,stamp INTEGER);
+CREATE TABLE subscriptions(endpoint TEXT UNIQUE,session TEXT PRIMARY KEY REFERENCES sessions(hash) ON DELETE CASCADE,info TEXT,pending INTEGER,attempts INTEGER DEFAULT 0,retry INTEGER DEFAULT 0);
+PRAGMA user_version=4;
+COMMIT;
+""")
+        elif v != 4:
             raise RuntimeError("Unsupported database schema")
     c.close()
 
@@ -104,7 +115,12 @@ CREATE TABLE proposals(idea INTEGER PRIMARY KEY REFERENCES ideas, day INTEGER, b
 @asynccontextmanager
 async def startup(app):
     migrate()
-    yield
+    worker = asyncio.create_task(pump()) if (ROOT / "push.pem").exists() else None
+    try:
+        yield
+    finally:
+        if worker:
+            worker.cancel()
 
 
 app = FastAPI(lifespan=startup, docs_url=None, redoc_url=None, openapi_url=None)
@@ -584,7 +600,237 @@ def revoke(request: Request, p: Ref):
     return {}
 
 
+def record(c, uid, kind, text, day=None, idea=None):
+    event = c.execute(
+        "insert into activity(actor,kind,text,day,idea,stamp) values(?,?,?,?,?,?)",
+        (uid, kind, text, day, idea, now()),
+    ).lastrowid
+    c.execute(
+        """update subscriptions set pending=?,attempts=0 where session in
+        (select hash from sessions where member!=? and expires>?)""",
+        (event, uid, now()),
+    )
+
+
+def vapid_key():
+    from cryptography.hazmat.primitives import serialization as fmt
+    import base64
+
+    path = ROOT / "push.pem"
+    if not path.exists():
+        return None
+    pub = fmt.load_pem_private_key(path.read_bytes(), None).public_key()
+    return (
+        base64.urlsafe_b64encode(
+            pub.public_bytes(fmt.Encoding.X962, fmt.PublicFormat.UncompressedPoint)
+        )
+        .decode()
+        .rstrip("=")
+    )
+
+
+@app.get("/api/activity")
+def activity(request: Request):
+    with db() as c:
+        u = member(c, request)
+        events = [
+            dict(
+                id=r["id"],
+                author=json.loads(r["profile"])["name"],
+                mine=r["actor"] == u["id"],
+                kind=r["kind"],
+                text=r["text"],
+                day=r["day"],
+                idea=r["idea"],
+                stamp=r["stamp"],
+            )
+            for r in c.execute(
+                "select a.*,m.profile from activity a join members m on m.id=a.actor order by a.id desc limit 60"
+            )
+        ]
+        return dict(
+            events=events,
+            publicKey=vapid_key(),
+            enabled=bool(
+                c.execute(
+                    "select 1 from subscriptions where session=?",
+                    (digest(request.cookies[COOKIE]),),
+                ).fetchone()
+            ),
+            seen=u["seen"],
+        )
+
+
+@app.post("/api/activity/read")
+def read_events(request: Request):
+    with db() as c:
+        u = member(c, request)
+        c.execute(
+            "update members set seen=coalesce((select max(id) from activity),0) where id=?",
+            (u["id"],),
+        )
+    return {}
+
+
+class PushKeys(Input):
+    auth: str = Field(pattern=r"^[A-Za-z0-9_-]{22}$")
+    p256dh: str = Field(pattern=r"^[A-Za-z0-9_-]{87}$")
+
+
+class Subscription(Input):
+    endpoint: str = Field(
+        max_length=2048,
+        pattern=r"^https://(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/[a-zA-Z0-9._~:/?&=%+-]+$",
+    )
+    keys: PushKeys
+
+
+@app.post("/api/push")
+def subscribe(p: Subscription, request: Request):
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    with db() as c:
+        member(c, request)
+        require(vapid_key(), 503, "Push unavailable.")
+        try:
+            ec.EllipticCurvePublicKey.from_encoded_point(
+                ec.SECP256R1(), wa.base64url_to_bytes(p.keys.p256dh)
+            )
+        except ValueError:
+            raise HTTPException(422, "Invalid subscription.")
+        c.execute(
+            "insert or replace into subscriptions(endpoint,session,info) values(?,?,?)",
+            (p.endpoint, digest(request.cookies[COOKIE]), p.model_dump_json()),
+        )
+    return {}
+
+
+@app.post("/api/push/off")
+def unsubscribe(request: Request):
+    with db() as c:
+        member(c, request)
+        c.execute(
+            "delete from subscriptions where session=?",
+            (digest(request.cookies[COOKIE]),),
+        )
+    return {}
+
+
+def deliver():
+    import requests
+    from pywebpush import webpush, WebPushException
+
+    class Direct(requests.Session):
+        def post(self, *args, **kwargs):
+            kwargs["allow_redirects"] = False
+            return super().post(*args, **kwargs)
+
+    with db() as c:
+        rows = c.execute(
+            """select s.* from subscriptions s join sessions t on t.hash=s.session
+         where pending is not null and attempts<3 and retry<=? and t.expires>? limit 12""",
+            (now(), now()),
+        ).fetchall()
+    for row in rows:
+        outcome = 0
+        try:
+            with Direct() as client:
+                res = webpush(
+                    subscription_info=json.loads(row["info"]),
+                    data="update",
+                    vapid_private_key=str(ROOT / "push.pem"),
+                    vapid_claims={"sub": "https://" + RP},
+                    ttl=600,
+                    timeout=5,
+                    requests_session=client,
+                )
+                outcome = res.status_code
+        except WebPushException as exc:
+            outcome = getattr(exc.response, "status_code", 0)
+        except Exception:
+            pass
+        with db() as c:
+            args = (row["session"], row["pending"])
+            if outcome in (404, 410):
+                c.execute(
+                    "delete from subscriptions where session=? and pending=?", args
+                )
+            elif 200 <= outcome < 300:
+                c.execute(
+                    "update subscriptions set pending=NULL,retry=? where session=? and pending=?",
+                    (now() + 30, *args),
+                )
+            else:
+                c.execute(
+                    "update subscriptions set attempts=attempts+1,retry=? where session=? and pending=?",
+                    (now() + 60, *args),
+                )
+
+
+async def pump():
+    while True:
+        await asyncio.sleep(5)
+        try:
+            await asyncio.to_thread(deliver)
+        except Exception:
+            print("Push delivery deferred", file=sys.stderr)
+
+
+@app.get("/api/maps")
+def maps_key(request: Request):
+    with db() as c:
+        member(c, request)
+    path = ROOT / "maps-browser-key"
+    return {"key": path.read_text().strip() if path.exists() else ""}
+
+
+class Reaction(Input):
+    day: int = Field(ge=0, le=3)
+    version: int
+    stop: str
+    value: int = Field(ge=-1, le=1)
+
+
+@app.post("/api/reaction")
+def react(p: Reaction, request: Request):
+    with db() as c:
+        uid = member(c, request)["id"]
+        r = latest(c, p.day)
+        require(r["version"] == p.version, 409, "Day changed. Reopen the stop.")
+        s = next((x for x in json.loads(r["stops"]) if x["id"] == p.stop), None)
+        require(s, 404)
+        key = (p.day, p.stop, uid)
+        previous = c.execute(
+            "select value from reactions where day=? and stop=? and member=?", key
+        ).fetchone()
+        if (previous[0] if previous else 0) != p.value:
+            c.execute("delete from reactions where day=? and stop=? and member=?", key)
+            if p.value:
+                c.execute("insert into reactions values(?,?,?,?)", (*key, p.value))
+            record(
+                c,
+                uid,
+                {-1: "Raised a concern", 1: "Supported a stop", 0: "Withdrew a vote"}[
+                    p.value
+                ],
+                s["name"],
+                day=p.day,
+            )
+    return {}
+
+
+def opinions(c, day, uid):
+    result = {}
+    for r in c.execute("select * from reactions where day=?", (day,)):
+        counts = result.setdefault(r["stop"], dict(yes=0, no=0, mine=0))
+        counts["yes" if r["value"] == 1 else "no"] += 1
+        if r["member"] == uid:
+            counts["mine"] = r["value"]
+    return result
+
+
 class Stop(Input):
+    placeId: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{8,255}$")
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")
     name: str = Field(min_length=1, max_length=100)
     time: str = Field(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
@@ -678,7 +924,10 @@ def shared(request: Request):
             )
         ]
         return dict(
-            days=[snapshot(latest(c, i)) for i in range(4)],
+            days=[
+                dict(**snapshot(latest(c, i)), opinions=opinions(c, i, u["id"]))
+                for i in range(4)
+            ],
             edit=can_edit(c, u),
             people=people,
             proposals=proposals,
@@ -717,7 +966,7 @@ def change(p: Change, request: Request):
             "The day changed. Compare the latest plan before saving.",
         )
         old = json.loads(r["stops"])
-        rows = [s.model_dump() for s in p.stops]
+        rows = [s.model_dump(exclude_none=True) for s in p.stops]
         require(len({s.id for s in p.stops}) == len(rows), 422, "Duplicate stop.")
         require(rows != old, 422, "Make a change first.")
         data = json.dumps(rows)
@@ -732,6 +981,7 @@ def change(p: Change, request: Request):
                 "insert into proposals values(?,?,?,?,NULL)",
                 (idea, p.day, p.version, data),
             )
+            record(c, u["id"], "Suggested a change", title, p.day, idea)
             return {"idea": idea}
         require(can_edit(c, u), 403, "Editor access required.")
         if p.idea is not None:
@@ -773,6 +1023,12 @@ def change(p: Change, request: Request):
             "insert into revisions values(?,?,?,?,?,?)",
             (p.day, p.version + 1, data, u["id"], now(), p.reason),
         )
+        for stop in old:
+            if stop["id"] not in b or rows[b[stop["id"]]] != stop:
+                c.execute(
+                    "delete from reactions where day=? and stop=?", (p.day, stop["id"])
+                )
+        record(c, u["id"], "Updated day " + str(p.day + 1), p.reason, p.day)
         return {"version": p.version + 1}
 
 
@@ -828,7 +1084,7 @@ def ideas(request: Request):
 def add(request: Request, p: Idea):
     with db() as c:
         uid = member(c, request)["id"]
-        c.execute(
+        inserted = c.execute(
             "insert or ignore into ideas(member,title,details,nonce) values(?,?,?,?)",
             (uid, p.title, p.details, p.nonce),
         )
@@ -836,6 +1092,8 @@ def add(request: Request, p: Idea):
             "select * from ideas where member=? and nonce=?", (uid, p.nonce)
         ).fetchone()
         require((row["title"], row["details"]) == (p.title, p.details), 409)
+        if inserted.rowcount:
+            record(c, uid, "Shared an idea", p.title, idea=row["id"])
         return {"id": row["id"]}
 
 
@@ -847,6 +1105,13 @@ def comment(request: Request, i: int, p: Comment):
         c.execute(
             "insert into comments(member,idea,body) values(?,?,?)", (uid, i, p.body)
         )
+        record(
+            c,
+            uid,
+            "Commented",
+            c.execute("select title from ideas where id=?", (i,)).fetchone()[0],
+            idea=i,
+        )
     return {}
 
 
@@ -855,12 +1120,20 @@ def vote(request: Request, i: int, p: Vote):
     with db() as c:
         uid = member(c, request)["id"]
         require(c.execute("select 1 from ideas where id=?", (i,)).fetchone(), 404)
-        c.execute(
+        changed = c.execute(
             "insert or ignore into votes values(?,?)"
             if p.yes
             else "delete from votes where member=? and idea=?",
             (uid, i),
         )
+        if changed.rowcount:
+            record(
+                c,
+                uid,
+                "Voted" if p.yes else "Withdrew a vote",
+                c.execute("select title from ideas where id=?", (i,)).fetchone()[0],
+                idea=i,
+            )
     return {}
 
 

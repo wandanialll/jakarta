@@ -1,3 +1,5 @@
+import { PlaceLookup } from "./place";
+import type { Counts } from "./stopVote";
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowUp,
@@ -9,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "./members";
 export type Entry = {
+  placeId?: string;
   id: string;
   name: string;
   time: string;
@@ -17,6 +20,7 @@ export type Entry = {
   fixed: boolean;
 };
 type Snapshot = {
+  opinions?: Record<string, Counts>;
   stops: Entry[];
   version: number;
   reason: string;
@@ -105,6 +109,7 @@ export function Editors({ shared }: { shared: Shared }) {
 function same(a: Entry, b: Entry) {
   return (
     a.name === b.name &&
+    a.placeId === b.placeId &&
     a.time === b.time &&
     a.notes === b.notes &&
     a.transport === b.transport &&
@@ -144,7 +149,11 @@ function compare(old: Entry[], next: Entry[]) {
         text:
           s.name +
           " · " +
-          [...diff, ...(moved ? ["Reordered"] : [])].join(" · "),
+          [
+            ...diff,
+            ...(s.placeId !== x.placeId ? ["Google Maps link changed"] : []),
+            ...(moved ? ["Reordered"] : []),
+          ].join(" · "),
         locked: s.fixed || x.fixed,
       });
     }
@@ -380,6 +389,10 @@ export function DayEditor({
                         onChange={(e) => patch({ name: e.target.value })}
                       />
                     </label>
+                    <PlaceLookup
+                      id={s.placeId}
+                      choose={(placeId) => patch({ placeId })}
+                    />
                     <label>
                       Time in Jakarta
                       <input
@@ -479,6 +492,10 @@ export function DayEditor({
               onChange={(e) => set({ ...draft, reason: e.target.value })}
             />
           </label>
+          <p>
+            Saving updates the itinerary immediately. Sharing a suggestion opens
+            voting first. Both appear in trip activity.
+          </p>
           <div className="tools">
             {plan.edit && (
               <button
@@ -486,7 +503,11 @@ export function DayEditor({
                 disabled={!valid || conflict || (locked && !owner)}
                 onClick={() => publish(false)}
               >
-                {locked ? "Confirm protected changes" : "Save day"}
+                {locked
+                  ? "Confirm protected changes"
+                  : draft.stops.length > current.stops.length
+                    ? "Add to itinerary"
+                    : "Save day"}
               </button>
             )}
             {!draft.idea && (
@@ -495,7 +516,7 @@ export function DayEditor({
                 disabled={!valid}
                 onClick={() => publish(true)}
               >
-                Share suggestion
+                Suggest to group
               </button>
             )}
             <button

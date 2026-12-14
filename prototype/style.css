@@ -481,3 +481,63 @@ article {
 .planner summary {
   cursor: pointer;
 }
+.bell {
+  position: relative;
+  padding: 0 8px;
+}
+.bell b {
+  position: absolute;
+  background: var(--action);
+  color: var(--on);
+  font-size: 11px;
+  top: 0;
+  right: -3px;
+  border-radius: 16px;
+  padding: 2px 5px;
+}
+.tools button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.lookup {
+  margin: 10px 0;
+  max-width: 100%;
+}
+.lookup p,
+.checkBuild {
+  font-size: 14px;
+}
+.lookup gmp-place-details,
+.lookup gmp-place-autocomplete {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+}
+.checkBuild {
+  margin-top: 24px;
+}
+.updateBar {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  width: min(92%, 540px);
+  border-radius: 20px;
+  box-shadow: 0 6px 22px #173b3233;
+  z-index: 1100;
+  text-align: center;
+}
+.updateBar button {
+  margin-left: 6px;
+}
+@media (max-width: 1000px) {
+  header {
+    gap: 4px;
+  }
+  header button {
+    padding: 0 7px;
+  }
+  header nav button {
+    padding: 0 6px;
+  }
+}
