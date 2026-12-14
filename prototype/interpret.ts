@@ -12,11 +12,15 @@ export function interpret(raw: string) {
       new URLSearchParams(text.slice(text.indexOf("#") + 1)),
     );
     if (data.v !== "1") throw Error();
-  } else
+  } else {
+    const line = text.split("\n")[0];
+    const title = line.replace(/^#+ /, "").trim();
+    // Keep everything if the first line is too long to be a title.
     return {
-      title: text.split("\n")[0].replace(/^#+ /, "").slice(0, 80),
-      details: text,
+      title: title.slice(0, 120),
+      details: title.length > 120 ? text : text.slice(line.length).trim(),
     };
+  }
   if (
     typeof data.title !== "string" ||
     !data.title.trim() ||

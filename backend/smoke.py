@@ -97,9 +97,21 @@ def test(root):
         assert m.get_by_label("General constraints").input_value() == ""
         click(a, "Ideas")
         click(a, "Add idea")
-        a.get_by_label("Title").fill("Coffee")
-        click(a, "Confirm idea")
-        a.get_by_text("Coffee", exact=True).wait_for()
+        title = a.get_by_label("What’s the idea?")
+        assert a.get_by_role("button", name="Share with group").is_disabled()
+        # A chatbot's answer pasted into the first field fills both.
+        title.evaluate(
+            """el => {
+              const d = new DataTransfer();
+              d.setData("text", "Coffee\\nNear Monas, about Rp 40.000");
+              el.dispatchEvent(new ClipboardEvent("paste", {clipboardData: d, bubbles: true, cancelable: true}));
+            }"""
+        )
+        assert title.input_value() == "Coffee"
+        assert a.get_by_label("Details").input_value() == "Near Monas, about Rp 40.000"
+        click(a, "Share with group")
+        a.get_by_text("Shared with the group").wait_for()
+        a.get_by_role("heading", name="Coffee", exact=True).wait_for()
         click(m, "Ideas")
         click(m, "Vote · 0")
         m.get_by_text("Voted · 1").wait_for()
