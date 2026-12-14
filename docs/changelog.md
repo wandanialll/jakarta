@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Add passkeys, private profiles, shared ideas and encrypted local snapshots to the Droplet preview | chatgpt/member-access | ChatGPT |
 | 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
 | 2026-12-14 | Add application specifications and an isolated interactive prototype | chatgpt/jakarta-foundation | ChatGPT |
 | 2026-12-14 | Document automatic deployment to jakarta.wandanial.com and HTTPS checks | chatgpt/jakarta-deployment | ChatGPT |

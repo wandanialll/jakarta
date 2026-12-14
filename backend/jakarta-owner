@@ -1,0 +1,3 @@
+#!/bin/sh
+cd /opt/jakarta-api || exit 1
+exec runuser -u jakarta-api -- /opt/jakarta-api/venv/bin/python /opt/jakarta-api/api.py owner

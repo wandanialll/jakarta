@@ -18,6 +18,12 @@ Use OpenFreeMap via MapLibre for production mapping after provider review. Keep 
 
 ## Droplet preview
 
-Open /preview/ for the prototype or /preview/components/ for the catalogue. Both are public and use sample data. Do not enter real personal details. The preview has no shared storage. The noindex tag is advisory.
+Open /preview/ for the prototype or /preview/components/ for the catalogue. Guests use sample data. On the Droplet, signed-in members share ideas, comments and votes. Only their own profile is readable. Expenses and itinerary edits remain temporary. The noindex tag is advisory.
 
 For a preview release, run npm ci and npm run preview:publish from prototype/ on Node 24. Commit site/preview/ with the source changes. Remove superseded hashed assets after confirming neither entry references them. The existing Python publisher includes this directory on both hosts. Relative asset URLs also support the GitHub Pages project prefix. A merge to main publishes the checked-in bundle on the next successful timer run. Revert the source and bundle together to roll back.
+
+## Member deployment
+
+The static timer never installs API code. Deploy reviewed backend files from a pinned revision under /opt/jakarta-api with a Python 3.12 venv using requirements.txt. Install the service and timer units, the console-only jakarta-owner wrapper and a root-only random 32-byte /etc/jakarta-private/snapshot key. Caddy proxies /api/* to loopback port 8765 on the public HTTPS host. Run python backend/smoke.py from the repo with Playwright and Chromium for two isolated passkeys and a snapshot restore.
+
+Schema 1 creates members, keys, invites, challenges, sessions, ideas, comments and votes in /var/lib/jakarta-api/members.sqlite. Unknown versions fail closed. To roll back this first release, disable jakarta-api and jakarta-backup.timer, restore the previous Caddy configuration and preview bundle and retain the private directory. To recover a snapshot, stop the service and preserve the entire original state including WAL. Run CREDENTIALS_DIRECTORY=/etc/jakarta-private venv/bin/python backup.py restore SNAPSHOT NEW_FILE from /opt/jakarta-api as root. Verify SQLite integrity, clear sessions, challenges and invites, then install as members.sqlite owned by jakarta-api mode 0600 in a clean private state directory before restarting. Keep the encryption key safe.
