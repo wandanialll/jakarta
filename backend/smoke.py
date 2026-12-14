@@ -1,0 +1,128 @@
+"""Run from repo root with Python Playwright, Chromium and backend dependencies."""
+
+import os, sqlite3, tempfile, threading, time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import uvicorn
+from fastapi.staticfiles import StaticFiles
+
+
+def test(root):
+    url = "http://localhost:8766"
+    os.environ.update(
+        JAKARTA_ORIGIN=url, JAKARTA_STATE=str(root), CREDENTIALS_DIRECTORY=str(root)
+    )
+    import api, backup
+
+    (root / "snapshot").write_bytes(os.urandom(32))
+    api.app.mount("/", StaticFiles(directory="site", html=True))
+    server = uvicorn.Server(
+        uvicorn.Config(api.app, host="127.0.0.1", port=8766, log_level="warning")
+    )
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    for _ in range(100):
+        if server.started:
+            break
+        time.sleep(0.05)
+    assert server.started
+    with api.db() as db:
+        owner = api.issue(db, "owner")
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(
+            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+        )
+
+        def click(p, text):
+            p.get_by_role("button", name=text, exact=True).first.click()
+
+        def join(name, link, width):
+            p = b.new_page(viewport=dict(width=width, height=850))
+            p.set_default_timeout(4500)
+            d = p.context.new_cdp_session(p)
+            d.send("WebAuthn.enable")
+            d.send(
+                "WebAuthn.addVirtualAuthenticator",
+                {
+                    "options": dict(
+                        protocol="ctap2",
+                        transport="internal",
+                        hasResidentKey=True,
+                        hasUserVerification=True,
+                        isUserVerified=True,
+                        automaticPresenceSimulation=True,
+                    )
+                },
+            )
+            p.goto(link)
+            p.get_by_label("Group display name").fill(name)
+            with p.expect_response("**/api/finish") as r:
+                click(p, "Create passkey")
+            assert r.value.ok, r.value.status
+            p.get_by_text("Day by day").wait_for()
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            click(p, "Profile")
+            return p
+
+        a = join("A", url + "/preview/#invite=" + owner, 390)
+        a.get_by_label("General constraints").fill("Private test")
+        click(a, "Save profile")
+        a.get_by_text("Day by day").wait_for()
+        click(a, "Profile")
+        assert a.get_by_label("General constraints").input_value() == "Private test"
+        click(a, "Create invitation")
+        link = a.get_by_label("Private invitation").input_value()
+        m = join("B", link, 1280)
+
+        def post(p, path, data):
+            return p.request.post(
+                url + "/api/" + path,
+                data=data,
+                headers={
+                    "Origin": url,
+                    "X-Jakarta": "1",
+                    "Content-Type": "application/json",
+                },
+            )
+
+        assert post(m, "invite", {}).status == 403
+        assert post(m, "begin", dict(invite=link.split("=")[1], name="C")).status == 403
+        assert m.get_by_label("General constraints").input_value() == ""
+        click(a, "Ideas")
+        click(a, "Add idea")
+        a.get_by_label("Title").fill("Coffee")
+        click(a, "Confirm idea")
+        a.get_by_text("Coffee", exact=True).wait_for()
+        click(m, "Ideas")
+        click(m, "Vote in favour · 0")
+        m.get_by_text("In favour · 1").wait_for()
+        m.get_by_label("Comment").fill("Yes")
+        click(m, "Post")
+        m.get_by_text("Yes", exact=False).first.wait_for()
+        click(a, "Refresh ideas")
+        a.get_by_text("Vote in favour · 1").wait_for()
+        assert "Private test" not in m.request.get(url + "/api/ideas").text()
+        click(a, "Profile")
+        click(a, "Sign out")
+        a.get_by_text("Day by day").wait_for()
+        assert a.request.get(url + "/api/ideas").status == 401
+        click(a, "Profile")
+        click(a, "Sign in with passkey")
+        a.get_by_text("Day by day").wait_for()
+        assert a.request.get(url + "/api/me").json()["role"] == "owner"
+        a.goto(url + "/preview/components/")
+        a.get_by_text("Surfaces & actions").wait_for()
+        b.close()
+    backup.backup(root)
+    backup.restore(next((root / "backups").glob("*.enc")), root / "check")
+    with sqlite3.connect(root / "check") as c:
+        assert c.execute("select count(*) from members").fetchone() == (2,)
+        assert c.execute("pragma integrity_check").fetchone() == ("ok",)
+    server.should_exit = True
+    thread.join()
+    print("Member smoke passed")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as d:
+        test(Path(d))

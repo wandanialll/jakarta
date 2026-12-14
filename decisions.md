@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Host member API and encrypted daily snapshots on the existing Droplet | Keep private state outside public releases and restrict enrollment to invitations | Owner via ChatGPT |
 | 2026-12-14 | Keep an audit PR for each change and let Codex merge its own tested PRs | Avoid routine manual merges | Owner via ChatGPT |
 | 2026-12-14 | Build a standalone personal workspace with pastel UI, public trip summaries and invited editing | Keep planning usable across chatbots and on iPhone | Owner via ChatGPT |
 | 2026-12-14 | Publish main on the Jakarta Droplet alongside GitHub Pages | Automatic deployment without a personal computer | Owner via ChatGPT |

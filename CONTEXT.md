@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Host member API and encrypted daily snapshots on the existing Droplet | Keep private state outside public releases and restrict enrollment to invitations | Owner via ChatGPT |
 | 2026-12-14 | Keep an audit PR for each change and let Codex merge its own tested PRs | Avoid routine manual merges | Owner via ChatGPT |
 | 2026-12-14 | Build a standalone personal workspace with pastel UI, public trip summaries and invited editing | Keep planning usable across chatbots and on iPhone | Owner via ChatGPT |
 | 2026-12-14 | Publish main on the Jakarta Droplet alongside GitHub Pages | Automatic deployment without a personal computer | Owner via ChatGPT |
@@ -509,6 +510,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Add passkeys, private profiles, shared ideas and encrypted local snapshots to the Droplet preview | chatgpt/member-access | ChatGPT |
 | 2026-12-14 | Package the standalone preview and component catalogue under site/preview/ | #6 | ChatGPT |
 | 2026-12-14 | Add application specifications and an isolated interactive prototype | chatgpt/jakarta-foundation | ChatGPT |
 | 2026-12-14 | Document automatic deployment to jakarta.wandanial.com and HTTPS checks | chatgpt/jakarta-deployment | ChatGPT |
@@ -773,19 +775,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-chatgpt-ai-trial.md -->
-
-# Static AI interoperability trial
-- Assistant: ChatGPT · Date: 2026-12-14
-## Discussed
-- Zero-configuration iOS-first AI contribution links, no LLM backend.
-## Changed
-- Added review page and updated homepage, prompt and documentation on a review branch; trip data unchanged.
-## Open questions
-- Real chatbot and iPhone reliability; shared persistence after validation.
-
----
-
 <!-- file: notes/2026-12-14-chatgpt-deployment.md -->
 
 # Automatic deployment
@@ -821,3 +810,20 @@ Validate contributions on actual iPhones and agree on recovery before adding sha
 The owner requested persistent preview hosting on the existing Droplet. The prototype and catalogue use relative assets so the original itinerary remains at the site root. See ARCHITECTURE.md for release steps.
 
 The owner authorized Codex to merge its own checked pull requests. The PR remains the review and audit record.
+
+---
+
+<!-- file: notes/2026-12-14-chatgpt-member-access.md -->
+
+# Member access
+
+## Discussed
+Keep the pastel preview and deploy on the existing Droplet with private storage and daily backups. Votes remain advisory.
+
+## Changed
+- backend/ adds schema 1, passkey registration and login, private profiles, invitations, group ideas, systemd units and encrypted backup tooling.
+- prototype/ and site/preview/ connect the member flows. Guest changes remain temporary.
+- ARCHITECTURE.md, SECURITY.md, decisions.md, docs/changelog.md, .gitignore and CONTEXT.md cover release boundaries and recovery.
+
+## Open questions
+Plan separate recovery credentials and off-host backups. Shared itinerary editing, trip overrides and spending remain future work.

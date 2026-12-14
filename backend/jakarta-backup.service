@@ -1,0 +1,19 @@
+[Unit]
+Description=Jakarta SQLite snapshot
+After=network.target
+
+[Service]
+User=jakarta-api
+WorkingDirectory=/opt/jakarta-api
+StateDirectory=jakarta-api
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+MemoryMax=160M
+Type=oneshot
+LoadCredential=snapshot:/etc/jakarta-private/snapshot
+ExecStart=/opt/jakarta-api/venv/bin/python /opt/jakarta-api/backup.py

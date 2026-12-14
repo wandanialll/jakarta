@@ -6,3 +6,6 @@ site/llms.txt
 prototype/node_modules/
 prototype/dist/
 prototype/trip.json
+__pycache__/
+*.sqlite*
+.venv/

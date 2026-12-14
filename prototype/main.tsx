@@ -1,3 +1,4 @@
+import { Access, api, invite, type Idea, type Member } from "./members";
 import { interpret } from "./interpret";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -132,10 +133,10 @@ function Area({ day, open }: { day: number; open: (s: Stop) => void }) {
     </>
   );
 }
-function App() {
+function App({ user }: { user: Member | null }) {
   const route = () =>
     location.pathname.endsWith("/components/") ? "Components" : "Home";
-  const [page, setPage] = useState(route),
+  const [page, setPage] = useState(() => (invite ? "Profile" : route())),
     [day, choose] = useState(0),
     [stop, select] = useState<Stop | null>(null);
   const base = new URL("./", document.baseURI);
@@ -153,25 +154,61 @@ function App() {
   const [theme, setTheme] = useState(
     matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light",
   );
-  const [name, setName] = useState("You"),
-    [avatar, setAvatar] = useState("Y"),
-    [limit, setLimit] = useState(600),
-    [diet, setDiet] = useState(""),
-    [needs, setNeeds] = useState("");
+  const [name, setName] = useState(user ? user.name : "You"),
+    [avatar, setAvatar] = useState(user ? user.avatar : "Y"),
+    [limit, setLimit] = useState(user ? (user.limit ?? 0) : 600),
+    [diet, setDiet] = useState(user ? user.diet : ""),
+    [needs, setNeeds] = useState(user ? user.needs : "");
   const [raw, paste] = useState(""),
     [draft, edit] = useState({ title: "", details: "" }),
     [error, warn] = useState("");
-  const [ideas, list] = useState([
-    {
-      title: "Nasi padang after the museum?",
-      details: "Sample idea · Find a lunch spot near Merdeka Square.",
-      vote: false,
-      comments: [] as string[],
-    },
-  ]);
-  const [expenses, spend] = useState([
-    { label: "Airport train · sample", cost: 18 },
-  ]);
+  const [ideas, list] = useState<Idea[]>(
+    user
+      ? []
+      : [
+          {
+            title: "Nasi padang after the museum?",
+            details: "Sample idea · Find a lunch spot near Merdeka Square.",
+            vote: false,
+            comments: [],
+          },
+        ],
+  );
+  const [expenses, spend] = useState(
+    user ? [] : [{ label: "Airport train · sample", cost: 18 }],
+  );
+  const [notice, notify] = useState(""),
+    [busy, working] = useState(false);
+  const nonce = useRef("");
+  const revision = useRef(0);
+  async function refresh() {
+    const rev = ++revision.current;
+    try {
+      const rows = await api("ideas");
+      if (rev === revision.current) {
+        list(rows);
+        notify("");
+      }
+    } catch (e) {
+      notify(String(e));
+    }
+  }
+  useEffect(() => {
+    if (user && (page === "Home" || page === "Ideas")) void refresh();
+  }, [page]);
+  async function save(path: string, data: object, done: () => void) {
+    working(true);
+    notify("");
+    try {
+      await api(path, data);
+      done();
+      if (path.startsWith("ideas/")) await refresh();
+    } catch (e) {
+      notify(String(e));
+    } finally {
+      working(false);
+    }
+  }
   const [alts, branch] = useState<Record<number, Stop[]>>({}),
     [compare, toggle] = useState(false);
   const [plans, plan] = useState(days.map((d) => d.stops));
@@ -272,6 +309,7 @@ function App() {
         </button>
       </header>
       <main>
+        {notice && <p role="alert">{notice}</p>}
         {page === "Home" ? (
           <>
             <section className="hero">
@@ -325,8 +363,14 @@ function App() {
                     <b>My budget</b>
                     <Wallet />
                   </div>
-                  <h2>RM {(limit - total).toFixed(2)} left</h2>
-                  <progress value={Math.min(total, limit)} max={limit} />
+                  {limit > 0 ? (
+                    <>
+                      <h2>RM {(limit - total).toFixed(2)} left</h2>
+                      <progress value={Math.min(total, limit)} max={limit} />
+                    </>
+                  ) : (
+                    <p>No budget set</p>
+                  )}
                   <button onClick={() => go("Wallet")}>
                     View wallet <ArrowRight size={16} />
                   </button>
@@ -336,7 +380,7 @@ function App() {
                     <b>Group ideas</b>
                     <MessagesSquare />
                   </div>
-                  <p>{ideas[0].title}</p>
+                  <p>{ideas[0]?.title ?? "Share the first idea"}</p>
                   <div className="between">
                     <button onClick={() => go("Ideas")}>
                       See all ({ideas.length})
@@ -351,6 +395,12 @@ function App() {
           <>
             <div className="between">
               <h1>{page}</h1>
+              {page === "Ideas" && user && (
+                <>
+                  <p>Votes show support. They never block a decision.</p>
+                  <button onClick={refresh}>Refresh ideas</button>
+                </>
+              )}
               {page === "Ideas" && add}
             </div>
             {(page === "Itinerary" || page === "Explore") && (
@@ -422,23 +472,34 @@ function App() {
                   );
                 }
                 return (
-                  <article key={ideas.length - i}>
-                    <h2>{idea.title}</h2>
+                  <article key={idea.id ?? ideas.length - i}>
+                    <h2 className="wrap">{idea.title}</h2>
+                    {idea.author && <b>{idea.author}</b>}
                     <p className="wrap">{idea.details}</p>
                     <button
                       className="peach"
                       aria-pressed={idea.vote}
-                      onClick={() => patch({ vote: !idea.vote })}
+                      disabled={busy}
+                      onClick={() =>
+                        user
+                          ? save(
+                              "ideas/" + idea.id + "/vote",
+                              { yes: !idea.vote },
+                              () => {},
+                            )
+                          : patch({ vote: !idea.vote })
+                      }
                     >
                       <Heart
                         size={17}
                         fill={idea.vote ? "currentColor" : "none"}
                       />{" "}
-                      {idea.vote ? "In favour · 1" : "Vote in favour · 0"}
+                      {idea.vote ? "In favour" : "Vote in favour"} ·{" "}
+                      {idea.count ?? Number(idea.vote)}
                     </button>
                     {idea.comments.map((c, j) => (
                       <p key={j}>
-                        <b>{name}</b> {c}
+                        <b>{c.author}</b> {c.body}
                       </p>
                     ))}
                     <form
@@ -446,7 +507,19 @@ function App() {
                         e.preventDefault();
                         const f = e.currentTarget,
                           c = String(new FormData(f).get("comment")).trim();
-                        if (c) patch({ comments: [...idea.comments, c] });
+                        if (!c) return;
+                        if (user)
+                          return void save(
+                            "ideas/" + idea.id + "/comment",
+                            { body: c },
+                            () => f.reset(),
+                          );
+                        patch({
+                          comments: [
+                            ...idea.comments,
+                            { author: name, body: c },
+                          ],
+                        });
                         f.reset();
                       }}
                     >
@@ -456,7 +529,7 @@ function App() {
                         required
                         placeholder="Add a comment"
                       />
-                      <button>Post</button>
+                      <button disabled={busy}>Post</button>
                     </form>
                   </article>
                 );
@@ -465,8 +538,10 @@ function App() {
               <article>
                 <h2>Smart Paste</h2>
                 <p>
-                  Type an idea or paste text, a trial link or JSON. Use sample
-                  data only.
+                  Type an idea or paste text, a trial link or JSON.{" "}
+                  {user
+                    ? "Confirmed ideas are shared with members."
+                    : "Use sample data only."}
                 </p>
                 <textarea
                   aria-label="Paste idea"
@@ -515,8 +590,21 @@ function App() {
                 </label>
                 <button
                   className="primary"
-                  disabled={!draft.title.trim()}
+                  disabled={busy || !draft.title.trim()}
                   onClick={() => {
+                    if (user) {
+                      nonce.current ||= crypto.randomUUID();
+                      return void save(
+                        "ideas",
+                        { ...draft, nonce: nonce.current },
+                        () => {
+                          nonce.current = "";
+                          paste("");
+                          edit({ title: "", details: "" });
+                          go("Ideas");
+                        },
+                      );
+                    }
                     list([{ ...draft, vote: false, comments: [] }, ...ideas]);
                     edit({ title: "", details: "" });
                     paste("");
@@ -531,8 +619,8 @@ function App() {
               <article>
                 <h2>RM {total.toFixed(2)} spent</h2>
                 <p>
-                  Personal budget RM {limit} · Trip estimate RM{" "}
-                  {budget.per_person_myr.join("–")} per person
+                  Personal budget {limit ? "RM " + limit : "unset"} · Trip
+                  estimate RM {budget.per_person_myr.join("–")} per person
                 </p>
                 <p>
                   RM 1 ≈ IDR {fx.idr_per_myr} · {fx.as_of}
@@ -584,12 +672,16 @@ function App() {
                 <button onClick={() => go("Profile")}>Edit budget</button>
               </article>
             )}
-            {page === "Profile" && (
+            {page === "Profile" && <Access user={user} />}
+            {page === "Profile" && user && (
               <article>
                 <h2>
                   <UserRound /> {name}
                 </h2>
-                <p>Demo profile · Use fictional information.</p>
+                <p>
+                  Your group sees your name. Budget and preferences are private.
+                  Leave out documents and sensitive details.
+                </p>
                 <label>
                   Name
                   <input
@@ -629,12 +721,25 @@ function App() {
                   />
                 </label>
                 <button
-                  disabled={!limit || !name.trim()}
+                  disabled={busy || !name.trim()}
                   className="primary"
-                  onClick={() => go("Home")}
+                  onClick={() =>
+                    save(
+                      "profile",
+                      {
+                        name,
+                        avatar,
+                        limit: limit || null,
+                        diet,
+                        needs,
+                        version: user.version,
+                      },
+                      () => location.reload(),
+                    )
+                  }
                 >
-                  <Check />
-                  Done
+                  {" "}
+                  <Check /> Save profile
                 </button>
               </article>
             )}
@@ -659,7 +764,11 @@ function App() {
           </>
         )}
         <footer>
-          <span>Prototype · Changes reset on refresh</span>
+          <span>
+            {user
+              ? "Profile and ideas sync · Wallet entries and itinerary edits reset on refresh"
+              : "Guest preview · Changes reset on refresh"}
+          </span>
           <button onClick={() => go("Components")}>
             <Palette size={16} />
             Components
@@ -691,4 +800,7 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+api("me")
+  .catch(() => null)
+  .then((user) => root.render(<App user={user} />));

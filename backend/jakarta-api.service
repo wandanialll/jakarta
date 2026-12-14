@@ -1,0 +1,22 @@
+[Unit]
+Description=Jakarta members
+After=network.target
+
+[Service]
+User=jakarta-api
+WorkingDirectory=/opt/jakarta-api
+StateDirectory=jakarta-api
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+MemoryMax=160M
+ExecStart=/opt/jakarta-api/venv/bin/uvicorn api:app --host 127.0.0.1 --port 8765 --no-access-log
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
