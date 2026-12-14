@@ -65,6 +65,13 @@ const titles = [
   "PIK & departure",
 ];
 const colors = ["mint", "peach", "lilac", "blue"];
+/** Show a stop time on the 24-hour clock ("6:10 pm" → "18:10"). */
+export function hhmm(t: string) {
+  const m = /^(\d{1,2}):(\d{2})\s*([ap])\.?m\.?$/i.exec(t.trim());
+  if (!m) return t;
+  const h = (Number(m[1]) % 12) + (m[3].toLowerCase() === "p" ? 12 : 0);
+  return String(h).padStart(2, "0") + ":" + m[2];
+}
 type Stop = (typeof days)[number]["stops"][number] & {
   id?: string;
   placeId?: string;
@@ -292,7 +299,12 @@ function App({ user }: { user: Member | null }) {
   const tabs = (
     <div className="tabs">
       {dates.map((d, i) => (
-        <button key={d} aria-pressed={i === day} onClick={() => choose(i)}>
+        <button
+          key={d}
+          className={colors[i]}
+          aria-pressed={i === day}
+          onClick={() => choose(i)}
+        >
           {d}
         </button>
       ))}
@@ -303,6 +315,7 @@ function App({ user }: { user: Member | null }) {
       const Icon = icon(s);
       return (
         <button className="row" key={s.time + i} onClick={() => select(s)}>
+          <span className="time">{hhmm(s.time)}</span>
           <span
             className={
               "symbol " +
@@ -317,7 +330,7 @@ function App({ user }: { user: Member | null }) {
               ]
             }
           >
-            <Icon size={20} />
+            <Icon size={15} />
           </span>
           <span className="grow">
             <b>{s.name}</b>
@@ -329,7 +342,6 @@ function App({ user }: { user: Member | null }) {
               </small>
             )}
           </span>
-          <span className="time">{s.time}</span>
           <ChevronRight size={16} />
         </button>
       );
@@ -403,22 +415,20 @@ function App({ user }: { user: Member | null }) {
             <section className="hero">
               <img src={skyline} alt="" />
               <div>
-                <label className="eyebrow">
-                  INDONESIA &nbsp; / &nbsp; 08 – 11 JAN 2027
-                </label>
+                <span className="eyebrow">INDONESIA · 8–11 JAN 2027</span>
                 <h1>Jakarta</h1>
-                <p>4 days &nbsp; · &nbsp; 4 travellers &nbsp; · &nbsp; WIB</p>
+                <p>4 days · 4 people · WIB</p>
                 <button className="primary" onClick={() => go("Itinerary")}>
-                  View itinerary <ArrowRight size={17} />
+                  Itinerary <ArrowRight size={16} />
                 </button>
               </div>
             </section>
             <div className="grid">
               <article>
-                <div className="between">
-                  <h2>Day by day</h2>
+                <div className="between section">
+                  <h2 className="label">Days</h2>
                   <button onClick={() => go("Explore")}>
-                    <MapIcon size={17} />
+                    <MapIcon size={16} />
                     Map
                   </button>
                 </div>
@@ -438,7 +448,7 @@ function App({ user }: { user: Member | null }) {
                     <span className="grow">
                       <b>{t}</b>
                       <small>
-                        {plans[i].length} stops · {plans[i][0].time} start
+                        {plans[i].length} stops · from {hhmm(plans[i][0].time)}
                       </small>
                     </span>
                     <ChevronRight size={18} />
@@ -446,35 +456,50 @@ function App({ user }: { user: Member | null }) {
                 ))}
               </article>
               <div className="stack">
-                <article className="mint">
-                  <div className="between">
-                    <b>My budget</b>
-                    <Wallet />
+                <article>
+                  <div className="between section">
+                    <h2 className="label">Budget</h2>
+                    <button onClick={() => go("Wallet")}>
+                      <Wallet size={16} />
+                      Wallet
+                    </button>
                   </div>
                   {limit > 0 ? (
                     <>
-                      <h2>RM {(limit - total).toFixed(2)} left</h2>
+                      <div className="between">
+                        <b className="money">
+                          RM {(limit - total).toFixed(2)} left
+                        </b>
+                        <small>of RM {limit}</small>
+                      </div>
                       <progress value={Math.min(total, limit)} max={limit} />
                     </>
                   ) : (
-                    <p>No budget set</p>
+                    <small>No budget set</small>
                   )}
-                  <button onClick={() => go("Wallet")}>
-                    View wallet <ArrowRight size={16} />
-                  </button>
                 </article>
-                <article className="lilac">
-                  <div className="between">
-                    <b>Group ideas</b>
-                    <MessagesSquare />
-                  </div>
-                  <p>{ideas[0]?.title ?? "Share the first idea"}</p>
-                  <div className="between">
-                    <button onClick={() => go("Ideas")}>
-                      See all ({ideas.length})
-                    </button>
+                <article>
+                  <div className="between section">
+                    <h2 className="label">Ideas · {ideas.length}</h2>
                     {add}
                   </div>
+                  {ideas.slice(0, 2).map((idea, i) => (
+                    <button
+                      className="row"
+                      key={idea.id ?? i}
+                      onClick={() => go("Ideas")}
+                    >
+                      <span className="symbol lilac">
+                        <MessagesSquare size={15} />
+                      </span>
+                      <span className="grow">
+                        <b>{idea.title}</b>
+                        {idea.author && <small>{idea.author}</small>}
+                      </span>
+                      <ChevronRight size={16} />
+                    </button>
+                  ))}
+                  {!ideas.length && <small>Share the first idea.</small>}
                 </article>
               </div>
             </div>
@@ -907,7 +932,7 @@ function App({ user }: { user: Member | null }) {
         {stop && (
           <>
             <div className="between">
-              <b>{stop.time} WIB</b>
+              <b>{hhmm(stop.time)} WIB</b>
               <button aria-label="Close" onClick={() => dlg.current?.close()}>
                 <X />
               </button>

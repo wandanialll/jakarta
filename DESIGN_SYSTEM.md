@@ -1,15 +1,72 @@
 # Jakarta design system
 
-Use a warm paper canvas, dark green ink and pastel surfaces. Mint marks the active plan, peach marks ideas, blue marks transport and lavender marks shared planning. Always pair colour with text or an icon. Use dark text on pastels and light text on dark actions. Maintain at least 4.5:1 contrast for standard text and 3:1 for large text and controls.
+**Graphite + pastel, lean.** Flat graphite structure carries the interface; pastels and the skyline illustration carry meaning and personality. Agreed with the trip owner on 14 December 2026, replacing the earlier serif, green and pastel-surface style. The prototype stylesheet (`prototype/style.css`) owns the tokens. Review the in-app catalogue (/preview/components/) in both themes before changing them.
 
-Use system sans for controls and a serif display face for trip titles. Space on a 4 px grid, round cards at 20 px and keep touch targets at least 44 px. Respect safe areas, system theme and reduced motion. Use visible focus, labelled controls, native modal focus management and text equivalents for map markers.
+## Principles
 
-The prototype stylesheet owns tokens. Reuse day selectors, stop rows, panels and action buttons. Review the in-app catalogue in both themes before changing tokens. Production components need loading, empty, failure, offline, conflict, disabled and long-text examples. Test at 320 and 390 px, desktop width, increased text size and with VoiceOver. Keep trip imagery customizable without changing semantic colour meanings.
+1. **Lean.** Lists sit directly on the page with hairline dividers. Use a card only for something that must stand out: the Home banner, a wallet balance, a dialog.
+2. **Colour means something.** Neutral greys do the structural work. A pastel always marks a meaning (below) and is paired with words or an icon.
+3. **Few words.** Label, don't explain. One short line of help at most; put detail in the confirmation or a dialog. Prefer "Edit", "Paid", "Itinerary" over sentences.
+4. **One playful surface.** The illustrated peach banner on Home is the brand moment. Don't add more illustrations or gradients elsewhere.
 
-## Patterns added December 2026
+## Tokens
 
-- **Pill:** a 28–36 px rounded label for a status, always icon or words plus colour. Lilac marks an open shared alternative, mint something applied or in your favour; an outlined pill is neutral.
-- **Notice:** a full-width pastel band above a page for its mode, such as the sample wallet. Lilac, because it concerns shared planning.
-- **Wallet money:** mint means money coming to you, peach money you owe, always written out ("You're owed Rp 188.950", "You owe RM 20.00"). Amounts never wrap mid-figure. Settle-up actions say what they record and confirm with the people and amount.
-- **Verified line:** a quiet check-mark line with a Remove button for a linked external record, such as a Google-verified location. No pill or link when the row already has its own action.
-- **Buttons** wrap only between words and keep at least 44 px; secondary actions in tight rows use short labels and put detail in the confirmation.
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--paper` | #faf9f5 | #141413 | Page background (warm off-white) |
+| `--panel` | #ffffff | #1d1d1b | Inputs, outlined buttons, dialogs, the tab bar |
+| `--soft` | #f1efea | #272724 | Segmented-control track, hover, progress track, neutral balance |
+| `--ink` | #18181b | #f2f1ed | Text and icons |
+| `--quiet` | #63625d | #aeada6 | Secondary text, section labels |
+| `--line` | #e7e5df | #2f2e2b | Hairlines and borders |
+| `--field` | #8f8d86 | #6b6a64 | Input borders (3:1 against the page, so fields stay visible) |
+| `--action` / `--on` | #18181b / #fff | #f2f1ed / #141413 | Primary button (graphite) and its text |
+| `--focus` | #2563eb | #7aa7ff | Focus ring and focused field border only |
+| `--plus` / `--minus` | #15803d / #b42318 | #6fd19a / #ff9b8f | Signed money text where a tint isn't used |
+| `--r` / `--r-sm` | 12 px / 8 px | | Cards, buttons, segmented control / fields, tiles, in-row buttons |
+
+### Pastels and their meanings
+
+| Pastel | Means |
+| --- | --- |
+| Mint `--mint` | Friday 8; applied or in your favour; money coming to you |
+| Peach `--peach` | Saturday 9; food; money you owe; the Home banner (with `--sky`) |
+| Lilac `--lilac` | Sunday 10; places to stay; ideas and shared planning; the active tab; mode notices |
+| Blue `--blue` | Monday 11; transport and flights |
+
+A day keeps its pastel everywhere: Home date tile, the selected day in the segmented control. Pastels fill **small** things (tiles, the active tab, a balance card, a status label), never a whole page or list.
+
+## Type
+
+One system sans family (`-apple-system`, Segoe UI, Roboto). No serif.
+
+| Role | Size / weight |
+| --- | --- |
+| Page title (`h1`) | 28 / 700, −0.025em |
+| Banner title | 34–56 / 700 |
+| Section title (`h2`) | 20 / 700 |
+| Section label (`.label`) | 12 / 600, uppercase, 0.06em, `--quiet` |
+| Row title | 15 / 550 |
+| Body | 15 / 400 |
+| Secondary (`small`) | 13 / 400, `--quiet` |
+| Balance figure | 22–30 / 700, tabular numbers |
+
+Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.money`). Signed balances use + and − with words ("You're owed", "You owe").
+
+## Components
+
+- **Buttons.** Primary: graphite fill, 44 px, radius 12. Secondary: outlined on `--panel`. Plain: text only, for section-header links ("Map", "Wallet"). In-row actions (e.g. "Paid") are 36 px with radius 8, still above WCAG 2.2 target size. Buttons wrap only between words.
+- **Section header.** `.between.section` with a `.label` heading and an optional plain link or small primary button on the right.
+- **Row.** 56 px minimum, 8 px vertical padding, hairline above (none above the first). Order: time (44 px, tabular) → 28 px pastel icon tile or 34 × 40 date tile → title and `small` meta → trailing value, action or chevron.
+- **Segmented control** (`.tabs`). `--soft` track, selected item raised on `--panel`, or tinted with the day's pastel.
+- **Bottom tab bar** (phones). `--panel` with a hairline; the active item gets a lilac pill behind its icon.
+- **Fields.** Label above (13 / 600), 44 px input on `--panel`, 1 px `--field` border, radius 8, `--focus` border when focused.
+- **Balance card** (`.balance`). Mint when owed, peach when you owe, `--soft` when settled. Small label, large signed figure.
+- **Notice** (`.notice`). One short lilac line above a page for its mode, such as "Sample wallet · resets on refresh".
+- **Status label** (`.pill`). 6 px radius, icon or words plus colour: lilac open alternative, mint applied, outlined neutral.
+- **Verified line.** A quiet check-mark line with a Remove button for a linked external record, such as a Google-verified location.
+- **Dialog.** `--panel`, radius 16, 20 px padding.
+
+## Accessibility and quality bar
+
+Pair colour with text or an icon. At least 4.5:1 for text and 3:1 for controls; dark text on pastels. Touch targets 44 px (36 px for in-row secondary actions). Visible focus ring, labelled controls, native dialog focus, text equivalents for map markers. Respect safe areas, system theme and reduced motion. Test at 320 and 390 px, desktop width, increased text size and VoiceOver. Production components need loading, empty, failure, offline, conflict, disabled and long-text examples in the catalogue.

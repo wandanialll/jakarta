@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | New design system "Graphite + pastel, lean": flat graphite structure (one sans font, 12 px radius, hairline lists, graphite primary buttons), pastels kept as meaningful accents (day colours, stop types, balances, active tab) and the illustrated Home banner kept; fewer words and 24-hour times | The old look felt toy-like and wordy, but the owner liked the pastels and the illustration; chosen from mockups A–F | Owner via Claude Code |
 | 2026-12-14 | Wallet contract agreed as proposed: anyone in an expense can record it; only the recorder edits or voids; rupiah entries prefill the trip rate, editable, snapshotted; personal totals in ringgit; money-changer exchanges optional, personal, not spending; settle-up computed over the group and shown per person | Simple for four friends, private by default, correct balances | Owner via Claude Code |
 | 2026-12-14 | An idea's author or the trip owner can delete it; its comments, votes and proposal go, itinerary days and history stay, activity lines remain | Owner wants a way to remove ideas without touching the plan or needing a migration | Owner via Claude Code |
 | 2026-12-14 | Google search in the editor is for finding and verifying a location; the stop's card and Google Maps button are enough in the itinerary. The editor shows "Location verified on Google" with Remove instead of a Maps link chip | The chip duplicated the Maps button and its wording confused | Owner via Claude Code |
@@ -522,6 +523,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Design system "Graphite + pastel, lean": new tokens (light and dark), sans-only type, flat buttons and fields, unboxed hairline lists, segmented day control in day colours, lilac active tab, 24-hour times, Home sections (Days, Budget, Ideas), wallet balance cards and shorter copy; DESIGN_SYSTEM.md rewritten. Fixes during the work: the `font: … inherit` shorthand is invalid and dropped button weights; field borders raised to 3:1 contrast | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet page: your position per currency, settle-up with Mark paid, add expense (equal, just me, custom; editable rupiah rate), entries with void; shared once the API is deployed, labelled sample until then; browser mirror of the ledger with parity tests; design system patterns | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet API: schema 5 (wallet_entries, wallet_submissions), GET and POST /api/wallet on the reference ledger, health feature `wallet`, upgrade test from schema 4 | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet contract draft and tested reference ledger (integer minor units, stable remainders, rate snapshots, idempotent submissions, revisions, voids, participant-only reads, group settle-up filtered per viewer) | claude/intelligent-faraday-04z8xy | Claude Code |
