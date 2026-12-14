@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Drop the Google strips from itinerary rows; Google details stay one tap away in each stop (Show Google listing) | The free tier is 1,000 requests a month and row strips reload on every view, so they would use it up before the trip | Owner via Claude Code |
 | 2026-12-14 | Show a compact Google strip (photo, rating, open now) under each Google-picked stop in the itinerary; the traveller's name stays the title | Owner wants a preview in the itinerary; loading near the screen keeps billed requests low | Owner via Claude Code |
 | 2026-12-14 | One place field: typed words are the stop name, Search Google links only the place ID ("Exact place on Google Maps"); no Google name in the itinerary list; no linked marker on rows | Two inputs for one thing was clunky, Google's text can't be stored, and "linked" meant nothing to travellers | Owner via Claude Code |
 | 2026-12-14 | Claude Code merges its own tested PRs like Codex; PRs are an audit trail | Avoid waiting on the owner for routine merges | Owner via Claude Code |
@@ -517,6 +518,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Remove the itinerary row previews added in #16 (source and bundle reverted together) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Compact Google preview under linked stops in the itinerary, loaded near the screen, members only | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Merge the stop name and Google search into one place field; remove "Maps linked" from stop rows; Google card in the stop sheet only on request | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Claude Code may merge its own tested PRs | #13 | Claude Code |
@@ -852,3 +854,7 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 - Rows are wrapped in .stopItem so Google's content sits outside the row button. Full-width under 480 px, aligned to the text column above.
 - Smoke: saves a Google-linked stop through the editor and checks the row strip, the absence of Google's name and no horizontal overflow. Real compact card not seen yet: check on the iPhone.
 - Billing (approx, not verified): each strip is one Place Details UI Kit request per view. Fine for four travellers; set a daily quota on the Jakarta key.
+
+## Follow-up: previews removed
+- Owner: the relevant Google free tier is 1,000 requests a month. Row strips reload on every itinerary view (~100 a day for four people), so they were removed by reverting #16's code and bundle. The decision and changelog rows from #16 stay, with a new row recording the reversal.
+- Google content now loads only on Show Google listing (stop sheet and editor) and on Search Google. Suggested owner action: a daily quota of about 30 on the Jakarta key as a hard cap.

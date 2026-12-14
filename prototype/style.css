@@ -205,21 +205,8 @@ footer {
   font: inherit;
   justify-content: flex-start;
 }
-.row:last-child,
-.stopItem:last-child,
-.stopItem .row {
+.row:last-child {
   border: 0;
-}
-.stopItem {
-  border-bottom: 1px solid var(--line);
-}
-.placePreview:not(:empty) {
-  margin: 0 0 14px 66px;
-}
-@media (max-width: 480px) {
-  .placePreview:not(:empty) {
-    margin-left: 0;
-  }
 }
 .row:hover {
   background: color-mix(in srgb, var(--ink) 4%, transparent);
@@ -520,8 +507,7 @@ article {
   font-size: 14px;
 }
 .lookup gmp-place-details,
-.lookup gmp-place-search,
-.placePreview gmp-place-details-compact {
+.lookup gmp-place-search {
   display: block;
   width: 100%;
   margin: 12px auto;

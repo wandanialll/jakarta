@@ -27,3 +27,7 @@ npm run preview:publish and python backend/smoke.py passed (Chromium 1243 headle
 - Rows are wrapped in .stopItem so Google's content sits outside the row button. Full-width under 480 px, aligned to the text column above.
 - Smoke: saves a Google-linked stop through the editor and checks the row strip, the absence of Google's name and no horizontal overflow. Real compact card not seen yet: check on the iPhone.
 - Billing (approx, not verified): each strip is one Place Details UI Kit request per view. Fine for four travellers; set a daily quota on the Jakarta key.
+
+## Follow-up: previews removed
+- Owner: the relevant Google free tier is 1,000 requests a month. Row strips reload on every itinerary view (~100 a day for four people), so they were removed by reverting #16's code and bundle. The decision and changelog rows from #16 stay, with a new row recording the reversal.
+- Google content now loads only on Show Google listing (stop sheet and editor) and on Search Google. Suggested owner action: a daily quota of about 30 on the Jakarta key as a hard cap.

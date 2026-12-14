@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Drop the Google strips from itinerary rows; Google details stay one tap away in each stop (Show Google listing) | The free tier is 1,000 requests a month and row strips reload on every view, so they would use it up before the trip | Owner via Claude Code |
 | 2026-12-14 | Show a compact Google strip (photo, rating, open now) under each Google-picked stop in the itinerary; the traveller's name stays the title | Owner wants a preview in the itinerary; loading near the screen keeps billed requests low | Owner via Claude Code |
 | 2026-12-14 | One place field: typed words are the stop name, Search Google links only the place ID ("Exact place on Google Maps"); no Google name in the itinerary list; no linked marker on rows | Two inputs for one thing was clunky, Google's text can't be stored, and "linked" meant nothing to travellers | Owner via Claude Code |
 | 2026-12-14 | Claude Code merges its own tested PRs like Codex; PRs are an audit trail | Avoid waiting on the owner for routine merges | Owner via Claude Code |
