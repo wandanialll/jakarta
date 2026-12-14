@@ -229,6 +229,37 @@ def test(root):
         assert versions[0]["version"] == 4 and versions[0]["stops"] == item["stops"]
         assert versions[1]["author"] == "B"
         assert post(a, "plan", change(original[1:], 4, confirm=True)).ok
+        # Deleting ideas: the author or the owner; itinerary history stays.
+        assert "idea-delete" in read(a, "health")["features"]
+        coffee = next(i for i in read(a, "ideas") if i["title"] == "Coffee")
+        assert coffee["mine"] and not next(
+            i for i in read(m, "ideas") if i["id"] == coffee["id"]
+        )["mine"]
+        assert post(m, f"ideas/{coffee['id']}/delete", {}).status == 403
+        own = post(m, "ideas", dict(title="Delete me", details="", nonce="delete-me-1"))
+        own = own.json()["id"]
+        assert post(m, f"ideas/{own}/delete", {}).ok
+        assert post(m, f"ideas/{own}/delete", {}).status == 404
+        assert post(m, f"ideas/{coffee['id']}/comment", {"body": "x"}).ok
+        days_before = read(a)["days"]
+        history_before = read(a, "history/0")
+        assert post(a, f"ideas/{item['idea']}/delete", {}).ok
+        assert item["idea"] not in [i["id"] for i in read(m, "ideas")]
+        assert read(a)["days"] == days_before
+        assert read(a, "history/0") == history_before
+        assert laptop.request.post(
+            url + f"/api/ideas/{coffee['id']}/delete",
+            data={},
+            headers={"Origin": url, "X-Jakarta": "1", "Content-Type": "application/json"},
+        ).status == 401
+        a.reload()
+        click(a, "Ideas")
+        a.once("dialog", lambda d: d.accept())
+        a.get_by_role("button", name="Delete Coffee", exact=True).click()
+        a.get_by_role("heading", name="Coffee", exact=True).wait_for(state="detached")
+        assert "Deleted an idea" in {e["kind"] for e in read(m, "activity")["events"]}
+        # Every simulated device shares one IP; start a fresh write-rate minute.
+        api.hits.clear()
         # Temporary signing key and mocked push transport, never contact a provider.
         import base64
         from unittest.mock import patch

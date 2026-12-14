@@ -239,7 +239,11 @@ def invitation(c, h):
 @app.get("/api/health")
 def health():
     with db() as c:
-        return {"schema": c.execute("pragma user_version").fetchone()[0]}
+        return {
+            "schema": c.execute("pragma user_version").fetchone()[0],
+            # Lets a newer static UI offer actions only once this API has them.
+            "features": ["idea-delete"],
+        }
 
 
 @app.post("/api/begin")
@@ -1069,6 +1073,7 @@ def ideas(request: Request):
                 dict(
                     id=i["id"],
                     author=names[i["member"]],
+                    mine=i["member"] == u["id"],
                     title=i["title"],
                     details=i["details"],
                     comments=comments,
@@ -1136,6 +1141,21 @@ def vote(request: Request, i: int, p: Vote):
             )
     return {}
 
+
+@app.post("/api/ideas/{i}/delete")
+def delete_idea(request: Request, i: int):
+    """The author or the trip owner deletes an idea with its comments, votes and
+    proposal. Itinerary revisions are separate and stay as they are."""
+    with db() as c:
+        u = member(c, request)
+        row = c.execute("select member,title from ideas where id=?", (i,)).fetchone()
+        require(row, 404, "This idea was already deleted.")
+        require(row["member"] == u["id"] or u["role"] == "owner")
+        for table in ("votes", "comments", "proposals"):
+            c.execute(f"delete from {table} where idea=?", (i,))
+        c.execute("delete from ideas where id=?", (i,))
+        record(c, u["id"], "Deleted an idea", row["title"])
+    return {}
 
 if __name__ == "__main__":
     os.umask(0o077)

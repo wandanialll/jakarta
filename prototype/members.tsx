@@ -18,6 +18,7 @@ export type Idea = {
   decision?: string;
   id?: number;
   author?: string;
+  mine?: boolean;
   title: string;
   details: string;
   vote: boolean;
