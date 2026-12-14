@@ -21,8 +21,7 @@ import {
   type Idea,
   type Member,
 } from "./members";
-import { IdeaCard, IdeaSamples } from "./ideas";
-import { interpret } from "./interpret";
+import { IdeaCard, IdeaSamples, IdeaSheet } from "./ideas";
 import { useWallet, WalletPage, WalletSamples } from "./wallet";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -51,7 +50,6 @@ import {
   Moon,
   GitBranch,
   Check,
-  ClipboardPaste,
   RefreshCw,
 } from "lucide-react";
 import L from "leaflet";
@@ -208,9 +206,7 @@ function App({ user }: { user: Member | null }) {
     [limit, setLimit] = useState(user ? (user.limit ?? 0) : 600),
     [diet, setDiet] = useState(user ? user.diet : ""),
     [needs, setNeeds] = useState(user ? user.needs : "");
-  const [raw, paste] = useState(""),
-    [draft, edit] = useState({ title: "", details: "" }),
-    [error, warn] = useState("");
+  const [sharing, share] = useState(false);
   const [ideas, list] = useState<Idea[]>(
     user
       ? []
@@ -226,7 +222,6 @@ function App({ user }: { user: Member | null }) {
   const wallet = useWallet(user, page === "Wallet");
   const [notice, notify] = useState(""),
     [busy, working] = useState(false);
-  const nonce = useRef("");
   const revision = useRef(0);
   async function refresh() {
     const rev = ++revision.current;
@@ -420,13 +415,7 @@ function App({ user }: { user: Member | null }) {
     });
   }
   const add = (
-    <button
-      className="primary"
-      onClick={() => {
-        go("Add");
-        warn("");
-      }}
-    >
+    <button className="primary" onClick={() => share(true)}>
       <Plus size={18} />
       Add idea
     </button>
@@ -715,87 +704,6 @@ function App({ user }: { user: Member | null }) {
                   />
                 );
               })}
-            {page === "Add" && (
-              <article>
-                <h2>Smart Paste</h2>
-                <p>
-                  Type an idea or paste text, a trial link or JSON.{" "}
-                  {user
-                    ? "Confirmed ideas are shared with members."
-                    : "Use sample data only."}
-                </p>
-                <textarea
-                  aria-label="Paste idea"
-                  placeholder="Find a café near Monas…"
-                  value={raw}
-                  maxLength={10000}
-                  onChange={(e) => {
-                    paste(e.target.value);
-                    edit({ title: "", details: "" });
-                    warn("");
-                  }}
-                />
-                <button
-                  className="mint"
-                  disabled={!raw.trim()}
-                  onClick={() => {
-                    try {
-                      edit(interpret(raw));
-                      warn("");
-                    } catch {
-                      warn(
-                        "Check the title, day and version, or paste plain text.",
-                      );
-                    }
-                  }}
-                >
-                  <ClipboardPaste size={18} />
-                  Preview
-                </button>
-                <p role="alert">{error}</p>
-                <label>
-                  Title
-                  <input
-                    value={draft.title}
-                    onChange={(e) => edit({ ...draft, title: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Details
-                  <textarea
-                    value={draft.details}
-                    onChange={(e) =>
-                      edit({ ...draft, details: e.target.value })
-                    }
-                  />
-                </label>
-                <button
-                  className="primary"
-                  disabled={busy || !draft.title.trim()}
-                  onClick={() => {
-                    if (user) {
-                      nonce.current ||= crypto.randomUUID();
-                      return void save(
-                        "ideas",
-                        { ...draft, nonce: nonce.current },
-                        () => {
-                          nonce.current = "";
-                          paste("");
-                          edit({ title: "", details: "" });
-                          go("Ideas");
-                        },
-                      );
-                    }
-                    list([{ ...draft, vote: false, comments: [] }, ...ideas]);
-                    edit({ title: "", details: "" });
-                    paste("");
-                    go("Ideas");
-                  }}
-                >
-                  Confirm idea
-                </button>
-              </article>
-            )}
             {page === "Wallet" && (
               <WalletPage w={wallet} limit={limit} go={go} />
             )}
@@ -942,6 +850,23 @@ function App({ user }: { user: Member | null }) {
             aim(null);
             go("Ideas");
             tell({ text: problem ?? "Shared with the group" });
+          }}
+        />
+      )}
+      {sharing && (
+        <IdeaSheet
+          guest={!user}
+          close={() => share(false)}
+          send={async (idea, nonce) => {
+            if (user) {
+              await api("ideas", { ...idea, nonce });
+              await refresh();
+            } else list([{ ...idea, vote: false, comments: [] }, ...ideas]);
+            share(false);
+            go("Ideas");
+            tell({
+              text: user ? "Shared with the group" : "Added to this preview",
+            });
           }}
         />
       )}

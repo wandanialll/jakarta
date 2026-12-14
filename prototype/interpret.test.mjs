@@ -21,7 +21,12 @@ test("reject invalid and oversized payloads", () => {
     assert.throws(() => interpret(text));
 });
 test("text remains intact and JSON preserves sources", () => {
-  assert.equal(interpret("# Title\n<script>").details, "# Title\n<script>");
+  assert.deepEqual(interpret("# Title\n<script>"), {
+    title: "Title",
+    details: "<script>",
+  });
+  const long = "x".repeat(130) + "\nmore";
+  assert.equal(interpret(long).details, long);
   assert.equal(
     interpret('{"title":"x","sources":"https://example.com"}').details,
     "https://example.com",

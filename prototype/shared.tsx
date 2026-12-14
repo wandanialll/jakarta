@@ -175,7 +175,7 @@ export async function saveStop(
 }
 
 /** A dialog that rises from the bottom on phones. */
-function Sheet({
+export function Sheet({
   title,
   leave,
   children,
