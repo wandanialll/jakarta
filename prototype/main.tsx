@@ -1,6 +1,6 @@
 import { Activity, Updates } from "./activity";
 import { StopVote } from "./stopVote";
-import { PlaceLookup, PlaceLookupSamples } from "./place";
+import { PlaceLookup, PlaceLookupSamples, PlacePreview } from "./place";
 import { DayEditor, Editors, usePlan } from "./shared";
 import {
   Access,
@@ -287,36 +287,39 @@ function App({ user }: { user: Member | null }) {
     return items.map((s, i) => {
       const Icon = icon(s);
       return (
-        <button className="row" key={s.time + i} onClick={() => select(s)}>
-          <span
-            className={
-              "symbol " +
-              colors[
-                Icon === Plane || Icon === TrainFront
-                  ? 3
-                  : Icon === Utensils
-                    ? 1
-                    : Icon === Hotel
-                      ? 2
-                      : 0
-              ]
-            }
-          >
-            <Icon size={20} />
-          </span>
-          <span className="grow">
-            <b>{s.name}</b>
-            <small>{s.transport}</small>
-            {s.id && shared.data?.days[day]?.opinions?.[s.id] && (
-              <small>
-                {shared.data.days[day].opinions?.[s.id].yes} support ·{" "}
-                {shared.data.days[day].opinions?.[s.id].no} concerns
-              </small>
-            )}
-          </span>
-          <span className="time">{s.time}</span>
-          <ChevronRight size={16} />
-        </button>
+        <div className="stopItem" key={s.time + i}>
+          <button className="row" onClick={() => select(s)}>
+            <span
+              className={
+                "symbol " +
+                colors[
+                  Icon === Plane || Icon === TrainFront
+                    ? 3
+                    : Icon === Utensils
+                      ? 1
+                      : Icon === Hotel
+                        ? 2
+                        : 0
+                ]
+              }
+            >
+              <Icon size={20} />
+            </span>
+            <span className="grow">
+              <b>{s.name}</b>
+              <small>{s.transport}</small>
+              {s.id && shared.data?.days[day]?.opinions?.[s.id] && (
+                <small>
+                  {shared.data.days[day].opinions?.[s.id].yes} support ·{" "}
+                  {shared.data.days[day].opinions?.[s.id].no} concerns
+                </small>
+              )}
+            </span>
+            <span className="time">{s.time}</span>
+            <ChevronRight size={16} />
+          </button>
+          {user && s.placeId && <PlacePreview id={s.placeId} />}
+        </div>
       );
     });
   }
