@@ -56,6 +56,7 @@ def test(root):
             )
             p.goto(link)
             p.get_by_label("Group display name").fill(name)
+            click(p,"Verify invitation")
             with p.expect_response("**/api/finish") as r:
                 click(p, "Create passkey")
             assert r.value.ok, r.value.status
