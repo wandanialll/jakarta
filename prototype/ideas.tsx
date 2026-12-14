@@ -4,12 +4,14 @@ import {
   Check,
   GitBranch,
   Heart,
+  Lightbulb,
+  MapPin,
   MessageCircle,
   Trash2,
 } from "lucide-react";
 import type { Idea } from "./members";
 import { interpret } from "./interpret";
-import { Sheet } from "./shared";
+import { EMPTY, mayLeave, Sheet, StopForm, type usePlan } from "./shared";
 
 const SHOWN = 2;
 
@@ -152,16 +154,27 @@ export function IdeaCard({
 }
 
 /**
- * Share an idea. One line is enough. Pasting a chatbot's answer, a trial link
- * or JSON into the first field fills in both.
+ * Share an idea: free text, or a place with the same form as Add stop, which
+ * an editor can then add to the plan in one tap. Pasting a chatbot's answer, a
+ * trial link or JSON into the first field fills in both text fields.
  */
 export function IdeaSheet({
   guest,
+  shared,
+  owner,
+  dates,
+  first,
   close,
   send,
+  suggested,
 }: {
   guest: boolean;
+  shared: ReturnType<typeof usePlan>;
+  owner: boolean;
+  dates: string[];
+  first: number;
   close: () => void;
+  suggested: (problem?: string) => void;
   send: (
     idea: { title: string; details: string },
     nonce: string,
@@ -170,13 +183,25 @@ export function IdeaSheet({
   const [f, set] = useState({ title: "", details: "" }),
     [busy, wait] = useState(false),
     [error, warn] = useState("");
+  const [place, choose] = useState(false),
+    [day, pick] = useState(first);
+  const held = useRef(EMPTY);
   // The same words retried after a dropped connection stay one idea.
   const last = useRef({ key: "", nonce: "" });
   const idea = { title: f.title.trim(), details: f.details.trim() };
-  function leave() {
-    if (busy) return;
-    if (!(idea.title || idea.details) || confirm("Discard what you typed?"))
-      close();
+  if (!place)
+    held.current = {
+      busy,
+      dirty: !!(idea.title || idea.details),
+      name: f.title,
+      notes: f.details,
+    };
+  // What was typed carries over when switching between the two.
+  function swap(next: boolean) {
+    if (next === place || held.current.busy) return;
+    set({ title: held.current.name, details: held.current.notes });
+    warn("");
+    choose(next);
   }
   async function submit() {
     if (!idea.title || busy) return;
@@ -193,63 +218,103 @@ export function IdeaSheet({
     }
   }
   return (
-    <Sheet title="New idea" leave={leave}>
-      <fieldset disabled={busy}>
-        <label>
-          What’s the idea?
-          <input
-            value={f.title}
-            maxLength={120}
-            placeholder="Coffee near Monas"
-            onChange={(e) => set({ ...f, title: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              void submit();
-            }}
-            onPaste={(e) => {
-              const text = e.clipboardData.getData("text").trim();
-              if (idea.title || idea.details) return;
-              if (!/\n|^\{|^#v=|contribute\.html#/.test(text)) return;
-              try {
-                const read = interpret(text);
-                e.preventDefault();
-                set({
-                  title: read.title,
-                  details: read.details.slice(0, 12000),
-                });
-              } catch {
-                // Not something we can read: paste it as it is.
-              }
-            }}
-          />
-        </label>
-        <label>
-          Details
-          <textarea
-            rows={3}
-            value={f.details}
-            maxLength={12000}
-            placeholder="Optional: a link, price or why"
-            onChange={(e) => set({ ...f, details: e.target.value })}
-          />
-        </label>
-        <p className="notice lilac">
-          {guest
-            ? "Sample only. Nothing is shared."
-            : "Everyone can vote and comment. The plan doesn’t change."}
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <div className="actions">
-          <button
-            className="primary"
-            disabled={!idea.title || busy}
-            onClick={submit}
-          >
-            {busy ? "Sharing…" : guest ? "Add to preview" : "Share with group"}
+    <Sheet title="New idea" leave={() => mayLeave(held.current) && close()}>
+      {!guest && (
+        <div className="tabs" role="group" aria-label="Kind">
+          <button aria-pressed={!place} onClick={() => swap(false)}>
+            <Lightbulb size={16} /> Idea
+          </button>
+          <button aria-pressed={place} onClick={() => swap(true)}>
+            <MapPin size={16} /> Place
           </button>
         </div>
-      </fieldset>
+      )}
+      {place ? (
+        <>
+          <span className="fieldLabel">Day</span>
+          <div className="tabs" role="group" aria-label="Day">
+            {dates.map((d, i) => (
+              <button key={d} aria-pressed={i === day} onClick={() => pick(i)}>
+                {d}
+              </button>
+            ))}
+          </div>
+          <StopForm
+            target={{ day, suggest: true }}
+            label={dates[day]}
+            shared={shared}
+            owner={owner}
+            close={close}
+            suggested={suggested}
+            held={held}
+            start={{
+              name: f.title.slice(0, 100),
+              notes: f.details.slice(0, 600),
+            }}
+          />
+        </>
+      ) : (
+        <fieldset disabled={busy}>
+          <label>
+            What’s the idea?
+            <input
+              value={f.title}
+              maxLength={120}
+              placeholder="Coffee near Monas"
+              onChange={(e) => set({ ...f, title: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                e.preventDefault();
+                void submit();
+              }}
+              onPaste={(e) => {
+                const text = e.clipboardData.getData("text").trim();
+                if (idea.title || idea.details) return;
+                if (!/\n|^\{|^#v=|contribute\.html#/.test(text)) return;
+                try {
+                  const read = interpret(text);
+                  e.preventDefault();
+                  set({
+                    title: read.title,
+                    details: read.details.slice(0, 12000),
+                  });
+                } catch {
+                  // Not something we can read: paste it as it is.
+                }
+              }}
+            />
+          </label>
+          <label>
+            Details
+            <textarea
+              rows={3}
+              value={f.details}
+              maxLength={12000}
+              placeholder="Optional: a link, price or why"
+              onChange={(e) => set({ ...f, details: e.target.value })}
+            />
+          </label>
+          <p className="notice lilac">
+            {guest
+              ? "Sample only. Nothing is shared."
+              : "Everyone can vote and comment. The plan doesn’t change."}
+          </p>
+          {error && <p role="alert">{error}</p>}
+          <div className="actions">
+            <button
+              className="primary"
+              disabled={!idea.title || busy}
+              onClick={submit}
+            >
+              {busy
+                ? "Sharing…"
+                : guest
+                  ? "Add to preview"
+                  : "Share with group"}
+            </button>
+          </div>
+        </fieldset>
+      )}
     </Sheet>
   );
 }

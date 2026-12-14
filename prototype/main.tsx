@@ -856,7 +856,17 @@ function App({ user }: { user: Member | null }) {
       {sharing && (
         <IdeaSheet
           guest={!user}
+          shared={shared}
+          owner={owner}
+          dates={dates}
+          first={day}
           close={() => share(false)}
+          suggested={(problem) => {
+            share(false);
+            void refresh();
+            go("Ideas");
+            tell({ text: problem ?? "Shared with the group" });
+          }}
           send={async (idea, nonce) => {
             if (user) {
               await api("ideas", { ...idea, nonce });
