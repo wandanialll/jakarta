@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-14 | Wallet contract agreed as proposed: anyone in an expense can record it; only the recorder edits or voids; rupiah entries prefill the trip rate, editable, snapshotted; personal totals in ringgit; money-changer exchanges optional, personal, not spending; settle-up computed over the group and shown per person | Simple for four friends, private by default, correct balances | Owner via Claude Code |
 | 2026-12-14 | An idea's author or the trip owner can delete it; its comments, votes and proposal go, itinerary days and history stay, activity lines remain | Owner wants a way to remove ideas without touching the plan or needing a migration | Owner via Claude Code |
 | 2026-12-14 | Google search in the editor is for finding and verifying a location; the stop's card and Google Maps button are enough in the itinerary. The editor shows "Location verified on Google" with Remove instead of a Maps link chip | The chip duplicated the Maps button and its wording confused | Owner via Claude Code |
 | 2026-12-14 | Replace in-app Google place cards with Open in Google Maps (place ID link); Search Google is the only billed step | Maps links are free and the Maps app shows hours, photos and reviews better on a phone | Owner via Claude Code |
@@ -521,6 +522,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Wallet API: schema 5 (wallet_entries, wallet_submissions), GET and POST /api/wallet on the reference ledger, health feature `wallet`, upgrade test from schema 4 | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Wallet contract draft and tested reference ledger (integer minor units, stable remainders, rate snapshots, idempotent submissions, revisions, voids, participant-only reads, group settle-up filtered per viewer) | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Delete ideas (author or owner) via POST /api/ideas/{id}/delete; /api/health lists features so the UI shows Delete only once the API is deployed | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix the Ideas page layout: header no longer crushes on phones, status pills (lilac open, mint applied), grouped actions, comments section, buttons never break mid-word | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -850,3 +852,12 @@ Owner chose to start the wallet while the Droplet is unreachable. First step per
 A sample day run showed that settle-up computed from one viewer's visible entries is wrong when two others share something privately. Balances are now computed over the group and filtered per viewer; this reveals roughly where the counterparty stands (owner question 6).
 ## Open questions
 Owner answers to the six questions in docs/wallet-contract.md. Then: schema 5 migration and API (needs the Droplet deploy path), TypeScript mirror of the rounding for the UI, wallet UI in the design system.
+
+## Follow-up: contract agreed, API built
+- Owner: all six answers as proposed (decisions.md).
+- ledger.py now also refuses rupiah expenses without a rate, labels over 80 characters, and expenses the recorder isn't part of.
+- backend/api.py: schema 5 (wallet_entries, wallet_submissions), GET /api/wallet (people, visible entries, own summary, settle-up involving me, spending in MYR) and POST /api/wallet (add, edit, void with submission ID and base revision); health feature `wallet`. Writes create no activity.
+- backend/test_migrate.py: schema 4 database with data upgrades to 5, unchanged on restart, unknown schema refused.
+- smoke: owner can't see a member's personal entry, retries, reused submission, unbalanced and unknown-person entries, repayment, stale edit, non-recorder void, signed-out 401, nothing in activity.
+- ARCHITECTURE.md "Schema 5: wallet" records the migration and rollback.
+- Not deployed. The pending release is api.py + ledger.py (idea delete and wallet together); see the deploy kit when Droplet access is back.

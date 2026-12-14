@@ -131,6 +131,17 @@ class Acceptance(unittest.TestCase):
         ledger.submit("A", "s", "add", entry=e)
         self.assertEqual(ledger.balances()["IDR"], dict(A=35000, B=15000, C=-25000, D=-25000))
 
+    def test_recorder_must_take_part(self):
+        with self.assertRaises(LedgerError) as c:
+            expense("x", "D", "MYR", 1000, ["A"], ["A", "B"])
+        self.assertEqual(c.exception.code, 403)
+
+    def test_rupiah_needs_a_rate(self):
+        with self.assertRaises(LedgerError):
+            expense("x", "A", "IDR", 1000, ["A"], ["A"])
+        with self.assertRaises(LedgerError):
+            expense("x", "A", "IDR", 1000, ["A"], ["A"], rate=Rate("0", "x", "y"))
+
     def test_totals_must_balance(self):
         with self.assertRaises(LedgerError):
             expense("x", "A", "MYR", 1000, dict(A=900), ["A", "B"])

@@ -11,3 +11,12 @@ Owner chose to start the wallet while the Droplet is unreachable. First step per
 A sample day run showed that settle-up computed from one viewer's visible entries is wrong when two others share something privately. Balances are now computed over the group and filtered per viewer; this reveals roughly where the counterparty stands (owner question 6).
 ## Open questions
 Owner answers to the six questions in docs/wallet-contract.md. Then: schema 5 migration and API (needs the Droplet deploy path), TypeScript mirror of the rounding for the UI, wallet UI in the design system.
+
+## Follow-up: contract agreed, API built
+- Owner: all six answers as proposed (decisions.md).
+- ledger.py now also refuses rupiah expenses without a rate, labels over 80 characters, and expenses the recorder isn't part of.
+- backend/api.py: schema 5 (wallet_entries, wallet_submissions), GET /api/wallet (people, visible entries, own summary, settle-up involving me, spending in MYR) and POST /api/wallet (add, edit, void with submission ID and base revision); health feature `wallet`. Writes create no activity.
+- backend/test_migrate.py: schema 4 database with data upgrades to 5, unchanged on restart, unknown schema refused.
+- smoke: owner can't see a member's personal entry, retries, reused submission, unbalanced and unknown-person entries, repayment, stale edit, non-recorder void, signed-out 401, nothing in activity.
+- ARCHITECTURE.md "Schema 5: wallet" records the migration and rollback.
+- Not deployed. The pending release is api.py + ledger.py (idea delete and wallet together); see the deploy kit when Droplet access is back.

@@ -1,6 +1,6 @@
 # Wallet contract (draft)
 
-Status: proposal for the owner, 14 December 2026. Reference arithmetic in [backend/ledger.py](../backend/ledger.py), tests in [backend/test_ledger.py](../backend/test_ledger.py). Nothing here is stored or deployed yet.
+Status: agreed by the owner on 14 December 2026 (all six answers as proposed). Reference arithmetic in [backend/ledger.py](../backend/ledger.py), tests in [backend/test_ledger.py](../backend/test_ledger.py). Nothing here is stored or deployed yet.
 
 ## What it is for
 
@@ -54,7 +54,7 @@ Schema 5 adds two tables to the member SQLite database: `wallet_entries` (id, cr
 
 Rollback: the old API ignores the new tables; restore the previous `api.py`. The `/api/health` feature list gains `wallet` so the UI shows the shared wallet only once deployed.
 
-## Questions for the owner
+## Owner decisions (all as proposed)
 
 1. **Who can record an expense that includes other people?** Proposed: anyone in it. Alternative: everyone named must confirm before it counts.
 2. **Who can edit or void?** Proposed: only the person who recorded it.

@@ -9,7 +9,9 @@ from threading import Lock
 
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import JSONResponse
+from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
+import ledger
 import webauthn as wa
 from webauthn.helpers.structs import (
     AuthenticatorSelectionCriteria,
@@ -107,7 +109,15 @@ CREATE TABLE subscriptions(endpoint TEXT UNIQUE,session TEXT PRIMARY KEY REFEREN
 PRAGMA user_version=4;
 COMMIT;
 """)
-        elif v != 4:
+        if v in (0, 1, 2, 3, 4):
+            c.executescript("""
+BEGIN IMMEDIATE;
+CREATE TABLE wallet_entries(id TEXT PRIMARY KEY,creator TEXT NOT NULL REFERENCES members,kind TEXT NOT NULL,body TEXT NOT NULL,revision INTEGER NOT NULL,void INTEGER NOT NULL DEFAULT 0,stamp INTEGER NOT NULL);
+CREATE TABLE wallet_submissions(id TEXT PRIMARY KEY,actor TEXT NOT NULL REFERENCES members,fingerprint TEXT NOT NULL,result TEXT NOT NULL);
+PRAGMA user_version=5;
+COMMIT;
+""")
+        elif v != 5:
             raise RuntimeError("Unsupported database schema")
     c.close()
 
@@ -242,7 +252,7 @@ def health():
         return {
             "schema": c.execute("pragma user_version").fetchone()[0],
             # Lets a newer static UI offer actions only once this API has them.
-            "features": ["idea-delete"],
+            "features": ["idea-delete", "wallet"],
         }
 
 
@@ -1156,6 +1166,162 @@ def delete_idea(request: Request, i: int):
         c.execute("delete from ideas where id=?", (i,))
         record(c, u["id"], "Deleted an idea", row["title"])
     return {}
+
+
+# ---------- Wallet (docs/wallet-contract.md) ----------
+
+MEMBER_ID = r"^[A-Za-z0-9_-]{1,64}$"
+
+
+class WalletRate(Input):
+    idr_per_myr: str = Field(pattern=r"^\d{1,6}(\.\d{1,4})?$")
+    source: str = Field(min_length=1, max_length=60)
+    at: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+class WalletEntry(Input):
+    id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,64}$")
+    kind: Literal["expense", "repayment"]
+    currency: Literal["MYR", "IDR"]
+    total: int = Field(gt=0, le=10_000_000_000)
+    paid: dict[str, int] = Field(default_factory=dict, max_length=20)
+    shares: dict[str, int] = Field(default_factory=dict, max_length=20)
+    sender: str = ""
+    receiver: str = ""
+    label: str = Field(default="", max_length=80)
+    date: str = Field(default="", pattern=r"^(\d{4}-\d{2}-\d{2})?$")
+    rate: WalletRate | None = None
+
+
+class WalletOp(Input):
+    submission: str = Field(min_length=8, max_length=64)
+    op: Literal["add", "edit", "void"]
+    entry: WalletEntry | None = None
+    id: str | None = Field(default=None, max_length=64)
+    base: int | None = None
+
+
+def wallet_entry(uid, p: WalletEntry):
+    """The ledger's own type for a submitted entry; the creator is the caller."""
+    if p.kind == "repayment":
+        return ledger.Repayment(
+            p.id, uid, p.currency, p.total, p.sender, p.receiver, p.date
+        )
+    rate = ledger.Rate(**p.rate.model_dump()) if p.rate else None
+    return ledger.Expense(
+        p.id, uid, p.currency, p.total, p.paid, p.shares, p.label, p.date, rate
+    )
+
+
+def wallet_stored(kind, body):
+    if kind == "repayment":
+        return ledger.Repayment(**body)
+    rate = body.pop("rate")
+    return ledger.Expense(**body, rate=ledger.Rate(**rate) if rate else None)
+
+
+def wallet_body(e):
+    return {
+        k: (vars(v) if isinstance(v, ledger.Rate) else v)
+        for k, v in vars(e).items()
+        if k != "kind"
+    }
+
+
+def wallet_book(c, submission=None):
+    """The whole ledger: four friends' entries fit in memory comfortably."""
+    book = ledger.Ledger()
+    for r in c.execute("select * from wallet_entries"):
+        book.records[r["id"]] = ledger.Record(
+            wallet_stored(r["kind"], json.loads(r["body"])),
+            r["revision"],
+            bool(r["void"]),
+        )
+    if submission:
+        s = c.execute(
+            "select * from wallet_submissions where id=?", (submission,)
+        ).fetchone()
+        if s:
+            book.submissions[submission] = (
+                s["actor"],
+                s["fingerprint"],
+                json.loads(s["result"]),
+            )
+    return book
+
+
+@app.get("/api/wallet")
+def wallet(request: Request):
+    with db() as c:
+        uid = member(c, request)["id"]
+        book = wallet_book(c)
+        return dict(
+            me=uid,
+            people=[
+                dict(id=m["id"], name=json.loads(m["profile"])["name"])
+                for m in c.execute("select id,profile from members order by id")
+            ],
+            entries=[
+                dict(
+                    **wallet_body(r.entry),
+                    kind=r.entry.kind,
+                    revision=r.revision,
+                    void=r.void,
+                )
+                for r in book.visible(uid)
+            ],
+            summary=book.summary(uid),
+            settle=book.settle_up(uid),
+            spending_myr=book.spending_myr(uid),
+        )
+
+
+@app.post("/api/wallet")
+def wallet_write(request: Request, p: WalletOp):
+    """One add, edit or void. Private: never recorded in group activity."""
+    with db() as c:
+        uid = member(c, request)["id"]
+        members = {r[0] for r in c.execute("select id from members")}
+        kw = {}
+        if p.op == "void":
+            require(p.id and p.base is not None, 422, "Choose an entry to void.")
+            kw = dict(id=p.id, base=p.base)
+        else:
+            require(p.entry, 422, "Add the entry's details.")
+            entry = wallet_entry(uid, p.entry)
+            named = set(p.entry.paid) | set(p.entry.shares)
+            named |= {p.entry.sender, p.entry.receiver} - {""}
+            require(named <= members, 422, "Choose people from this trip.")
+            kw = dict(entry=entry)
+            if p.op == "edit":
+                require(p.base is not None, 422, "Missing the version you edited.")
+                kw["base"] = p.base
+        book = wallet_book(c, p.submission)
+        replay = p.submission in book.submissions
+        try:
+            result = book.submit(uid, p.submission, p.op, **kw)
+        except ledger.LedgerError as e:
+            raise HTTPException(e.code, str(e))
+        if not replay:
+            r = book.records[result["id"]]
+            c.execute(
+                "insert or replace into wallet_entries values(?,?,?,?,?,?,?)",
+                (
+                    result["id"],
+                    r.entry.creator,
+                    r.entry.kind,
+                    json.dumps(wallet_body(r.entry)),
+                    r.revision,
+                    int(r.void),
+                    now(),
+                ),
+            )
+            actor, fingerprint, _ = book.submissions[p.submission]
+            c.execute(
+                "insert into wallet_submissions values(?,?,?,?)",
+                (p.submission, actor, fingerprint, json.dumps(result)),
+            )
+        return result
 
 if __name__ == "__main__":
     os.umask(0o077)

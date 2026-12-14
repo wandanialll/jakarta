@@ -260,6 +260,48 @@ def test(root):
         assert "Deleted an idea" in {e["kind"] for e in read(m, "activity")["events"]}
         # Every simulated device shares one IP; start a fresh write-rate minute.
         api.hits.clear()
+        # Wallet: participants only (owner included), retries, stale edits, voids.
+        assert "wallet" in read(a, "health")["features"]
+        aid, mid_ = read(a, "wallet")["me"], read(m, "wallet")["me"]
+        rate = dict(idr_per_myr="4430", source="Trip reference rate", at="2026-12-13")
+        dinner = dict(
+            id="dinner-0001", kind="expense", currency="IDR", total=100001,
+            paid={aid: 100001}, shares={aid: 50001, mid_: 50000}, label="Dinner",
+            date="2027-01-08", rate=rate,
+        )
+        op = dict(submission="wallet-s1", op="add", entry=dinner)
+        assert post(a, "wallet", op).json() == {"id": "dinner-0001", "revision": 1}
+        assert post(a, "wallet", op).json() == {"id": "dinner-0001", "revision": 1}
+        assert post(a, "wallet", {**op, "entry": {**dinner, "label": "x"}}).status == 409
+        assert post(m, "wallet", {**op, "submission": "wallet-s2"}).status == 409
+        kopi = dict(id="kopi-00001", kind="expense", currency="MYR", total=900,
+                    paid={mid_: 900}, shares={mid_: 900}, label="Kopi")
+        assert post(m, "wallet", dict(submission="wallet-s3", op="add", entry=kopi)).ok
+        mine = read(m, "wallet")
+        assert {e["id"] for e in mine["entries"]} == {"dinner-0001", "kopi-00001"}
+        assert mine["summary"]["IDR"]["net"] == -50000
+        assert mine["settle"] == {"IDR": [[mid_, aid, 50000]]}
+        owner = read(a, "wallet")
+        assert [e["id"] for e in owner["entries"]] == ["dinner-0001"]
+        assert "MYR" not in owner["summary"]
+        bad = {**dinner, "id": "bad-000001", "shares": {aid: 1, mid_: 1}}
+        assert post(a, "wallet", dict(submission="wallet-s4", op="add", entry=bad)).status == 422
+        ghost = {**dinner, "id": "ghost-0001", "shares": {aid: 50001, "nobody": 50000}}
+        assert post(a, "wallet", dict(submission="wallet-s5", op="add", entry=ghost)).status == 422
+        payback = dict(id="payback-01", kind="repayment", currency="IDR", total=20000,
+                       sender=mid_, receiver=aid)
+        assert post(m, "wallet", dict(submission="wallet-s6", op="add", entry=payback)).ok
+        assert read(a, "wallet")["summary"]["IDR"]["net"] == 30000
+        assert post(m, "wallet", dict(submission="wallet-s7", op="void", id="dinner-0001", base=1)).status == 403
+        edit = dict(submission="wallet-s8", op="edit", base=1, entry={**dinner, "total": 80000, "paid": {aid: 80000}, "shares": {aid: 40000, mid_: 40000}})
+        assert post(a, "wallet", edit).json()["revision"] == 2
+        assert post(a, "wallet", {**edit, "submission": "wallet-s9"}).status == 409
+        assert post(a, "wallet", dict(submission="wallet-s10", op="void", id="kopi-00001", base=1)).status == 404
+        assert read(m, "wallet")["summary"]["IDR"]["net"] == -20000
+        assert laptop.request.get(url + "/api/wallet").status == 401
+        assert not {"wallet"} & {e["kind"].lower() for e in read(m, "activity")["events"]}
+        assert all("Dinner" != e["text"] for e in read(m, "activity")["events"])
+        api.hits.clear()
         # Temporary signing key and mocked push transport, never contact a provider.
         import base64
         from unittest.mock import patch
