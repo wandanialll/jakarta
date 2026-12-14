@@ -1,3 +1,4 @@
+import { DayEditor, Editors, usePlan } from "./shared";
 import {
   Access,
   PhoneAccess,
@@ -8,7 +9,7 @@ import {
   type Member,
 } from "./members";
 import { interpret } from "./interpret";
-import { useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   House,
@@ -99,24 +100,29 @@ const locations: Record<string, L.LatLngTuple> = {
   "Pagi Sore PIK": [-6.11, 106.74],
   "Pantjoran Chinatown PIK": [-6.096, 106.742],
 };
-function Area({ day, open }: { day: number; open: (s: Stop) => void }) {
+function Area({ items, open }: { items: Stop[]; open: (s: Stop) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const points = days[day].stops.map((s) => locations[s.name]);
+    const points = items.map((s) =>
+      Object.hasOwn(locations, s.name) ? locations[s.name] : undefined,
+    );
     const m = L.map(ref.current!).setView([-6.18, 106.82], 11);
     if (points.some(Boolean))
-      m.fitBounds(points.filter(Boolean), {
-        padding: [32, 32],
-        animate: false,
-        maxZoom: 15,
-      });
+      m.fitBounds(
+        points.filter((p) => p !== undefined),
+        {
+          padding: [32, 32],
+          animate: false,
+          maxZoom: 15,
+        },
+      );
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(m);
     points.forEach((p, i) => {
       if (!p) return;
-      const s = days[day].stops[i];
+      const s = items[i];
       L.marker(p, {
         title: s.name,
         icon: L.divIcon({
@@ -131,12 +137,13 @@ function Area({ day, open }: { day: number; open: (s: Stop) => void }) {
     return () => {
       m.remove();
     };
-  }, [day]);
+  }, [items]);
   return (
     <>
       <div className="map" ref={ref} />
       <p>
-        Approximate pins. Repeated stops overlap. Use the list for directions.
+        Approximate pins for known places. Repeated stops overlap. Use the list
+        for directions.
       </p>
     </>
   );
@@ -205,6 +212,12 @@ function App({ user }: { user: Member | null }) {
   }
   useEffect(() => {
     if (user && (page === "Home" || page === "Ideas")) void refresh();
+    if (user && page === "Ideas") {
+      const id = setInterval(() => {
+        if (!document.hidden) void refresh();
+      }, 12000);
+      return () => clearInterval(id);
+    }
   }, [page]);
   async function save(path: string, data: object, done: () => void) {
     working(true);
@@ -221,7 +234,18 @@ function App({ user }: { user: Member | null }) {
   }
   const [alts, branch] = useState<Record<number, Stop[]>>({}),
     [compare, toggle] = useState(false);
-  const [plans, plan] = useState(days.map((d) => d.stops));
+  const [local, plan] = useState(days.map((d) => d.stops));
+  const shared = usePlan(!!user);
+  const plans = useMemo(
+    () =>
+      shared.data?.days.map((d, i) =>
+        d.stops.map((s) => ({
+          ...s,
+          maps: days[i].stops.find((x) => x.name === s.name)?.maps ?? null,
+        })),
+      ) ?? local,
+    [shared.data, local],
+  );
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (stop) dlg.current?.showModal();
@@ -319,6 +343,7 @@ function App({ user }: { user: Member | null }) {
         </button>
       </header>
       <main>
+        {shared.error && <p role="alert">{shared.error}</p>}
         {notice && <p role="alert">{notice}</p>}
         {page === "Home" ? (
           <>
@@ -419,7 +444,7 @@ function App({ user }: { user: Member | null }) {
                 <article>
                   <div className="between">
                     <h2>{titles[day]}</h2>
-                    {page === "Itinerary" && (
+                    {page === "Itinerary" && !user && (
                       <button onClick={() => toggle(!compare)}>
                         <GitBranch size={17} />
                         {compare ? "Close" : "What if?"}
@@ -428,8 +453,20 @@ function App({ user }: { user: Member | null }) {
                   </div>
                   {page === "Explore" ? (
                     <>
-                      <Area day={day} open={select} />
-                      {rows(days[day].stops)}
+                      <Area items={steps} open={select} />
+                      {rows(steps)}
+                    </>
+                  ) : user ? (
+                    <>
+                      <DayEditor
+                        key={day}
+                        shared={shared}
+                        day={day}
+                        owner={user.role === "owner"}
+                        ideas={() => go("Ideas")}
+                      />
+                      <h3>Current plan</h3>
+                      {rows(steps)}
                     </>
                   ) : compare ? (
                     <>
@@ -485,6 +522,20 @@ function App({ user }: { user: Member | null }) {
                   <article key={idea.id ?? ideas.length - i}>
                     <h2 className="wrap">{idea.title}</h2>
                     {idea.author && <b>{idea.author}</b>}
+                    {idea.decision && <p>{idea.decision}</p>}
+                    {shared.data?.proposals
+                      .filter((p) => p.idea === idea.id)
+                      .map((p) => (
+                        <button
+                          key={p.idea}
+                          onClick={() => {
+                            choose(p.day);
+                            go("Itinerary");
+                          }}
+                        >
+                          Review day {p.day + 1}
+                        </button>
+                      ))}
                     <p className="wrap">{idea.details}</p>
                     <button
                       className="peach"
@@ -688,6 +739,9 @@ function App({ user }: { user: Member | null }) {
                 <Access user={user} />
               </>
             )}
+            {page === "Profile" && user?.role === "owner" && (
+              <Editors shared={shared} />
+            )}
             {page === "Profile" && user && (
               <article>
                 <h2>
@@ -781,7 +835,7 @@ function App({ user }: { user: Member | null }) {
         <footer>
           <span>
             {user
-              ? "Profile and ideas sync · Wallet entries and itinerary edits reset on refresh"
+              ? "Profile, ideas and saved days sync · Wallet entries reset on refresh"
               : "Guest preview · Changes reset on refresh"}
           </span>
           <button onClick={() => go("Components")}>

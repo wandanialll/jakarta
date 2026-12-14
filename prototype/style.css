@@ -439,3 +439,45 @@ form input:not([type="checkbox"]) {
     gap: 16px;
   }
 }
+
+.planner,
+.grow,
+dialog,
+article {
+  overflow-wrap: anywhere;
+}
+.planner fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0;
+}
+.variant {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 12px 0;
+}
+.variant .tools button {
+  padding: 0 10px;
+}
+.stopEdit {
+  text-align: left;
+  padding: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.planner input[type="time"] {
+  max-width: 100%;
+  appearance: none;
+}
+.planner summary {
+  cursor: pointer;
+}

@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-14 | Add versioned days, alternatives, editor permissions, comparisons and restore | chatgpt/shared-days | ChatGPT |
 | 2026-12-14 | Add QR and six-digit sign-in with remote session revocation | chatgpt/phone-login | ChatGPT |
 | 2026-12-14 | Separate invitation verification from passkey creation and identify failed steps | chatgpt/passkey-retry | ChatGPT |
 | 2026-12-14 | Add passkeys, private profiles, shared ideas and encrypted local snapshots to the Droplet preview | chatgpt/member-access | ChatGPT |

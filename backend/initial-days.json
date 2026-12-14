@@ -1,0 +1,226 @@
+[
+  [
+    {
+      "id": "seed-0-0",
+      "name": "Soekarno-Hatta Airport",
+      "time": "18:10",
+      "transport": "Flight from KLIA",
+      "notes": "Immigration with the All Indonesia QR code, 45–60 min. Skytrain to the airport train",
+      "fixed": true
+    },
+    {
+      "id": "seed-0-1",
+      "name": "BNI City station",
+      "time": "20:00",
+      "transport": "Airport train, about 48 min",
+      "notes": "Rp70,000–85,000; pay by card at the machine",
+      "fixed": false
+    },
+    {
+      "id": "seed-0-2",
+      "name": "Thamrin Residence",
+      "time": "20:30",
+      "transport": "GrabBike or GrabCar, 3 km",
+      "notes": "Check in",
+      "fixed": true
+    },
+    {
+      "id": "seed-0-3",
+      "name": "Nasi Goreng Kambing Kebon Sirih",
+      "time": "21:15",
+      "transport": "GrabBike, 10 min",
+      "notes": "Open about 10 am–1 am; order and pay first, cash only",
+      "fixed": false
+    }
+  ],
+  [
+    {
+      "id": "seed-1-0",
+      "name": "Thamrin Residence",
+      "time": "08:45",
+      "transport": "GrabCar, 15–20 min",
+      "notes": "",
+      "fixed": true
+    },
+    {
+      "id": "seed-1-1",
+      "name": "Jakarta Central Church, Pacific Place",
+      "time": "09:20",
+      "transport": "",
+      "notes": "Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors)",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-2",
+      "name": "National Museum of Indonesia",
+      "time": "14:00",
+      "transport": "GrabCar, 20–30 min",
+      "notes": "Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow about 2 hours",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-3",
+      "name": "Istiqlal Mosque",
+      "time": "16:15",
+      "transport": "Short Grab",
+      "notes": "Free guided tour from the information desk; last tour around 4:30 pm; pauses at prayer times. Cover shoulders and knees",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-4",
+      "name": "Jakarta Cathedral",
+      "time": "17:00",
+      "transport": "Walk across the road",
+      "notes": "Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-5",
+      "name": "Monas park",
+      "time": "17:30",
+      "transport": "Walk 10 min or short Grab",
+      "notes": "Park free; sunset about 6:15 pm. Buy one JakCard at the ticket counter (Rp50,000 with Rp20,000 balance, shareable) and top it up to cover Rp24,000 each for the tower",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-6",
+      "name": "Dinner on Jalan Sabang",
+      "time": "18:15",
+      "transport": "GrabCar, 5–10 min",
+      "notes": "Warungs and satay; after sunset",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-7",
+      "name": "Monas tower",
+      "time": "19:00",
+      "transport": "GrabCar, 5–10 min",
+      "notes": "Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue",
+      "fixed": false
+    },
+    {
+      "id": "seed-1-8",
+      "name": "Grand Indonesia",
+      "time": "20:30",
+      "transport": "GrabCar, 10 min",
+      "notes": "Shopping after sunset, then walk home",
+      "fixed": false
+    }
+  ],
+  [
+    {
+      "id": "seed-2-0",
+      "name": "Thamrin Residence",
+      "time": "07:00",
+      "transport": "GrabCar or GrabBike, about 10 min",
+      "notes": "Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am)",
+      "fixed": true
+    },
+    {
+      "id": "seed-2-1",
+      "name": "Gondangdia KRL station",
+      "time": "07:30",
+      "transport": "KRL red Bogor line, no change",
+      "notes": "About 1h15–1h30 (unverified); fare about Rp6,000; tap the e-money card in and out",
+      "fixed": false
+    },
+    {
+      "id": "seed-2-2",
+      "name": "Bogor Station",
+      "time": "09:00",
+      "transport": "Walk 10–15 min or short Grab",
+      "notes": "",
+      "fixed": false
+    },
+    {
+      "id": "seed-2-3",
+      "name": "Bogor Botanical Gardens",
+      "time": "09:15",
+      "transport": "",
+      "notes": "Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire",
+      "fixed": false
+    },
+    {
+      "id": "seed-2-4",
+      "name": "Suryakencana food street",
+      "time": "12:30",
+      "transport": "Short Grab",
+      "notes": "Bogor street food, halal options available",
+      "fixed": false
+    },
+    {
+      "id": "seed-2-5",
+      "name": "Bogor Station",
+      "time": "14:30",
+      "transport": "Walk or short Grab",
+      "notes": "Leave before the Sunday evening crowd",
+      "fixed": false
+    },
+    {
+      "id": "seed-2-6",
+      "name": "Thamrin Residence",
+      "time": "16:30",
+      "transport": "KRL to Gondangdia, then short Grab",
+      "notes": "Free evening; Sarinah or Jalan Sabang for dinner",
+      "fixed": true
+    }
+  ],
+  [
+    {
+      "id": "seed-3-0",
+      "name": "Thamrin Residence",
+      "time": "09:00",
+      "transport": "GrabCar with bags, 45–60 min",
+      "notes": "Check out",
+      "fixed": true
+    },
+    {
+      "id": "seed-3-1",
+      "name": "By The Sea, Golf Island",
+      "time": "10:00",
+      "transport": "",
+      "notes": "Free bag drop through security at the west or east lobby; keep passports and valuables with you. Backup: PopBox locker at Aloha PIK",
+      "fixed": false
+    },
+    {
+      "id": "seed-3-2",
+      "name": "Mangrove park (TWA Angke Kapuk)",
+      "time": "10:20",
+      "transport": "GrabCar, 10–15 min",
+      "notes": "Open 8 am–6 pm Mondays; foreigner price higher; boat extra",
+      "fixed": false
+    },
+    {
+      "id": "seed-3-3",
+      "name": "Pagi Sore PIK",
+      "time": "12:00",
+      "transport": "GrabCar, 10 min",
+      "notes": "Premium Padang food; you pay for each dish you open",
+      "fixed": false
+    },
+    {
+      "id": "seed-3-4",
+      "name": "Pantjoran Chinatown PIK",
+      "time": "13:30",
+      "transport": "Walk, 5 min",
+      "notes": "Chinese-style streets, food stalls",
+      "fixed": false
+    },
+    {
+      "id": "seed-3-5",
+      "name": "By The Sea, Golf Island",
+      "time": "14:30",
+      "transport": "Walk, 10 min",
+      "notes": "Shop local brands, collect bags. [Cove at Batavia](https://maps.google.com/?cid=9738352687613152497) next door opens 4 pm",
+      "fixed": false
+    },
+    {
+      "id": "seed-3-6",
+      "name": "Soekarno-Hatta Airport",
+      "time": "17:00",
+      "transport": "GrabCar, 25–40 min",
+      "notes": "Leave PIK by 4:30 pm; flight 7:25 pm",
+      "fixed": true
+    }
+  ]
+]

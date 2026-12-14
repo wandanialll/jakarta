@@ -18,7 +18,7 @@ Use OpenFreeMap via MapLibre for production mapping after provider review. Keep 
 
 ## Droplet preview
 
-Open /preview/ for the prototype or /preview/components/ for the catalogue. Guests use sample data. On the Droplet, signed-in members share ideas, comments and votes. Only their own profile is readable. Expenses and itinerary edits remain temporary. The noindex tag is advisory.
+Open /preview/ for the prototype or /preview/components/ for the catalogue. Guests use sample data. On the Droplet, signed-in members share ideas, comments and votes. Only their own profile is readable. Wallet entries and guest edits remain temporary. Members use the shared plan. The noindex tag is advisory.
 
 For a preview release, run npm ci and npm run preview:publish from prototype/ on Node 24. Commit site/preview/ with the source changes. Remove superseded hashed assets after confirming neither entry references them. The existing Python publisher includes this directory on both hosts. Relative asset URLs also support the GitHub Pages project prefix. A merge to main publishes the checked-in bundle on the next successful timer run. Revert the source and bundle together to roll back.
 
@@ -30,3 +30,8 @@ Schema 1 creates members, keys, invites, challenges, sessions, ideas, comments a
 
 ## Schema 2
 Back up before restarting with the new API. Schema 2 adds pairs, challenges.pair and sessions.device. Existing sessions are labelled Earlier session. QR codes are rendered locally with a six-digit code in the fragment. The requesting browser polls every 2.5 seconds for at most two minutes. To roll back, stop the API and back up again. With SQLite 3.35+ use a transaction to drop pairs, drop the pair column from challenges and device column from sessions, clear pending challenges and restore user_version=1. Restore the prior API and preview before restarting. Discarding pending pairings requires users to start again.
+
+## Schema 3
+Deploy api.py and initial-days.json together. The latter freezes the four public days at release time, with local 24-hour times and airport and lodging locks. Migration adds editors, revisions and proposals and imports once. The public site and guest preview remain independent. Members poll every 12 seconds in visible tabs. Drafts stay in React memory until reload. A saved day is a new revision with a required reason. Restore compares an older snapshot and publishes a new revision. Suggestions refer to the base day version, and prior proposals remain in Ideas after that version changes.
+
+Before migration save a separate encrypted backup and the prior API. For rollback stop the service, preserve a fresh backup, archive the schema 3 database including WAL privately, and on a working copy drop proposals, revisions and editors in a transaction, then set user_version=2. Check integrity before installing the copy and restarting the old API and preview. Proposal summaries remain ordinary ideas in schema 2. Preserve the archive for shared day recovery.
