@@ -825,7 +825,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes\2026-12-14-claude-wallet-contract.md -->
+<!-- file: notes/2026-12-14-claude-wallet-contract.md -->
 
 # Wallet contract and reference ledger
 - Assistant: Claude Code  ·  Date: 2026-12-14
@@ -860,7 +860,7 @@ Owner answers to the six questions in docs/wallet-contract.md. Then: schema 5 mi
 
 ---
 
-<!-- file: notes\2026-12-15-claude-sideways-scroll.md -->
+<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
 
 # Sideways scrolling on iPhone
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -876,7 +876,7 @@ The zoom itself can't be reproduced off-device. The owner needs to confirm on th
 
 ---
 
-<!-- file: notes\2026-12-15-claude-today-offline.md -->
+<!-- file: notes/2026-12-15-claude-today-offline.md -->
 
 # Today and offline reading
 - Assistant: Claude Code  ·  Date: 2026-12-15
