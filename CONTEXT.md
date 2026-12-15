@@ -447,7 +447,7 @@ This repo is the single shared trip plan for people and AI assistants. Everythin
 | Role | Who | Can |
 | --- | --- | --- |
 | Owner | The repo owner | Merge to `main`, change settings, decide |
-| Orchestrator | Claude Code, on branch `claude/vigilant-hopper-u6780z` | Review all proposals, keep files consistent, apply handoffs, open pull requests |
+| Orchestrator | Claude Code, on branch `claude/intelligent-faraday-04z8xy` | Review all proposals, keep files consistent, apply handoffs, open pull requests |
 | Coding assistants | Codex, Gemini CLI, Copilot, Cursor, other Claude Code sessions | Read `AGENTS.md`; work on a branch `<assistant>/<topic>`; open a pull request into `main` |
 | Chat assistants | ChatGPT, Gemini, Claude.ai, any app that reads links | Read the site or `CONTEXT.md`; produce a HANDOFF block or a pre-filled issue link |
 | Friends | Anyone with the site link | Read; suggest changes through their assistant and a GitHub issue |
@@ -529,6 +529,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-15 | AGENTS.md and docs/how-it-works.md name claude/intelligent-faraday-04z8xy as the orchestrator branch; wallet contract storage section no longer says "not built" | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | implementation.md: wallet marked shipped (it still read as waiting on owner answers); open wallet extensions listed | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | During the trip Home opens on today: next stop, when to leave, Google Maps, then the rest of the day. "Keep plan on this device" opens the app and plan without signal (read only, deleted on sign-out). No server change | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | Dropped the off-host backup from the plan | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -825,7 +826,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-15-claude-onboarding-wallet-status.md -->
+<!-- file: notes\2026-12-15-claude-onboarding-wallet-status.md -->
 
 # Onboarding and wallet status
 - Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
@@ -843,7 +844,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
+<!-- file: notes\2026-12-15-claude-sideways-scroll.md -->
 
 # Sideways scrolling on iPhone
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -859,7 +860,7 @@ The zoom itself can't be reproduced off-device. The owner needs to confirm on th
 
 ---
 
-<!-- file: notes/2026-12-15-claude-today-offline.md -->
+<!-- file: notes\2026-12-15-claude-today-offline.md -->
 
 # Today and offline reading
 - Assistant: Claude Code  ·  Date: 2026-12-15

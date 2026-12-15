@@ -43,7 +43,7 @@ Splits: equal, by weight (e.g. 2:1:1), exact amounts, or itemised with tax, serv
 - Only the person who recorded an entry can edit or void it. Voided entries stay in history but leave all totals.
 - Settling up shows **suggested repayments** (largest first, deterministic). Nothing is recorded until someone confirms a repayment that actually happened.
 
-## Proposed storage and API (not built)
+## Storage and API (live since 14 December 2026)
 
 Schema 5 adds two tables to the member SQLite database: `wallet_entries` (id, creator, kind, currency, total, payload JSON with payers, shares, label, date and rate, revision, void) and `wallet_submissions` (submission ID, actor, fingerprint, result). One migration, no change to existing tables.
 
