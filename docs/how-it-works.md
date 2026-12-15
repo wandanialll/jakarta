@@ -22,7 +22,7 @@ This repo is the single shared trip plan for people and AI assistants. Everythin
 | Role | Who | Can |
 | --- | --- | --- |
 | Owner | The repo owner | Merge to `main`, change settings, decide |
-| Orchestrator | Claude Code, on branch `claude/vigilant-hopper-u6780z` | Review all proposals, keep files consistent, apply handoffs, open pull requests |
+| Orchestrator | Claude Code, on branch `claude/intelligent-faraday-04z8xy` | Review all proposals, keep files consistent, apply handoffs, open pull requests |
 | Coding assistants | Codex, Gemini CLI, Copilot, Cursor, other Claude Code sessions | Read `AGENTS.md`; work on a branch `<assistant>/<topic>`; open a pull request into `main` |
 | Chat assistants | ChatGPT, Gemini, Claude.ai, any app that reads links | Read the site or `CONTEXT.md`; produce a HANDOFF block or a pre-filled issue link |
 | Friends | Anyone with the site link | Read; suggest changes through their assistant and a GitHub issue |
