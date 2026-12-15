@@ -84,7 +84,7 @@ Open an audit PR against main. Include tests, schema compatibility, backups and 
 
 ## Existing production system
 
-Ubuntu 24.04 in Singapore, DigitalOcean Droplet named jakarta. The owner controls Cloudflare DNS. The DigitalOcean Web Console has been used for authorized administration because direct SSH from the prior cloud environment failed. An authorized personal SSH connection may work elsewhere. Never paste private SSH keys, VAPID material, sign-in tokens, API credentials or owner links into issues or handoffs.
+Ubuntu 24.04 in Singapore, DigitalOcean Droplet named jakarta. The owner controls Cloudflare DNS. Direct SSH as root from the owner's own computer works and was used for the 15 December 2026 API release. It failed only from a cloud environment, which is why the DigitalOcean Web Console was used before; it remains a fallback. Never paste private SSH keys, VAPID material, sign-in tokens, API credentials or owner links into issues or handoffs.
 
 | Component | Configuration |
 | --- | --- |
