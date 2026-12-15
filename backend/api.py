@@ -1024,8 +1024,28 @@ def shared(request: Request):
             ],
             edit=can_edit(c, u),
             people=people,
+            group=group(c, u),
             proposals=proposals,
         )
+
+
+def group(c, u):
+    """Who is on the trip, for every member: name, initials and role only.
+    Budgets, diet and constraints stay private. Owner first, then by name."""
+    out = []
+    for r in c.execute("select * from members where removed=0").fetchall():
+        profile = json.loads(r["profile"])
+        role = "owner" if r["role"] == "owner" else "editor" if can_edit(c, r) else "member"
+        out.append(
+            dict(
+                id=r["id"],
+                name=profile["name"],
+                avatar=profile.get("avatar") or profile["name"][:1],
+                role=role,
+                me=r["id"] == u["id"],
+            )
+        )
+    return sorted(out, key=lambda m: (m["role"] != "owner", m["name"].lower()))
 
 
 @app.get("/api/history/{day}")

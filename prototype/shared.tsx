@@ -1,3 +1,4 @@
+import type { GroupMember } from "./group";
 import {
   useEffect,
   useRef,
@@ -42,6 +43,7 @@ type Plan = {
   days: Snapshot[];
   edit: boolean;
   people: { id: string; name: string; edit: boolean }[];
+  group?: GroupMember[];
   proposals: Proposal[];
 };
 export function usePlan(enabled: boolean) {
