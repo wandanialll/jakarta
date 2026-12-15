@@ -832,7 +832,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes\2026-12-15-claude-today-offline.md -->
+<!-- file: notes/2026-12-15-claude-today-offline.md -->
 
 # Today and offline reading
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -854,7 +854,7 @@ Lost-phone recovery (needs a server release).
 
 ---
 
-<!-- file: notes\2026-12-15-claude-ux-pass.md -->
+<!-- file: notes/2026-12-15-claude-ux-pass.md -->
 
 # UX pass
 - Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
@@ -873,7 +873,7 @@ Lost-phone recovery (needs a server release).
 
 ---
 
-<!-- file: notes\2026-12-15-claude-wallet-splits.md -->
+<!-- file: notes/2026-12-15-claude-wallet-splits.md -->
 
 # Wallet splits in the app
 - Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
