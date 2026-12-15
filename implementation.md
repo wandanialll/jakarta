@@ -42,13 +42,15 @@ These are proposed work packages, not parallel assignments. Select one per PR an
 
 Automated evidence so far includes a clean static publish, schema upgrades, encrypted snapshot restore, two virtual passkeys, a third requesting browser, editor permissions, stale writes, undo, reactions, session cleanup, simulated bundle changes and missing-module recovery. Push transport and Google widgets were mocked. Physical-device tests above remain open.
 
-### 2. Wallet and settlement MVP — next feature
+### 2. Wallet and settlement — shipped 14 December 2026, extensions open
 
-- [ ] Agree on a sample ledger and API contract first. Draft: [docs/wallet-contract.md](docs/wallet-contract.md), arithmetic in backend/ledger.py with tests (22 passing, acceptance fixture included). Waiting on the owner's answers to its six questions. Support MYR in sen and IDR in whole rupiah. Use integer minor units. Store currency, original amount, date, rate source and an immutable conversion snapshot. Separate planned costs, cash movements, personal expenses and shared obligations.
-- [ ] Start with a private wallet and persistent personal spending. Add equal and custom splits, selected participants, multiple payers, item shares, taxes and fees. Require both payer and share totals to balance. Distribute remainders deterministically by stable ID. Use idempotent writes and revision checks.
-- [ ] Show what I paid, my share, what I owe and what others owe me. Record partial repayments explicitly. A settlement must not count as new spending. Confirm simplified debt suggestions before recording anything. Never initiate a transfer.
-- [ ] Enforce participation on every read, write, export and event. Keep private amounts and labels out of group activity. No receipt upload until a separate content, access and deletion policy is accepted.
-- [ ] Acceptance fixture — A pays RM 100.01 for A, B and C. With stable ordering A/B/C, shares are 33.34, 33.34 and 33.33. B repays RM 10. A is owed RM 56.67. D, even as owner, sees no entry. Repeat with IDR, changed FX, retries, edits, voids and offline replay.
+Shipped: contract agreed as proposed (decisions.md, 14 December; [docs/wallet-contract.md](docs/wallet-contract.md)). Reference ledger in backend/ledger.py with tests and the acceptance fixture; browser mirror in prototype/ledger.ts with parity tests. Schema 5 (wallet_entries, wallet_submissions), GET and POST /api/wallet, health feature `wallet`, live on the Droplet. prototype/wallet.tsx shows your position per currency, settle-up with Mark paid, add expense (equal, just me, custom; editable rupiah rate snapshot) and void. Integer minor units, stable remainders, submission IDs, revision checks and participant-only reads are in place.
+
+- [ ] Multiple payers, weighted splits and itemised bills with tax, service and fees spread in proportion, in the UI (check what ledger.py already accepts first).
+- [ ] Optional personal money-changer exchange entries that supply a rate (decision 5).
+- [ ] Offline queue for wallet writes, replayed with the existing submission IDs.
+- [ ] Physical-device test with real members: add, split, settle, void, retry; confirm a non-participant (including the owner) sees nothing and wallet events stay out of the feed and push.
+- No receipt upload until a separate content, access and deletion policy is accepted. Never initiate a transfer.
 
 ### 3. Account and data durability
 

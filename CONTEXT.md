@@ -89,6 +89,8 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-15 | No backup outside the server. The daily encrypted snapshots stay on the Droplet with their key | Owner accepts that losing the Droplet loses the private plan and wallet | Owner |
+| 2026-12-15 | Home becomes Today during the trip. Each member chooses whether a device keeps the plan for reading without signal | Useful while walking around; a shared laptop shouldn't keep a copy by default | Owner approved Today with offline reading; opt-in per the existing privacy rules, proposed by Claude Code |
 | 2026-12-14 | A place in Ideas has no day or time; an editor assigns them when adding it to the plan | It is only an idea at that point | Owner |
 | 2026-12-14 | Adding a place from Ideas uses the same form as Add stop | One way to enter a place, and nothing to retype | Owner |
 | 2026-12-14 | Change one stop at a time, saved at once with Undo; no whole-day drafts | Drafts were confusing and lost on reload | Owner, proposed by Claude Code |
@@ -527,6 +529,9 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-15 | implementation.md: wallet marked shipped (it still read as waiting on owner answers); open wallet extensions listed | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-15 | During the trip Home opens on today: next stop, when to leave, Google Maps, then the rest of the day. "Keep plan on this device" opens the app and plan without signal (read only, deleted on sign-out). No server change | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-15 | Dropped the off-host backup from the plan | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Fix the app sliding sideways after typing on iPhone: fields used 15 px text, which makes iOS zoom in and stay zoomed. Now 16 px, with a smoke check | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | Server release: api.py with ideas.place deployed before its UI, schema 6 to 7. Upgrade and rollback rehearsed on a copy first; existing data unchanged | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-14 | A place shared in Ideas needs no day or time. Editors give it both with Add to plan on its card, which then shows the day it is planned for (schema 7) | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -820,25 +825,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-14-claude-stops-and-members.md -->
-
-# Stops one at a time, and member removal
-- Assistant: Claude Code  ·  Date: 2026-12-14
-## Discussed
-Owner found adding a stop confusing and approved a bottom sheet that saves at once, dropping the whole-day draft. Owner also asked for member removal.
-## Changed (files)
-- prototype/stops.ts (tests in stops.test.mjs): one-stop add, edit, remove; undo; clash detection; automatic history reason.
-- prototype/shared.tsx, main.tsx, place.tsx, style.css: stop sheet, suggestion review, history, Members with Editor switch and Remove, saved bar.
-- prototype/wallet.tsx: members always use the shared wallet; it refreshes while open; removed people are left out of new splits.
-- backend/api.py: schema 6 (members.removed), POST /api/members/remove, proposals re-applied to the latest day (test_rebase.py). migrate() now closes the database when it refuses a schema.
-## Release
-Merging publishes the static UI, which works on the schema 5 API: Remove stays hidden, and suggestions still retire on any edit until the API is released. The API needs the operator procedure in SETUP.md and the schema 6 notes in ARCHITECTURE.md.
-## Checks
-Unit tests (29 Python, 15 Node), preview:publish and smoke pass on Windows with Chrome, including simultaneous edits, same-stop conflict, undo, protected stops and removal. Screens checked at 390 px in light and dark. Not checked on a physical iPhone.
-
----
-
-<!-- file: notes/2026-12-14-claude-wallet-contract.md -->
+<!-- file: notes\2026-12-14-claude-wallet-contract.md -->
 
 # Wallet contract and reference ledger
 - Assistant: Claude Code  ·  Date: 2026-12-14
@@ -873,7 +860,7 @@ Owner answers to the six questions in docs/wallet-contract.md. Then: schema 5 mi
 
 ---
 
-<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
+<!-- file: notes\2026-12-15-claude-sideways-scroll.md -->
 
 # Sideways scrolling on iPhone
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -886,3 +873,25 @@ No screen is wider than the phone: checked every page and sheet at 390 and 320 p
 - backend/smoke.py: checks page width and field text size on Profile, Ideas, Add to plan and Wallet.
 ## Not confirmed
 The zoom itself can't be reproduced off-device. The owner needs to confirm on the iPhone.
+
+---
+
+<!-- file: notes\2026-12-15-claude-today-offline.md -->
+
+# Today and offline reading
+- Assistant: Claude Code  ·  Date: 2026-12-15
+## Discussed
+Owner: no extra backup outside the server; build Today with offline reading.
+## Decided
+- Home turns into Today on 8-11 January, Jakarta time. No sixth tab.
+- Offline copy is opt-in per device, following SECURITY.md, and read only.
+- "Leave by" is left out where a travel note may describe the way onward: the seeded mornings use it that way until the first stop without a note (for example the Bogor train).
+## Changed (files)
+- prototype/clock.ts (tested), today.tsx, offline.ts, public/sw.js, main.tsx, shared.tsx, members.tsx, style.css
+- backend/smoke.py stops and restarts its server to test this for real. No API or schema change.
+## Checked
+Chrome and WebKit: open and reload with the server off, return to live, sign-out and revoked session delete the copy. 390 and 320 px, light and dark.
+## Not confirmed
+A real iPhone in airplane mode, from the Home Screen icon.
+## Next
+Lost-phone recovery (needs a server release).
