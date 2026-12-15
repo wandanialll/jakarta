@@ -826,7 +826,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes\2026-12-15-claude-onboarding-wallet-status.md -->
+<!-- file: notes/2026-12-15-claude-onboarding-wallet-status.md -->
 
 # Onboarding and wallet status
 - Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
@@ -844,7 +844,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes\2026-12-15-claude-sideways-scroll.md -->
+<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
 
 # Sideways scrolling on iPhone
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -860,7 +860,7 @@ The zoom itself can't be reproduced off-device. The owner needs to confirm on th
 
 ---
 
-<!-- file: notes\2026-12-15-claude-today-offline.md -->
+<!-- file: notes/2026-12-15-claude-today-offline.md -->
 
 # Today and offline reading
 - Assistant: Claude Code  ·  Date: 2026-12-15
