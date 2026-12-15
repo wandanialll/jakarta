@@ -1242,3 +1242,21 @@ footer {
   width: 100%;
   margin-top: 20px;
 }
+
+/* Group: who is going. Initials in a lilac circle, role underneath. */
+.row.person {
+  min-height: 52px;
+}
+.row.person .avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.row.person .you {
+  display: inline;
+  font-weight: 400;
+}

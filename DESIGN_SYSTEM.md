@@ -73,6 +73,7 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **One form per thing.** A stop is always entered with `StopForm`, whichever sheet it sits in. Ask for a detail only when it's needed: a place in Ideas has no day or time until Add to plan. A sheet that covers two kinds starts with a segmented control (Idea or Place) and keeps what was typed when switching.
 - **Place field** (`.placeInput`). One input with Search Google inside it on the right.
 - **Switch** (`role="switch"`). An on/off setting for the row it sits in, with a short label. Use a checkbox to pick people from a list.
+- **Group** (`.row.person`). Who is going, on Home: lilac initials circle, name (with "you"), role underneath. Never budgets, diet or constraints.
 - **Next stop card** (`.upNext`). One per page, on Home during the trip, in place of the banner. Filled with the day's pastel: label with the time left, 22 px time and name, then "Leave by" and how to get there, Details and Google Maps. Show "Leave by" only when the note clearly describes the way to that stop.
 - **No signal.** One lilac notice with the time of the saved copy. Hide what can't work instead of letting it fail.
 - **Saved bar** (`.toast`). Graphite bar above the tab bar with the result and Undo, 10 seconds. The changed row (`.row.fresh`) is tinted mint meanwhile. Save at once and offer Undo instead of asking for a review first.

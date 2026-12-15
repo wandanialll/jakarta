@@ -24,6 +24,7 @@ import {
 } from "./members";
 import { IdeaCard, IdeaSamples, IdeaSheet } from "./ideas";
 import { useWallet, WalletPage, WalletSamples } from "./wallet";
+import { Group, SAMPLE_GROUP } from "./group";
 import { hhmm, tripDay, wib } from "./clock";
 import { offline, when, type Copy } from "./offline";
 import { OfflineSwitch, Today, TodaySamples, useNow } from "./today";
@@ -316,6 +317,8 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
       null,
     );
   const owner = user?.role === "owner";
+  // Who is going. Members get it with the plan once the API sends it.
+  const group = user ? shared.data?.group : SAMPLE_GROUP;
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => tell(null), 10000);
@@ -522,7 +525,7 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                 <div>
                   <span className="eyebrow">INDONESIA · 8–11 JAN 2027</span>
                   <h1>Jakarta</h1>
-                  <p>4 days · 4 people · WIB</p>
+                  <p>4 days · {(group?.length || 4) + " people"} · WIB</p>
                   <button className="primary" onClick={() => go("Itinerary")}>
                     Itinerary <ArrowRight size={16} />
                   </button>
@@ -569,6 +572,12 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
               </article>
               {!saved && (
                 <div className="stack">
+                  {group && (
+                    <Group
+                      group={group}
+                      manage={owner ? () => go("Profile") : undefined}
+                    />
+                  )}
                   <article>
                     <div className="between section">
                       <h2 className="label">Budget</h2>
