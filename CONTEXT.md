@@ -89,6 +89,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-15 | Four tabs (Home, Itinerary, Ideas, Wallet); the map is a switch inside Itinerary; page actions open sheets; maintenance lives on Profile | Explore repeated the itinerary, and long inline forms and footer tools pushed what people came for down the page | Owner gave Claude Code autonomy over UX flow |
 | 2026-12-15 | No backup outside the server. The daily encrypted snapshots stay on the Droplet with their key | Owner accepts that losing the Droplet loses the private plan and wallet | Owner |
 | 2026-12-15 | Home becomes Today during the trip. Each member chooses whether a device keeps the plan for reading without signal | Useful while walking around; a shared laptop shouldn't keep a copy by default | Owner approved Today with offline reading; opt-in per the existing privacy rules, proposed by Claude Code |
 | 2026-12-14 | A place in Ideas has no day or time; an editor assigns them when adding it to the plan | It is only an idea at that point | Owner |
@@ -529,6 +530,8 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-15 | Sizes and spacing: fields exactly 44 px (were 45, font shorthand reset the line height); two button heights, 44 and 36 (Home banner 38 and section-header buttons 36/44 mixed before); 28 px between sections; title rows no longer touch the list below; button groups wrap with even gaps; Check for updates aligned; footer separated by a hairline; wallet form legends match labels, help text spaced, Add expense fills the sheet | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-15 | UX pass (docs/ux-review-2026-12-15.md): Explore tab folded into Itinerary as a Map/List switch (four tabs); Wallet leads with your balance and an Add expense button that opens a sheet, then settle-up, recent, spending; Profile puts sign-in first when signed out and your details first when signed in, account and devices last; guest avatar is a person icon; theme choice is remembered; Check for updates and Components moved to Profile; What if? shows 24-hour times. Smoke test follows the moved controls | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | Wallet: Several people can pay one expense; new splits Shares (weights, e.g. 2:1:1) and Items (each item to its people, tax and service in proportion). Browser ledger gains splitItems with a parity test against the server's numbers. App only; the live API already accepted these | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | AGENTS.md and docs/how-it-works.md name claude/intelligent-faraday-04z8xy as the orchestrator branch; wallet contract storage section no longer says "not built" | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | implementation.md: wallet marked shipped (it still read as waiting on owner answers); open wallet extensions listed | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -827,23 +830,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
-
-# Sideways scrolling on iPhone
-- Assistant: Claude Code  ·  Date: 2026-12-15
-## Discussed
-Owner: the app becomes scrollable horizontally after certain actions.
-## Found
-No screen is wider than the phone: checked every page and sheet at 390 and 320 px in Chrome and WebKit with long names and links. Every field used 15 px text, and iOS zooms the page when a field under 16 px is focused, which leaves it able to slide sideways.
-## Changed (files)
-- prototype/style.css: all fields use 16 px text. Pinch zoom stays available.
-- backend/smoke.py: checks page width and field text size on Profile, Ideas, Add to plan and Wallet.
-## Not confirmed
-The zoom itself can't be reproduced off-device. The owner needs to confirm on the iPhone.
-
----
-
-<!-- file: notes/2026-12-15-claude-today-offline.md -->
+<!-- file: notes\2026-12-15-claude-today-offline.md -->
 
 # Today and offline reading
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -865,7 +852,26 @@ Lost-phone recovery (needs a server release).
 
 ---
 
-<!-- file: notes/2026-12-15-claude-wallet-splits.md -->
+<!-- file: notes\2026-12-15-claude-ux-pass.md -->
+
+# UX pass
+- Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
+## Discussed
+- Owner asked for a full review of the design system and flows, with freedom to move pages. Findings in docs/ux-review-2026-12-15.md.
+## Changed (files)
+- prototype/main.tsx: Explore folded into Itinerary (Map/List), four tabs; Profile order; guest avatar icon; theme remembered; What if? 24-hour; Components link only on Profile.
+- prototype/wallet.tsx: Add expense in a sheet; page order balance, add, settle up, recent, spending.
+- prototype/members.tsx: signed-out Profile leads with Sign in; phone sign-in secondary.
+- prototype/activity.tsx: Check for updates only on Profile.
+- prototype/style.css, DESIGN_SYSTEM.md, decisions.md, docs/changelog.md, backend/smoke.py.
+- Checked as a guest at 375 px and 1280 px. Not signed in, not on a real phone; smoke test updated but not run.
+## Open questions
+- Rename Ideas and suggestions as one "Suggestions" with a pending count on Itinerary?
+- Browser Back between tabs.
+
+---
+
+<!-- file: notes\2026-12-15-claude-wallet-splits.md -->
 
 # Wallet splits in the app
 - Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15

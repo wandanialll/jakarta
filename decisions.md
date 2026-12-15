@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-15 | Four tabs (Home, Itinerary, Ideas, Wallet); the map is a switch inside Itinerary; page actions open sheets; maintenance lives on Profile | Explore repeated the itinerary, and long inline forms and footer tools pushed what people came for down the page | Owner gave Claude Code autonomy over UX flow |
 | 2026-12-15 | No backup outside the server. The daily encrypted snapshots stay on the Droplet with their key | Owner accepts that losing the Droplet loses the private plan and wallet | Owner |
 | 2026-12-15 | Home becomes Today during the trip. Each member chooses whether a device keeps the plan for reading without signal | Useful while walking around; a shared laptop shouldn't keep a copy by default | Owner approved Today with offline reading; opt-in per the existing privacy rules, proposed by Claude Code |
 | 2026-12-14 | A place in Ideas has no day or time; an editor assigns them when adding it to the plan | It is only an idea at that point | Owner |

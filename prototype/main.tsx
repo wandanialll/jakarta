@@ -32,6 +32,7 @@ import { createRoot } from "react-dom/client";
 import {
   House,
   CalendarDays,
+  List as ListIcon,
   Map as MapIcon,
   MessagesSquare,
   Wallet,
@@ -65,7 +66,6 @@ import { days, budget, fx } from "./trip.json";
 const nav = [
   ["Home", House],
   ["Itinerary", CalendarDays],
-  ["Explore", MapIcon],
   ["Ideas", MessagesSquare],
   ["Wallet", Wallet],
 ] as const;
@@ -184,6 +184,7 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
           ? "Activity"
           : left.page || route(),
     ),
+    [view, setView] = useState<"list" | "map">("list"),
     [day, choose] = useState(() =>
       left.day < 0 ? Math.max(0, tripDay(Date.now())) : left.day,
     ),
@@ -206,8 +207,11 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
     return () => window.removeEventListener("popstate", onBack);
   }, []);
   const [theme, setTheme] = useState(
-    matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light",
+    () =>
+      localStorage.getItem("jakarta-theme") ??
+      (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"),
   );
+  useEffect(() => localStorage.setItem("jakarta-theme", theme), [theme]);
   const [name, setName] = useState(user ? user.name : "You"),
     [avatar, setAvatar] = useState(user ? user.avatar : "Y"),
     [limit, setLimit] = useState(user ? (user.limit ?? 0) : 600),
@@ -477,7 +481,7 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
             className="avatar lilac"
             onClick={() => go("Profile")}
           >
-            {avatar.slice(0, 2)}
+            {user ? avatar.slice(0, 2) : <UserRound size={18} />}
           </button>
         )}
       </header>
@@ -529,7 +533,12 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
               <article>
                 <div className="between section">
                   <h2 className="label">Days</h2>
-                  <button onClick={() => go("Explore")}>
+                  <button
+                    onClick={() => {
+                      setView("map");
+                      go("Itinerary");
+                    }}
+                  >
                     <MapIcon size={16} />
                     Map
                   </button>
@@ -623,20 +632,37 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                 </button>
               </div>
             )}
-            {(page === "Itinerary" || page === "Explore") && (
+            {page === "Itinerary" && (
               <>
                 {tabs}
                 <article>
                   <div className="between">
                     <h2>{titles[day]}</h2>
-                    {page === "Itinerary" && !user && !saved && (
-                      <button onClick={() => toggle(!compare)}>
-                        <GitBranch size={17} />
-                        {compare ? "Close" : "What if?"}
-                      </button>
-                    )}
+                    <div className="headTools">
+                      {!user && !saved && view === "list" && (
+                        <button onClick={() => toggle(!compare)}>
+                          <GitBranch size={17} />
+                          {compare ? "Close" : "What if?"}
+                        </button>
+                      )}
+                      {!compare && (
+                        <button
+                          aria-pressed={view === "map"}
+                          onClick={() =>
+                            setView(view === "map" ? "list" : "map")
+                          }
+                        >
+                          {view === "map" ? (
+                            <ListIcon size={17} />
+                          ) : (
+                            <MapIcon size={17} />
+                          )}
+                          {view === "map" ? "List" : "Map"}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  {page === "Explore" ? (
+                  {view === "map" && !compare ? (
                     <>
                       <Area items={steps} open={select} />
                       {rows(steps, day)}
@@ -673,7 +699,7 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                               })
                             }
                           />
-                          {s.time} · {s.name}
+                          {hhmm(s.time)} · {s.name}
                         </label>
                       ))}
                       <p>
@@ -765,14 +791,11 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
             {page === "Wallet" && (
               <WalletPage w={wallet} limit={limit} go={go} />
             )}
-            {page === "Profile" && (
+            {page === "Profile" && !user && (
               <>
-                {!invite && <PhoneAccess user={user} />}
                 <Access user={user} />
+                {!invite && <PhoneAccess user={user} />}
               </>
-            )}
-            {page === "Profile" && user?.role === "owner" && (
-              <Members shared={shared} removable={removable} />
             )}
             {page === "Profile" && user && (
               <article>
@@ -844,6 +867,15 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                 </button>
               </article>
             )}
+            {page === "Profile" && user?.role === "owner" && (
+              <Members shared={shared} removable={removable} />
+            )}
+            {page === "Profile" && user && (
+              <>
+                <PhoneAccess user={user} />
+                <Access user={user} />
+              </>
+            )}
             {page === "Components" && (
               <article>
                 <h2>Surfaces & actions</h2>
@@ -893,7 +925,7 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
             )}
           </>
         )}
-        <Updates />
+        <Updates manual={page === "Profile"} />
         <footer>
           <span>
             {user
@@ -902,10 +934,12 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                 ? "Saved copy · Read only"
                 : "Guest preview · Changes reset on refresh"}
           </span>
-          <button onClick={() => go("Components")}>
-            <Palette size={16} />
-            Components
-          </button>
+          {page === "Profile" && (
+            <button onClick={() => go("Components")}>
+              <Palette size={16} />
+              Components
+            </button>
+          )}
         </footer>
       </main>
       {target && (

@@ -345,10 +345,11 @@ def test(root):
         # The wallet page writes through the same API.
         a.reload()
         click(a, "Wallet")
+        click(a, "Add expense")  # opens the sheet
         a.get_by_label("What for").fill("Taxi")
         a.get_by_label("Amount").fill("50.001")
         a.get_by_text("Rp 25.001").wait_for()  # leftover rupiah by stable ID
-        click(a, "Add expense")
+        a.locator("dialog .primary", has_text="Add expense").click()
         a.get_by_text("Taxi", exact=True).wait_for()
         assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
         m.reload()
@@ -440,6 +441,7 @@ def test(root):
         # Simulate a changed release while the old app and worker are running.
         assert a.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)")
         assert a.evaluate("caches.keys()") == []
+        a.get_by_label("Profile").click()  # Check for updates lives on Profile
         click(a, "Check for updates")
         a.get_by_text("You're up to date.").wait_for()
         a.route(
@@ -453,7 +455,7 @@ def test(root):
         a.get_by_text("Update now").wait_for()
         a.once("dialog", lambda d: d.dismiss())
         click(a, "Update now")
-        a.get_by_text("Trip activity").wait_for()
+        a.get_by_role("heading", name="Profile").wait_for()
         a.unroute("**/preview/?check=*")
         a.once("dialog", lambda d: d.accept())
         click(a, "Update now")

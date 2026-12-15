@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
+import { Sheet } from "./shared";
 import { api, type Member } from "./members";
 import { fx, budget } from "./trip.json";
 import {
@@ -195,6 +196,7 @@ export function WalletPage({
   go: (page: string) => void;
 }) {
   const b = w.book;
+  const [adding, add] = useState(false);
   if (!b)
     return (
       <article>
@@ -213,6 +215,16 @@ export function WalletPage({
       )}
       {w.offline && <p role="alert">Offline. Amounts may be out of date.</p>}
       <Positions b={b} />
+      <button className="primary wide" onClick={() => add(true)}>
+        <Plus size={18} /> Add expense
+      </button>
+      {adding && (
+        <Sheet title="Add expense" leave={() => add(false)}>
+          <AddExpense w={w} done={() => add(false)} />
+        </Sheet>
+      )}
+      <SettleUp w={w} />
+      <History w={w} />
       <article>
         <h2 className="label section">Your spending</h2>
         <div className="between">
@@ -226,9 +238,6 @@ export function WalletPage({
         </small>
         {!limit && <button onClick={() => go("Profile")}>Set a budget</button>}
       </article>
-      <SettleUp w={w} />
-      <AddExpense w={w} />
-      <History w={w} />
     </>
   );
 }
@@ -338,7 +347,7 @@ function balance(got: number, total: number, cur: Cur, what: string) {
     );
 }
 
-function AddExpense({ w }: { w: Wallet }) {
+function AddExpense({ w, done }: { w: Wallet; done: () => void }) {
   const b = w.book!;
   // People taken off the trip keep their old entries but join no new ones.
   const people = b.people.filter((p) => !p.removed);
@@ -402,312 +411,308 @@ function AddExpense({ w }: { w: Wallet }) {
   const setItem = (i: number, it: Item) =>
     setItems(items.map((x, j) => (j === i ? it : x)));
   return (
-    <article>
-      <h2 className="label section">Add expense</h2>
-      <form
-        className="walletForm"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (problem) return;
-          const ok = await w.write({
-            op: "add",
-            entry: {
-              kind: "expense",
-              currency: cur,
-              total,
-              paid,
-              shares,
-              label: label.trim(),
-              date: today(),
-              ...(cur === "IDR" && {
-                rate: {
-                  idr_per_myr: rate,
-                  source:
-                    rate === TRIP_RATE
-                      ? "Trip reference rate"
-                      : "Entered by traveller",
-                  at: today(),
-                },
-              }),
-            },
-          });
-          if (ok) {
-            setLabel("");
-            setAmount("");
-            setCustom({});
-            setPayers({});
-            setItems([{ amount: "", people: [] }]);
-            setExtra("");
-          }
-        }}
-      >
-        <label>
-          What for
+    <form
+      className="walletForm"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (problem) return;
+        const ok = await w.write({
+          op: "add",
+          entry: {
+            kind: "expense",
+            currency: cur,
+            total,
+            paid,
+            shares,
+            label: label.trim(),
+            date: today(),
+            ...(cur === "IDR" && {
+              rate: {
+                idr_per_myr: rate,
+                source:
+                  rate === TRIP_RATE
+                    ? "Trip reference rate"
+                    : "Entered by traveller",
+                at: today(),
+              },
+            }),
+          },
+        });
+        if (ok) {
+          setLabel("");
+          setAmount("");
+          setCustom({});
+          setPayers({});
+          setItems([{ amount: "", people: [] }]);
+          setExtra("");
+          done();
+        }
+      }}
+    >
+      <label>
+        What for
+        <input
+          value={label}
+          maxLength={80}
+          placeholder="Grab to Monas"
+          onChange={(e) => setLabel(e.target.value)}
+        />
+      </label>
+      <div className="amountRow">
+        <label className="grow">
+          Amount
           <input
-            value={label}
-            maxLength={80}
-            placeholder="Grab to Monas"
-            onChange={(e) => setLabel(e.target.value)}
+            value={amount}
+            inputMode="decimal"
+            placeholder={cur === "IDR" ? "87.000" : "25.50"}
+            onChange={(e) => setAmount(e.target.value)}
           />
         </label>
-        <div className="amountRow">
-          <label className="grow">
-            Amount
-            <input
-              value={amount}
-              inputMode="decimal"
-              placeholder={cur === "IDR" ? "87.000" : "25.50"}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </label>
-          <div className="tabs" role="group" aria-label="Currency">
-            {CURRENCIES.map((c) => (
-              <button
-                type="button"
-                key={c}
-                aria-pressed={cur === c}
-                onClick={() => setCur(c)}
-              >
-                {c === "IDR" ? "Rp" : "RM"}
-              </button>
-            ))}
-          </div>
+        <div className="tabs" role="group" aria-label="Currency">
+          {CURRENCIES.map((c) => (
+            <button
+              type="button"
+              key={c}
+              aria-pressed={cur === c}
+              onClick={() => setCur(c)}
+            >
+              {c === "IDR" ? "Rp" : "RM"}
+            </button>
+          ))}
         </div>
-        <label>
-          Paid by
-          <select value={payer} onChange={(e) => setPayer(e.target.value)}>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>
-                {name(b, p.id)}
-              </option>
-            ))}
-            <option value={SEVERAL}>Several people</option>
-          </select>
-        </label>
-        {payer === SEVERAL && (
-          <fieldset>
-            <legend>How much each paid</legend>
-            {people.map((p) => (
-              <label className="row" key={p.id}>
-                <span className="grow">{name(b, p.id)}</span>
-                <input
-                  className="share"
-                  inputMode="decimal"
-                  aria-label={name(b, p.id) + " paid"}
-                  value={payers[p.id] ?? ""}
-                  onChange={(e) =>
-                    setPayers({ ...payers, [p.id]: e.target.value })
-                  }
-                />
-              </label>
-            ))}
-          </fieldset>
-        )}
+      </div>
+      <label>
+        Paid by
+        <select value={payer} onChange={(e) => setPayer(e.target.value)}>
+          {people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {name(b, p.id)}
+            </option>
+          ))}
+          <option value={SEVERAL}>Several people</option>
+        </select>
+      </label>
+      {payer === SEVERAL && (
         <fieldset>
-          <legend>Split</legend>
-          <div className="tabs wrap" role="group" aria-label="Split">
-            {(
-              [
-                ["equal", "Equally"],
-                ["me", "Just me"],
-                ["weights", "Shares"],
-                ["custom", "Amounts"],
-                ["items", "Items"],
-              ] as [Mode, string][]
-            ).map(([m, text]) => (
-              <button
-                type="button"
-                key={m}
-                aria-pressed={mode === m}
-                onClick={() => setMode(m)}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-          {mode === "equal" &&
-            people.map((p) => (
-              <label className="row" key={p.id}>
-                <input
-                  type="checkbox"
-                  checked={chosen.includes(p.id)}
-                  onChange={() =>
-                    choose(
-                      chosen.includes(p.id)
-                        ? chosen.filter((x) => x !== p.id)
-                        : [...chosen, p.id],
-                    )
-                  }
-                />
-                <span className="grow">{name(b, p.id)}</span>
-                {shown(p.id)}
-              </label>
-            ))}
-          {mode === "weights" && (
-            <>
-              {people.map((p) => (
-                <div className="row" key={p.id}>
-                  <span className="grow">
-                    {name(b, p.id)}
-                    <small className="money"> {shown(p.id)}</small>
-                  </span>
-                  <div
-                    className="stepper"
-                    role="group"
-                    aria-label={"Shares for " + name(b, p.id)}
-                  >
-                    <button
-                      type="button"
-                      aria-label="Fewer"
-                      disabled={weightOf(p.id) === 0}
-                      onClick={() =>
-                        setWeights({ ...weights, [p.id]: weightOf(p.id) - 1 })
-                      }
-                    >
-                      −
-                    </button>
-                    <output>{weightOf(p.id)}</output>
-                    <button
-                      type="button"
-                      aria-label="More"
-                      disabled={weightOf(p.id) >= 20}
-                      onClick={() =>
-                        setWeights({ ...weights, [p.id]: weightOf(p.id) + 1 })
-                      }
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
-              <small>
-                Two shares pay twice as much as one. Zero is left out.
-              </small>
-            </>
-          )}
-          {mode === "custom" &&
-            people.map((p) => (
-              <label className="row" key={p.id}>
-                <span className="grow">{name(b, p.id)}</span>
-                <input
-                  className="share"
-                  inputMode="decimal"
-                  aria-label={"Share for " + name(b, p.id)}
-                  value={custom[p.id] ?? ""}
-                  onChange={(e) =>
-                    setCustom({ ...custom, [p.id]: e.target.value })
-                  }
-                />
-              </label>
-            ))}
-          {mode === "items" && (
-            <>
-              {items.map((it, i) => (
-                <div className="item" key={i}>
-                  <div className="row">
-                    <label className="grow">
-                      Item {i + 1}
-                      <input
-                        inputMode="decimal"
-                        value={it.amount}
-                        placeholder={cur === "IDR" ? "35.000" : "12.00"}
-                        onChange={(e) =>
-                          setItem(i, { ...it, amount: e.target.value })
-                        }
-                      />
-                    </label>
-                    {items.length > 1 && (
-                      <button
-                        type="button"
-                        className="icon"
-                        aria-label={`Remove item ${i + 1}`}
-                        onClick={() =>
-                          setItems(items.filter((_, j) => j !== i))
-                        }
-                      >
-                        <Trash2 size={18} aria-hidden />
-                      </button>
-                    )}
-                  </div>
-                  <div
-                    className="chips"
-                    role="group"
-                    aria-label={`Who had item ${i + 1}`}
-                  >
-                    {people.map((p) => (
-                      <button
-                        type="button"
-                        key={p.id}
-                        aria-pressed={it.people.includes(p.id)}
-                        onClick={() =>
-                          setItem(i, {
-                            ...it,
-                            people: it.people.includes(p.id)
-                              ? it.people.filter((x) => x !== p.id)
-                              : [...it.people, p.id],
-                          })
-                        }
-                      >
-                        {name(b, p.id)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => setItems([...items, { amount: "", people: [] }])}
-              >
-                Add item
-              </button>
-              <label>
-                Tax, service and fees
-                <input
-                  inputMode="decimal"
-                  value={extra}
-                  placeholder="0"
-                  onChange={(e) => setExtra(e.target.value)}
-                />
-                <small>Shared in proportion to each person's items.</small>
-              </label>
-              {each.length > 0 &&
-                people
-                  .filter((p) => shares[p.id])
-                  .map((p) => (
-                    <div className="row" key={p.id}>
-                      <span className="grow">{name(b, p.id)}</span>
-                      {shown(p.id)}
-                    </div>
-                  ))}
-            </>
-          )}
-          {mode === "equal" && each.length > 1 && (
-            <small>
-              {new Set(each).size === 1
-                ? `${fmt(each[0], cur)} each`
-                : "Leftover rupiah or sen go to the first names in a fixed order"}
-            </small>
-          )}
+          <legend>How much each paid</legend>
+          {people.map((p) => (
+            <label className="row" key={p.id}>
+              <span className="grow">{name(b, p.id)}</span>
+              <input
+                className="share"
+                inputMode="decimal"
+                aria-label={name(b, p.id) + " paid"}
+                value={payers[p.id] ?? ""}
+                onChange={(e) =>
+                  setPayers({ ...payers, [p.id]: e.target.value })
+                }
+              />
+            </label>
+          ))}
         </fieldset>
-        {cur === "IDR" && (
-          <label>
-            Rupiah per ringgit
-            <input
-              value={rate}
-              inputMode="decimal"
-              onChange={(e) => setRate(e.target.value.trim())}
-            />
-            <small>Trip rate. Change it if you got a different one.</small>
-          </label>
+      )}
+      <fieldset>
+        <legend>Split</legend>
+        <div className="tabs wrap" role="group" aria-label="Split">
+          {(
+            [
+              ["equal", "Equally"],
+              ["me", "Just me"],
+              ["weights", "Shares"],
+              ["custom", "Amounts"],
+              ["items", "Items"],
+            ] as [Mode, string][]
+          ).map(([m, text]) => (
+            <button
+              type="button"
+              key={m}
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        {mode === "equal" &&
+          people.map((p) => (
+            <label className="row" key={p.id}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(p.id)}
+                onChange={() =>
+                  choose(
+                    chosen.includes(p.id)
+                      ? chosen.filter((x) => x !== p.id)
+                      : [...chosen, p.id],
+                  )
+                }
+              />
+              <span className="grow">{name(b, p.id)}</span>
+              {shown(p.id)}
+            </label>
+          ))}
+        {mode === "weights" && (
+          <>
+            {people.map((p) => (
+              <div className="row" key={p.id}>
+                <span className="grow">
+                  {name(b, p.id)}
+                  <small className="money"> {shown(p.id)}</small>
+                </span>
+                <div
+                  className="stepper"
+                  role="group"
+                  aria-label={"Shares for " + name(b, p.id)}
+                >
+                  <button
+                    type="button"
+                    aria-label="Fewer"
+                    disabled={weightOf(p.id) === 0}
+                    onClick={() =>
+                      setWeights({ ...weights, [p.id]: weightOf(p.id) - 1 })
+                    }
+                  >
+                    −
+                  </button>
+                  <output>{weightOf(p.id)}</output>
+                  <button
+                    type="button"
+                    aria-label="More"
+                    disabled={weightOf(p.id) >= 20}
+                    onClick={() =>
+                      setWeights({ ...weights, [p.id]: weightOf(p.id) + 1 })
+                    }
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+            <small>
+              Two shares pay twice as much as one. Zero is left out.
+            </small>
+          </>
         )}
-        {amount && label && problem && <p role="alert">{problem}</p>}
-        {w.error && <p role="alert">{w.error}</p>}
-        <button className="primary" disabled={w.busy || !!problem}>
-          Add expense
-        </button>
-      </form>
-    </article>
+        {mode === "custom" &&
+          people.map((p) => (
+            <label className="row" key={p.id}>
+              <span className="grow">{name(b, p.id)}</span>
+              <input
+                className="share"
+                inputMode="decimal"
+                aria-label={"Share for " + name(b, p.id)}
+                value={custom[p.id] ?? ""}
+                onChange={(e) =>
+                  setCustom({ ...custom, [p.id]: e.target.value })
+                }
+              />
+            </label>
+          ))}
+        {mode === "items" && (
+          <>
+            {items.map((it, i) => (
+              <div className="item" key={i}>
+                <div className="row">
+                  <label className="grow">
+                    Item {i + 1}
+                    <input
+                      inputMode="decimal"
+                      value={it.amount}
+                      placeholder={cur === "IDR" ? "35.000" : "12.00"}
+                      onChange={(e) =>
+                        setItem(i, { ...it, amount: e.target.value })
+                      }
+                    />
+                  </label>
+                  {items.length > 1 && (
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label={`Remove item ${i + 1}`}
+                      onClick={() => setItems(items.filter((_, j) => j !== i))}
+                    >
+                      <Trash2 size={18} aria-hidden />
+                    </button>
+                  )}
+                </div>
+                <div
+                  className="chips"
+                  role="group"
+                  aria-label={`Who had item ${i + 1}`}
+                >
+                  {people.map((p) => (
+                    <button
+                      type="button"
+                      key={p.id}
+                      aria-pressed={it.people.includes(p.id)}
+                      onClick={() =>
+                        setItem(i, {
+                          ...it,
+                          people: it.people.includes(p.id)
+                            ? it.people.filter((x) => x !== p.id)
+                            : [...it.people, p.id],
+                        })
+                      }
+                    >
+                      {name(b, p.id)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setItems([...items, { amount: "", people: [] }])}
+            >
+              Add item
+            </button>
+            <label>
+              Tax, service and fees
+              <input
+                inputMode="decimal"
+                value={extra}
+                placeholder="0"
+                onChange={(e) => setExtra(e.target.value)}
+              />
+              <small>Shared in proportion to each person's items.</small>
+            </label>
+            {each.length > 0 &&
+              people
+                .filter((p) => shares[p.id])
+                .map((p) => (
+                  <div className="row" key={p.id}>
+                    <span className="grow">{name(b, p.id)}</span>
+                    {shown(p.id)}
+                  </div>
+                ))}
+          </>
+        )}
+        {mode === "equal" && each.length > 1 && (
+          <small>
+            {new Set(each).size === 1
+              ? `${fmt(each[0], cur)} each`
+              : "Leftover rupiah or sen go to the first names in a fixed order"}
+          </small>
+        )}
+      </fieldset>
+      {cur === "IDR" && (
+        <label>
+          Rupiah per ringgit
+          <input
+            value={rate}
+            inputMode="decimal"
+            onChange={(e) => setRate(e.target.value.trim())}
+          />
+          <small>Trip rate. Change it if you got a different one.</small>
+        </label>
+      )}
+      {amount && label && problem && <p role="alert">{problem}</p>}
+      {w.error && <p role="alert">{w.error}</p>}
+      <button className="primary" disabled={w.busy || !!problem}>
+        Add expense
+      </button>
+    </form>
   );
 }
 
