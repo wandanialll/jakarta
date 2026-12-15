@@ -46,7 +46,7 @@ Automated evidence so far includes a clean static publish, schema upgrades, encr
 
 Shipped: contract agreed as proposed (decisions.md, 14 December; [docs/wallet-contract.md](docs/wallet-contract.md)). Reference ledger in backend/ledger.py with tests and the acceptance fixture; browser mirror in prototype/ledger.ts with parity tests. Schema 5 (wallet_entries, wallet_submissions), GET and POST /api/wallet, health feature `wallet`, live on the Droplet. prototype/wallet.tsx shows your position per currency, settle-up with Mark paid, add expense (equal, just me, custom; editable rupiah rate snapshot) and void. Integer minor units, stable remainders, submission IDs, revision checks and participant-only reads are in place.
 
-- [ ] Multiple payers, weighted splits and itemised bills with tax, service and fees spread in proportion, in the UI (check what ledger.py already accepts first).
+- [x] Multiple payers ("Several people"), weighted splits (Shares) and itemised bills with tax, service and fees spread in proportion (Items), in the UI. No server change: ledger.py already accepted any balanced payers and shares. Not yet tried on a real phone.
 - [ ] Optional personal money-changer exchange entries that supply a rate (decision 5).
 - [ ] Offline queue for wallet writes, replayed with the existing submission IDs.
 - [ ] Physical-device test with real members: add, split, settle, void, retry; confirm a non-participant (including the owner) sees nothing and wallet events stay out of the feed and push.

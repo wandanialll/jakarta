@@ -94,6 +94,22 @@ export function allocate(
 export const splitEqual = (total: number, people: string[]) =>
   allocate(total, Object.fromEntries(people.map((p) => [p, 1])));
 
+/** Itemised bill, like the server's split_items: each item is shared equally
+ * by its people; extras (tax, service, fees) follow each person's items. */
+export function splitItems(
+  items: [number, string[]][],
+  extras: number[] = [],
+): Record<string, number> {
+  const shares: Record<string, number> = {};
+  for (const [amount, people] of items)
+    for (const [k, v] of Object.entries(splitEqual(amount, people)))
+      shares[k] = (shares[k] ?? 0) + v;
+  for (const extra of extras)
+    for (const [k, v] of Object.entries(allocate(extra, { ...shares })))
+      shares[k] = (shares[k] ?? 0) + v;
+  return shares;
+}
+
 /** Rupiah to sen at the entry's own rate, half to even (Python's round). */
 export function toMyr(idr: number, rate: Rate): number {
   const [i, f = ""] = rate.idr_per_myr.split(".");
