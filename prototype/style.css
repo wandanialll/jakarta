@@ -267,7 +267,7 @@ footer {
 article {
   min-width: 0;
   padding: 0;
-  margin: 20px 0 0;
+  margin: 28px 0 0;
   background: none;
   border: none;
 }
@@ -295,9 +295,10 @@ dialog::backdrop {
   background: #0000005c;
 }
 .section {
-  margin: 0 0 2px;
+  margin: 0 0 6px;
 }
 .section button:not(.primary) {
+  min-height: 36px;
   color: var(--quiet);
   font-weight: 550;
   padding: 0 8px;
@@ -634,10 +635,6 @@ footer button {
   .hero p {
     font-size: 14px;
   }
-  .hero .primary {
-    min-height: 38px;
-    padding: 0 12px;
-  }
   footer {
     flex-wrap: wrap;
     gap: 0;
@@ -711,7 +708,10 @@ article {
   overflow: hidden;
 }
 .checkBuild {
-  margin-top: 24px;
+  margin-top: 28px;
+}
+.checkBuild button {
+  padding-left: 0;
 }
 .updateBar {
   position: fixed;
@@ -903,8 +903,9 @@ article {
   opacity: 0.75;
   margin: 0;
 }
-article > button:not(.row) + button:not(.row) {
-  margin-left: 8px;
+/* Buttons placed straight in a section sit in a wrapping row with even gaps. */
+article > button:not(.row):not(.wide) {
+  margin: 0 8px 8px 0;
 }
 .balance strong {
   display: block;
@@ -1205,4 +1206,39 @@ button.wide {
   width: 100%;
   justify-content: center;
   margin: 0 0 20px;
+}
+
+/* Spacing: a section's title row never touches what follows it. */
+article > h2:not(.label) {
+  margin-bottom: 12px;
+}
+article > .between:not(.section) {
+  margin-bottom: 8px;
+}
+/* One field height: 44 px, the same as a button. */
+input:not([type="checkbox"]),
+select {
+  height: 44px;
+  padding-block: 0;
+}
+footer {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+/* Wallet form: legends read like labels; help text keeps its distance; the
+   sheet's action fills the width, like every other sheet. */
+.walletForm legend {
+  font-size: 13px;
+  font-weight: 600;
+}
+.walletForm label {
+  margin-top: 16px;
+}
+.walletForm label small,
+.walletForm fieldset > small {
+  margin-top: 6px;
+}
+.walletForm > button.primary {
+  width: 100%;
+  margin-top: 20px;
 }

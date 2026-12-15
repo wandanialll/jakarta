@@ -55,6 +55,7 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 
 ## Components
 
+- **Sizes and spacing.** Two button heights only: 44 px (standard, primary, sheet actions) and 36 px (compact: in-row actions and section-header links). Fields are exactly 44 px. Sections are 28 px apart; a section title keeps 6–12 px from the list below it; buttons placed straight in a section wrap with 8 px gaps. A sheet's main action fills its width.
 - **Buttons.** Primary: graphite fill, 44 px, radius 12. Secondary: outlined on `--panel`. Plain: text only, for section-header links ("Map", "Wallet"). In-row actions (e.g. "Paid") are 36 px with radius 8, still above WCAG 2.2 target size. Buttons wrap only between words.
 - **Section header.** `.between.section` with a `.label` heading and an optional plain link or small primary button on the right.
 - **Row.** 56 px minimum, 8 px vertical padding, hairline above (none above the first). Order: time (44 px, tabular) → 28 px pastel icon tile or 34 × 40 date tile → title and `small` meta → trailing value, action or chevron.
