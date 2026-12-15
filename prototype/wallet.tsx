@@ -7,7 +7,9 @@ import {
   fmt,
   localBook,
   parse,
+  allocate,
   splitEqual,
+  splitItems,
   type Book,
   type Cur,
   type Entry,
@@ -314,7 +316,27 @@ function SettleUp({ w }: { w: Wallet }) {
   );
 }
 
-type Mode = "equal" | "me" | "custom";
+type Mode = "equal" | "me" | "weights" | "custom" | "items";
+type Item = { amount: string; people: string[] };
+const SEVERAL = "several";
+
+/** Sum typed amounts; blank fields count as nothing. */
+function amounts(typed: Record<string, string>, cur: Cur) {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(typed))
+    if (v.trim()) out[k] = parse(v, cur);
+  return out;
+}
+const sum = (o: Record<string, number>) =>
+  Object.values(o).reduce((a, v) => a + v, 0);
+function balance(got: number, total: number, cur: Cur, what: string) {
+  if (got !== total)
+    throw Error(
+      got < total
+        ? `${fmt(total - got, cur)} ${what} left to assign`
+        : `${fmt(got - total, cur)} too much ${what}`,
+    );
+}
 
 function AddExpense({ w }: { w: Wallet }) {
   const b = w.book!;
@@ -325,31 +347,50 @@ function AddExpense({ w }: { w: Wallet }) {
     [amount, setAmount] = useState(""),
     [cur, setCur] = useState<Cur>("IDR"),
     [payer, setPayer] = useState(b.me),
+    [payers, setPayers] = useState<Record<string, string>>({}),
     [mode, setMode] = useState<Mode>("equal"),
     [chosen, choose] = useState<string[]>(everyone),
     [custom, setCustom] = useState<Record<string, string>>({}),
+    [weights, setWeights] = useState<Record<string, number>>({}),
+    [items, setItems] = useState<Item[]>([{ amount: "", people: [] }]),
+    [extra, setExtra] = useState(""),
     [rate, setRate] = useState(TRIP_RATE);
   useEffect(() => choose(everyone), [everyone.join()]);
+  const weightOf = (id: string) => weights[id] ?? 1;
   let total = 0,
+    paid: Record<string, number> = {},
     shares: Record<string, number> = {},
     problem = "";
   try {
     if (!label.trim()) throw Error("Add what it was for");
     total = parse(amount || "0", cur);
+    if (payer === SEVERAL) {
+      paid = amounts(payers, cur);
+      balance(sum(paid), total, cur, "paid");
+    } else paid = { [payer]: total };
     if (mode === "me") shares = { [b.me]: total };
     else if (mode === "equal") shares = splitEqual(total, chosen);
-    else {
-      for (const [k, v] of Object.entries(custom))
-        if (v.trim()) shares[k] = parse(v, cur);
-      const sum = Object.values(shares).reduce((a, v) => a + v, 0);
-      if (sum !== total)
-        throw Error(
-          sum < total
-            ? `${fmt(total - sum, cur)} left to assign`
-            : `${fmt(sum - total, cur)} too much assigned`,
-        );
+    else if (mode === "weights")
+      shares = allocate(
+        total,
+        Object.fromEntries(everyone.map((id) => [id, weightOf(id)])),
+      );
+    else if (mode === "custom") {
+      shares = amounts(custom, cur);
+      balance(sum(shares), total, cur, "");
+    } else {
+      const parts: [number, string[]][] = [];
+      for (const [i, it] of items.entries()) {
+        if (!it.amount.trim()) continue;
+        if (!it.people.length) throw Error(`Choose who had item ${i + 1}`);
+        parts.push([parse(it.amount, cur), it.people]);
+      }
+      if (!parts.length) throw Error("Add an item");
+      const fees = extra.trim() ? [parse(extra, cur)] : [];
+      shares = splitItems(parts, fees);
+      balance(sum(shares), total, cur, "");
     }
-    if (payer !== b.me && !shares[b.me])
+    if (!paid[b.me] && !shares[b.me])
       throw Error("Include yourself, as payer or in the split");
     if (cur === "IDR" && !/^\d{1,6}(\.\d{1,4})?$/.test(rate))
       throw Error("Enter the rupiah per ringgit rate, like 4430");
@@ -357,6 +398,9 @@ function AddExpense({ w }: { w: Wallet }) {
     problem = (e as Error).message;
   }
   const each = Object.values(shares);
+  const shown = (id: string) => (shares[id] ? fmt(shares[id], cur) : "");
+  const setItem = (i: number, it: Item) =>
+    setItems(items.map((x, j) => (j === i ? it : x)));
   return (
     <article>
       <h2 className="label section">Add expense</h2>
@@ -371,7 +415,7 @@ function AddExpense({ w }: { w: Wallet }) {
               kind: "expense",
               currency: cur,
               total,
-              paid: { [payer]: total },
+              paid,
               shares,
               label: label.trim(),
               date: today(),
@@ -391,6 +435,9 @@ function AddExpense({ w }: { w: Wallet }) {
             setLabel("");
             setAmount("");
             setCustom({});
+            setPayers({});
+            setItems([{ amount: "", people: [] }]);
+            setExtra("");
           }
         }}
       >
@@ -434,16 +481,38 @@ function AddExpense({ w }: { w: Wallet }) {
                 {name(b, p.id)}
               </option>
             ))}
+            <option value={SEVERAL}>Several people</option>
           </select>
         </label>
+        {payer === SEVERAL && (
+          <fieldset>
+            <legend>How much each paid</legend>
+            {people.map((p) => (
+              <label className="row" key={p.id}>
+                <span className="grow">{name(b, p.id)}</span>
+                <input
+                  className="share"
+                  inputMode="decimal"
+                  aria-label={name(b, p.id) + " paid"}
+                  value={payers[p.id] ?? ""}
+                  onChange={(e) =>
+                    setPayers({ ...payers, [p.id]: e.target.value })
+                  }
+                />
+              </label>
+            ))}
+          </fieldset>
+        )}
         <fieldset>
           <legend>Split</legend>
-          <div className="tabs" role="group" aria-label="Split">
+          <div className="tabs wrap" role="group" aria-label="Split">
             {(
               [
                 ["equal", "Equally"],
                 ["me", "Just me"],
-                ["custom", "Custom"],
+                ["weights", "Shares"],
+                ["custom", "Amounts"],
+                ["items", "Items"],
               ] as [Mode, string][]
             ).map(([m, text]) => (
               <button
@@ -471,9 +540,51 @@ function AddExpense({ w }: { w: Wallet }) {
                   }
                 />
                 <span className="grow">{name(b, p.id)}</span>
-                {shares[p.id] ? fmt(shares[p.id], cur) : ""}
+                {shown(p.id)}
               </label>
             ))}
+          {mode === "weights" && (
+            <>
+              {people.map((p) => (
+                <div className="row" key={p.id}>
+                  <span className="grow">
+                    {name(b, p.id)}
+                    <small className="money"> {shown(p.id)}</small>
+                  </span>
+                  <div
+                    className="stepper"
+                    role="group"
+                    aria-label={"Shares for " + name(b, p.id)}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Fewer"
+                      disabled={weightOf(p.id) === 0}
+                      onClick={() =>
+                        setWeights({ ...weights, [p.id]: weightOf(p.id) - 1 })
+                      }
+                    >
+                      −
+                    </button>
+                    <output>{weightOf(p.id)}</output>
+                    <button
+                      type="button"
+                      aria-label="More"
+                      disabled={weightOf(p.id) >= 20}
+                      onClick={() =>
+                        setWeights({ ...weights, [p.id]: weightOf(p.id) + 1 })
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <small>
+                Two shares pay twice as much as one. Zero is left out.
+              </small>
+            </>
+          )}
           {mode === "custom" &&
             people.map((p) => (
               <label className="row" key={p.id}>
@@ -489,6 +600,88 @@ function AddExpense({ w }: { w: Wallet }) {
                 />
               </label>
             ))}
+          {mode === "items" && (
+            <>
+              {items.map((it, i) => (
+                <div className="item" key={i}>
+                  <div className="row">
+                    <label className="grow">
+                      Item {i + 1}
+                      <input
+                        inputMode="decimal"
+                        value={it.amount}
+                        placeholder={cur === "IDR" ? "35.000" : "12.00"}
+                        onChange={(e) =>
+                          setItem(i, { ...it, amount: e.target.value })
+                        }
+                      />
+                    </label>
+                    {items.length > 1 && (
+                      <button
+                        type="button"
+                        className="icon"
+                        aria-label={`Remove item ${i + 1}`}
+                        onClick={() =>
+                          setItems(items.filter((_, j) => j !== i))
+                        }
+                      >
+                        <Trash2 size={18} aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                  <div
+                    className="chips"
+                    role="group"
+                    aria-label={`Who had item ${i + 1}`}
+                  >
+                    {people.map((p) => (
+                      <button
+                        type="button"
+                        key={p.id}
+                        aria-pressed={it.people.includes(p.id)}
+                        onClick={() =>
+                          setItem(i, {
+                            ...it,
+                            people: it.people.includes(p.id)
+                              ? it.people.filter((x) => x !== p.id)
+                              : [...it.people, p.id],
+                          })
+                        }
+                      >
+                        {name(b, p.id)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setItems([...items, { amount: "", people: [] }])}
+              >
+                Add item
+              </button>
+              <label>
+                Tax, service and fees
+                <input
+                  inputMode="decimal"
+                  value={extra}
+                  placeholder="0"
+                  onChange={(e) => setExtra(e.target.value)}
+                />
+                <small>Shared in proportion to each person's items.</small>
+              </label>
+              {each.length > 0 &&
+                people
+                  .filter((p) => shares[p.id])
+                  .map((p) => (
+                    <div className="row" key={p.id}>
+                      <span className="grow">{name(b, p.id)}</span>
+                      {shown(p.id)}
+                    </div>
+                  ))}
+            </>
+          )}
           {mode === "equal" && each.length > 1 && (
             <small>
               {new Set(each).size === 1

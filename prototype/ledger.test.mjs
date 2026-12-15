@@ -7,6 +7,7 @@ import {
   parse,
   settle,
   splitEqual,
+  splitItems,
   toMyr,
 } from "./ledger.ts";
 
@@ -104,4 +105,22 @@ test("settle-up counts entries the viewer can't see", () => {
     ["C", "A", 4333],
     ["B", "A", 1334],
   ]);
+});
+
+test("weights and itemised bills match the server", () => {
+  assert.deepEqual(allocate(1000, { A: 2, B: 1, C: 1 }), {
+    A: 500,
+    B: 250,
+    C: 250,
+  });
+  const shares = splitItems(
+    [
+      [50000, ["A"]],
+      [30000, ["B"]],
+      [30000, ["C"]],
+      [20000, ["B", "C"]],
+    ],
+    [13000, 6500],
+  );
+  assert.deepEqual(shares, { A: 57500, B: 46000, C: 46000 });
 });

@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-15 | Wallet: Several people can pay one expense; new splits Shares (weights, e.g. 2:1:1) and Items (each item to its people, tax and service in proportion). Browser ledger gains splitItems with a parity test against the server's numbers. App only; the live API already accepted these | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | AGENTS.md and docs/how-it-works.md name claude/intelligent-faraday-04z8xy as the orchestrator branch; wallet contract storage section no longer says "not built" | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | implementation.md: wallet marked shipped (it still read as waiting on owner answers); open wallet extensions listed | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | During the trip Home opens on today: next stop, when to leave, Google Maps, then the rest of the day. "Keep plan on this device" opens the app and plan without signal (read only, deleted on sign-out). No server change | claude/intelligent-faraday-04z8xy | Claude Code |

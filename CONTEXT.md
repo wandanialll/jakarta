@@ -529,6 +529,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-15 | Wallet: Several people can pay one expense; new splits Shares (weights, e.g. 2:1:1) and Items (each item to its people, tax and service in proportion). Browser ledger gains splitItems with a parity test against the server's numbers. App only; the live API already accepted these | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | AGENTS.md and docs/how-it-works.md name claude/intelligent-faraday-04z8xy as the orchestrator branch; wallet contract storage section no longer says "not built" | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | implementation.md: wallet marked shipped (it still read as waiting on owner answers); open wallet extensions listed | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | During the trip Home opens on today: next stop, when to leave, Google Maps, then the rest of the day. "Keep plan on this device" opens the app and plan without signal (read only, deleted on sign-out). No server change | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -826,25 +827,7 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-15-claude-onboarding-wallet-status.md -->
-
-# Onboarding and wallet status
-- Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
-## Discussed
-- Onboarded from AGENTS.md, README.md, todo.md, decisions.md, implementation.md and SETUP.md.
-- No unmerged branches and no open PRs on 15 December.
-- The six wallet questions were already answered (all as proposed, decisions.md 14 December) and the wallet shipped the same day. implementation.md still read as waiting on them.
-## Changed (files)
-- implementation.md: section 2 marks the wallet shipped and lists open extensions (multiple payers, weights, itemised bills, money-changer entries, offline queue, device test). PR #36.
-- docs/changelog.md: row for the above.
-- CONTEXT.md: rebuilt; resolved a merge conflict with main by regenerating it.
-## Open questions
-- AGENTS.md names claude/vigilant-hopper-u6780z as the orchestrator branch, but work happens on claude/intelligent-faraday-04z8xy. Update AGENTS.md?
-- Which wallet extension comes next?
-
----
-
-<!-- file: notes/2026-12-15-claude-sideways-scroll.md -->
+<!-- file: notes\2026-12-15-claude-sideways-scroll.md -->
 
 # Sideways scrolling on iPhone
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -860,7 +843,7 @@ The zoom itself can't be reproduced off-device. The owner needs to confirm on th
 
 ---
 
-<!-- file: notes/2026-12-15-claude-today-offline.md -->
+<!-- file: notes\2026-12-15-claude-today-offline.md -->
 
 # Today and offline reading
 - Assistant: Claude Code  ·  Date: 2026-12-15
@@ -879,3 +862,22 @@ Chrome and WebKit: open and reload with the server off, return to live, sign-out
 A real iPhone in airplane mode, from the Home Screen icon.
 ## Next
 Lost-phone recovery (needs a server release).
+
+---
+
+<!-- file: notes\2026-12-15-claude-wallet-splits.md -->
+
+# Wallet splits in the app
+- Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
+## Discussed
+- Audit: docs, live server (schema 7, main revision) and plan files agree. Stale wallet-contract heading and branch name fixed (PR #38).
+- Added the remaining wallet splits to the add-expense form. The server already validated any balanced payers and shares, so no API release is needed.
+## Changed (files)
+- prototype/wallet.tsx: "Several people" payer option with per-person amounts; splits Equally, Just me, Shares (stepper weights), Amounts (was Custom), Items (items with people chips, plus tax, service and fees).
+- prototype/ledger.ts, ledger.test.mjs: splitItems mirroring backend split_items; parity test on the nasi padang example.
+- prototype/style.css, DESIGN_SYSTEM.md: chips and stepper.
+- implementation.md, docs/changelog.md, .claude/launch.json (dev server for previews).
+- Checked in a 375 px browser (sample wallet): itemised bill with tax, two payers, shares stepper, no sideways scroll. Not on a real phone.
+## Open questions
+- Money-changer entries and the offline wallet queue remain.
+- Backend tests that need webauthn could not run locally (package not installed for Python 3.11).

@@ -62,6 +62,7 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **Bottom tab bar** (phones). `--panel` with a hairline; the active item gets a lilac pill behind its icon.
 - **Fields.** Label above (13 / 600), 44 px input on `--panel`, 16 px text (iPhones zoom in on anything smaller and the page then slides sideways), 1 px `--field` border, radius 8, `--focus` border when focused.
 - **Balance card** (`.balance`). Mint when owed, peach when you owe, `--soft` when settled. Small label, large signed figure.
+- **Chips and stepper** (`.chips`, `.stepper`). Pill toggles for choosing people (pressed: lilac with ink border) and a 44 px minus/plus pair around a number, as in the wallet's Items and Shares splits.
 - **Notice** (`.notice`). One short lilac line above a page for its mode, such as "Sample wallet · resets on refresh".
 - **Status label** (`.pill`). 6 px radius, icon or words plus colour: lilac open alternative, mint applied, outlined neutral.
 - **Verified line.** A quiet check-mark line with a Remove button for a linked external record, such as a Google-verified location.
