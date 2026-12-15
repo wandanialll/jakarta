@@ -1195,3 +1195,14 @@ label.inline {
 .walletForm .item + button {
   margin-bottom: 16px;
 }
+
+/* Itinerary header tools (What if?, Map/List) and full-width page actions. */
+.headTools {
+  display: flex;
+  gap: 8px;
+}
+button.wide {
+  width: 100%;
+  justify-content: center;
+  margin: 0 0 20px;
+}

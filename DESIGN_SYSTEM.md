@@ -59,7 +59,8 @@ Times use the 24-hour clock in WIB ("18:10"). Money never wraps mid-figure (`.mo
 - **Section header.** `.between.section` with a `.label` heading and an optional plain link or small primary button on the right.
 - **Row.** 56 px minimum, 8 px vertical padding, hairline above (none above the first). Order: time (44 px, tabular) → 28 px pastel icon tile or 34 × 40 date tile → title and `small` meta → trailing value, action or chevron.
 - **Segmented control** (`.tabs`). `--soft` track, selected item raised on `--panel`, or tinted with the day's pastel.
-- **Bottom tab bar** (phones). `--panel` with a hairline; the active item gets a lilac pill behind its icon.
+- **Bottom tab bar** (phones). Four tabs: Home, Itinerary, Ideas, Wallet. Profile is the avatar in the header (a person icon until you sign in). `--panel` with a hairline; the active item gets a lilac pill behind its icon.
+- **Page layout.** What you came for first, the main action next, settings and maintenance last. One primary action per page opens a sheet (Add stop, Add idea, Add expense) instead of a long form inline. The map is a Map/List switch on the Itinerary, not its own tab. Check for updates and Components live only on Profile.
 - **Fields.** Label above (13 / 600), 44 px input on `--panel`, 16 px text (iPhones zoom in on anything smaller and the page then slides sideways), 1 px `--field` border, radius 8, `--focus` border when focused.
 - **Balance card** (`.balance`). Mint when owed, peach when you owe, `--soft` when settled. Small label, large signed figure.
 - **Chips and stepper** (`.chips`, `.stepper`). Pill toggles for choosing people (pressed: lilac with ink border) and a 44 px minus/plus pair around a number, as in the wallet's Items and Shares splits.

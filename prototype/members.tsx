@@ -132,7 +132,7 @@ export function Access({ user }: { user: Member | null }) {
           ? user.role === "owner"
             ? "Trip owner"
             : "Trip member"
-          : "Join Jakarta"}
+          : "Sign in"}
       </h2>
       {user ? (
         <>
@@ -349,7 +349,7 @@ export function PhoneAccess({ user }: { user: Member | null }) {
             ? "Approve a sign-in"
             : user
               ? "Trusted devices"
-              : "Use another device"}
+              : "On a laptop?"}
       </h2>
       {request ? (
         <>
@@ -454,7 +454,6 @@ export function PhoneAccess({ user }: { user: Member | null }) {
           {!user && (
             <button
               disabled={busy}
-              className="primary"
               onClick={() =>
                 act(async () => {
                   const r = await api("pair/start", {});

@@ -12,7 +12,7 @@ const registration =
         })
         .catch(() => null)
     : Promise.resolve(null);
-export function Updates() {
+export function Updates({ manual }: { manual: boolean }) {
   const [ready, set] = useState(false),
     [msg, say] = useState("");
   async function check(manual = false) {
@@ -71,7 +71,7 @@ export function Updates() {
         Update now
       </button>
     </div>
-  ) : (
+  ) : !manual ? null : (
     <div className="checkBuild">
       <button onClick={() => check(true)}>
         <RefreshCw size={15} />
