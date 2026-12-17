@@ -298,8 +298,25 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
   }
   const [alts, branch] = useState<Record<number, Stop[]>>({}),
     [compare, toggle] = useState(false);
-  const [local, plan] = useState(days.map((d) => d.stops));
+  const [local, plan] = useState<Stop[][]>(days.map((d) => d.stops));
   const shared = usePlan(!!user);
+  // Guests see the live plan from the database; the bundled copy is the
+  // fallback (GitHub Pages, offline). Skipped once a guest has edited.
+  const pristine = useRef(local);
+  useEffect(() => {
+    if (user) return;
+    api("public/plan")
+      .then((r: { days: { stops: Stop[] }[] }) => {
+        const live = r.days.map((d, i) =>
+          d.stops.map((s) => ({
+            ...s,
+            maps: days[i].stops.find((x) => x.name === s.name)?.maps ?? null,
+          })),
+        );
+        plan((now) => (now === pristine.current ? (live as Stop[][]) : now));
+      })
+      .catch(() => {});
+  }, [user]);
   const plans = useMemo(
     () =>
       (shared.data ?? saved ?? (user ? offline.copy() : null))?.days.map(

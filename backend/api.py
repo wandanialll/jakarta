@@ -1111,39 +1111,58 @@ def change(p: Change, request: Request):
             c.execute(
                 "update proposals set applied=? where idea=?", (p.version + 1, p.idea)
             )
-
-        def positions(items):
-            return {s["id"]: i for i, s in enumerate(items)}
-
-        a, b = positions(old), positions(rows)
-        moved = any(
-            (a[k] < a[j]) != (b[k] < b[j])
-            for k, _ in protected(old)
-            if k in b
-            for j in a.keys() & b.keys()
-        )
-        if moved or protected(old) != protected(rows):
-            require(
-                u["role"] == "owner" and p.confirm,
-                403,
-                "The owner must confirm changes to protected stops.",
-            )
-        require(
-            all(x.time < y.time for x, y in zip(p.stops, p.stops[1:])),
-            422,
-            "Adjust the times to follow the order of stops.",
-        )
-        c.execute(
-            "insert into revisions values(?,?,?,?,?,?)",
-            (p.day, p.version + 1, data, u["id"], now(), p.reason),
-        )
-        for stop in old:
-            if stop["id"] not in b or rows[b[stop["id"]]] != stop:
-                c.execute(
-                    "delete from reactions where day=? and stop=?", (p.day, stop["id"])
-                )
-        record(c, u["id"], "Updated day " + str(p.day + 1), p.reason, p.day)
+        save_day(c, u, p.day, p.version, old, rows, p.reason, p.confirm)
         return {"version": p.version + 1}
+
+
+def save_day(c, u, day, version, old, rows, reason, confirm):
+    """Publish rows as the next revision of a day. The app and the server-side
+    plan command both come through here, so they share every check."""
+
+    def positions(items):
+        return {s["id"]: i for i, s in enumerate(items)}
+
+    a, b = positions(old), positions(rows)
+    moved = any(
+        (a[k] < a[j]) != (b[k] < b[j])
+        for k, _ in protected(old)
+        if k in b
+        for j in a.keys() & b.keys()
+    )
+    if moved or protected(old) != protected(rows):
+        require(
+            u["role"] == "owner" and confirm,
+            403,
+            "The owner must confirm changes to protected stops.",
+        )
+    require(
+        all(x["time"] < y["time"] for x, y in zip(rows, rows[1:])),
+        422,
+        "Adjust the times to follow the order of stops.",
+    )
+    c.execute(
+        "insert into revisions values(?,?,?,?,?,?)",
+        (day, version + 1, json.dumps(rows), u["id"], now(), reason),
+    )
+    for stop in old:
+        if stop["id"] not in b or rows[b[stop["id"]]] != stop:
+            c.execute("delete from reactions where day=? and stop=?", (day, stop["id"]))
+    record(c, u["id"], "Updated day " + str(day + 1), reason, day)
+
+
+@app.get("/api/public/plan")
+def public_plan(response: Response):
+    """The current itinerary for the public page and guests: the four days'
+    stops only. No authors, reasons, reactions, ideas or member data."""
+    response.headers["Cache-Control"] = "public, max-age=30"
+    keep = ("id", "name", "time", "notes", "transport", "fixed")
+    with db() as c:
+        days = []
+        for i in range(4):
+            r = latest(c, i)
+            stops = [{k: s[k] for k in keep if k in s} for s in json.loads(r["stops"])]
+            days.append(dict(version=r["version"], stamp=r["stamp"], stops=stops))
+        return dict(days=days)
 
 
 def decision(c, idea):
@@ -1447,6 +1466,38 @@ def wallet_write(request: Request, p: WalletOp):
         return result
 
 
+def plan_command(args, stdin):
+    """Server-side plan edits, for the owner's assistant over SSH:
+    plan show                      print every day as JSON
+    plan save DAY VERSION REASON [--confirm] < stops.json
+    A save is a normal revision by the owner with "(via Claude)" added to the
+    reason: same checks as the app, in history, activity and notifications."""
+    with db() as c:
+        if args == ["show"]:
+            print(json.dumps([snapshot(latest(c, i)) for i in range(4)], ensure_ascii=False, indent=1))
+            return
+        if len(args) in (4, 5) and args[0] == "save" and args[4:] in ([], ["--confirm"]):
+            u = c.execute("select * from members where role='owner'").fetchone()
+            if not u:
+                sys.exit("No owner registered.")
+            p = Change(day=int(args[1]), version=int(args[2]), reason=args[3][:83] + " (via Claude)",
+                       stops=json.load(stdin), confirm=len(args) == 5)
+            r = latest(c, p.day)
+            if r["version"] != p.version:
+                sys.exit(f"Day {p.day} is at version {r['version']}; show it again first.")
+            rows = [s.model_dump(exclude_none=True) for s in p.stops]
+            old = json.loads(r["stops"])
+            if len({s["id"] for s in rows}) != len(rows) or rows == old:
+                sys.exit("Duplicate stop ids, or nothing changed.")
+            try:
+                save_day(c, u, p.day, p.version, old, rows, p.reason, p.confirm)
+            except HTTPException as e:
+                sys.exit(e.detail)
+            print(f"Saved day {p.day} as version {p.version + 1}.")
+            return
+    sys.exit(plan_command.__doc__)
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     migrate()
@@ -1457,3 +1508,5 @@ if __name__ == "__main__":
             c.execute("delete from invites where role='owner'")
             value = issue(c, "owner")
         print(ORIGIN + "/preview/#invite=" + value)
+    elif sys.argv[1:2] == ["plan"]:
+        plan_command(sys.argv[2:], sys.stdin)

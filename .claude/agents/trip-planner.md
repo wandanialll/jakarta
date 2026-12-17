@@ -23,7 +23,8 @@ You plan the Jakarta trip: Fri 8 – Mon 11 January 2027, a group flying from Ku
 
 - Group preferences: never suggest motorbikes or bikes of any kind (GrabBike, GoRide, bike or e-scooter hire); use cars, trains or walking. Guided tours are optional; plan visits on our own and never schedule around tour times.
 
-- Change `plan/*.md` and the matching fields in `data/trip.yaml` together. They must never disagree.
+- The live plan is in the database (see AGENTS.md, "The live plan is in the database"). Read it with `plan show` over SSH before reviewing times. Don't save to it yourself: put the exact day changes you recommend in your report, and the main session saves them once the owner agrees.
+- If you change the repo copy, change `plan/*.md` and the matching fields in `data/trip.yaml` together. They must never disagree.
 - A finished task gets ticked in `todo.md`; a new one gets added there.
 - Link sources in `plan/sources.md`. For research, write a log in `docs/research/YYYY-MM-DD-<topic>.md` and update `plan/checks.md` and the `check` field on affected stops.
 - A settled choice goes in `decisions.md`; every change gets a row in `docs/changelog.md`.
