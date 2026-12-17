@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-18 | Plan in the database: GET /api/public/plan (stops only, no members, reasons or reactions); `api.py plan show/save` for server-side edits through a shared save_day with the app's checks; public page and guest preview read the live plan with the repo copy as fallback; AGENTS.md and trip-planner updated; test_plan_db.py | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-18 | No bikes: Friday and Sunday rides now GrabCar only (Sunday notes the Car Free Day detour and the walk); Istiqlal is a visit, no tour; bike hire removed from Bogor; decision logged; trip-planner told | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-17 | Plan review against current sources (docs/research/2026-12-17-plan-review.md): Monas tower note warns of the cleaning closure since Sep 2026; check notes updated for Monas, Istiqlal, mangrove park, Bogor gardens; checks.md review section; sources and todo added. No stops moved | claude/intelligent-faraday-04z8xy | Claude Code (trip-planner) |
 | 2026-12-17 | Added .claude/agents/trip-planner.md: a Claude Code subagent for the trip plan (itinerary, fact checks, budget, todo), following AGENTS.md; it leaves edits uncommitted for review | claude/intelligent-faraday-04z8xy | Claude Code |

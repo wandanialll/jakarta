@@ -147,12 +147,38 @@ document.getElementById("view").addEventListener("change", e => {
   localStorage.setItem("jkt-todo", JSON.stringify(saved)); show("todo");
 });
 
-fetch("data.json").then(r => r.json()).then(j => {
+// "18:10" -> "6:10 pm", the format the page uses.
+function ampm(t) {
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+}
+// The live plan lives in the member database. On the Droplet the page reads it;
+// elsewhere (GitHub Pages, offline) it keeps the copy built from the repo.
+// Maps links and check badges come from the repo copy, matched by stop name.
+async function live(j) {
+  try {
+    const r = await fetch("/api/public/plan", {cache: "no-store"});
+    if (!r.ok) return false;
+    const p = await r.json();
+    j.days.forEach((d, i) => {
+      const old = d.stops, now = p.days[i] && p.days[i].stops;
+      if (!now) return;
+      d.stops = now.map(s => {
+        const o = old.find(x => x.name === s.name) || {};
+        return {name: s.name, time: ampm(s.time), transport: s.transport, notes: s.notes, maps: o.maps, check: o.notes === s.notes ? o.check : undefined};
+      });
+    });
+    return true;
+  } catch { return false; }
+}
+
+fetch("data.json").then(r => r.json()).then(async j => {
+  const isLive = await live(j);
   data = j; renderFacts();
   const today = jakartaNow().date, ti = data.days.findIndex(d => d.date === today);
   const hash = location.hash.slice(1);
   show(hash && (hash === "todo" || data.days[+hash.slice(1)]) ? hash : ti >= 0 ? "d" + ti : "d0");
-  document.getElementById("built").textContent = "plan as of last update to main";
+  document.getElementById("built").textContent = isLive ? "live plan, updated as the group edits it" : "plan as of last update to main";
   setInterval(() => { if (current !== "todo") show(current); }, 60000);
 });
 </script>
