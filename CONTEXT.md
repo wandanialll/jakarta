@@ -90,6 +90,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-18 | The live trip plan is the member database: the public page and guest preview read /api/public/plan (stops only); assistants edit days with `api.py plan` over SSH through the app's checks. Repo plan files become background and fallback | Owner wants changes without merging and redeploying; public page shows the live plan | Owner, in Claude Code |
 | 2026-12-18 | No motorbikes or bikes of any kind (no GrabBike, GoRide, bike or e-scooter hire); cars, trains and walking only. Guided tours are optional: visiting on our own is fine | Group preference | Owner, in Claude Code |
 | 2026-12-15 | Every member sees who is on the trip (name, initials, role) | A group trip needs a visible group; names were already visible to members through the wallet | Owner via Claude Code |
 | 2026-12-15 | Four tabs (Home, Itinerary, Ideas, Wallet); the map is a switch inside Itinerary; page actions open sheets; maintenance lives on Profile | Explore repeated the itinerary, and long inline forms and footer tools pushed what people came for down the page | Owner gave Claude Code autonomy over UX flow |
@@ -557,6 +558,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-18 | Plan in the database: GET /api/public/plan (stops only, no members, reasons or reactions); `api.py plan show/save` for server-side edits through a shared save_day with the app's checks; public page and guest preview read the live plan with the repo copy as fallback; AGENTS.md and trip-planner updated; test_plan_db.py | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-18 | No bikes: Friday and Sunday rides now GrabCar only (Sunday notes the Car Free Day detour and the walk); Istiqlal is a visit, no tour; bike hire removed from Bogor; decision logged; trip-planner told | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-17 | Plan review against current sources (docs/research/2026-12-17-plan-review.md): Monas tower note warns of the cleaning closure since Sep 2026; check notes updated for Monas, Istiqlal, mangrove park, Bogor gardens; checks.md review section; sources and todo added. No stops moved | claude/intelligent-faraday-04z8xy | Claude Code (trip-planner) |
 | 2026-12-17 | Added .claude/agents/trip-planner.md: a Claude Code subagent for the trip plan (itinerary, fact checks, budget, todo), following AGENTS.md; it leaves edits uncommitted for review | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -862,28 +864,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-15-claude-today-offline.md -->
-
-# Today and offline reading
-- Assistant: Claude Code  ·  Date: 2026-12-15
-## Discussed
-Owner: no extra backup outside the server; build Today with offline reading.
-## Decided
-- Home turns into Today on 8-11 January, Jakarta time. No sixth tab.
-- Offline copy is opt-in per device, following SECURITY.md, and read only.
-- "Leave by" is left out where a travel note may describe the way onward: the seeded mornings use it that way until the first stop without a note (for example the Bogor train).
-## Changed (files)
-- prototype/clock.ts (tested), today.tsx, offline.ts, public/sw.js, main.tsx, shared.tsx, members.tsx, style.css
-- backend/smoke.py stops and restarts its server to test this for real. No API or schema change.
-## Checked
-Chrome and WebKit: open and reload with the server off, return to live, sign-out and revoked session delete the copy. 390 and 320 px, light and dark.
-## Not confirmed
-A real iPhone in airplane mode, from the Home Screen icon.
-## Next
-Lost-phone recovery (needs a server release).
-
----
-
 <!-- file: notes/2026-12-15-claude-ux-pass.md -->
 
 # UX pass
@@ -919,3 +899,17 @@ Lost-phone recovery (needs a server release).
 ## Open questions
 - Money-changer entries and the offline wallet queue remain.
 - Backend tests that need webauthn could not run locally (package not installed for Python 3.11).
+
+---
+
+<!-- file: notes/2026-12-18-claude-plan-in-database.md -->
+
+# Plan in the database (Claude Code, 18 Dec 2026)
+
+The owner wanted plan changes to land without merging and redeploying. The member database already held the four days, so it became the single live copy.
+
+- `GET /api/public/plan` returns the stops only (id, name, time, notes, transport, fixed). There are no authors, reasons, reactions, ideas or member data. The response is cached for 30 seconds.
+- The public page (`site/index.html`) and the guest preview read it. If the request fails (GitHub Pages, offline), they fall back to the repo copy. The public page takes Maps links and check badges from the repo copy by stop name, and drops a check badge when the stop's notes changed.
+- `api.py plan show` and `api.py plan save DAY VERSION REASON [--confirm]` let an assistant edit over SSH. They go through `save_day`, which the app's `POST /api/plan` now also uses, so both paths share the checks: version, time order, protected stops and duplicate ids. A save is recorded as the owner, with "(via Claude)" added to the reason.
+- Tests: `backend/test_plan_db.py`; all 34 backend tests and 23 frontend tests pass. A local run showed an edit saved through the command appearing on both the public page and the guest preview.
+- Not yet tested: signed in, or on a phone.
