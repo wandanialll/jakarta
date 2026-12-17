@@ -78,6 +78,7 @@ See [product brief](PRODUCT.md), [delivery gates](ROADMAP.md) and [local build](
 - [ ] Plug adapters (Indonesia: Type C/F)
 - [ ] Check each person's bank app supports DuitNow QR in Indonesia
 - [ ] Mangrove park foreigner price
+- [ ] Monas tower: confirm it has reopened after cleaning (@monumen.nasional); if not, decide what replaces the 7 pm slot
 
 ---
 
@@ -89,6 +90,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-18 | No motorbikes or bikes of any kind (no GrabBike, GoRide, bike or e-scooter hire); cars, trains and walking only. Guided tours are optional: visiting on our own is fine | Group preference | Owner, in Claude Code |
 | 2026-12-15 | Every member sees who is on the trip (name, initials, role) | A group trip needs a visible group; names were already visible to members through the wallet | Owner via Claude Code |
 | 2026-12-15 | Four tabs (Home, Itinerary, Ideas, Wallet); the map is a switch inside Itinerary; page actions open sheets; maintenance lives on Profile | Explore repeated the itinerary, and long inline forms and footer tools pushed what people came for down the page | Owner gave Claude Code autonomy over UX flow |
 | 2026-12-15 | No backup outside the server. The daily encrypted snapshots stay on the Droplet with their key | Owner accepts that losing the Droplet loses the private plan and wallet | Owner |
@@ -160,8 +162,8 @@ We land in Friday rush hour, so the airport train beats the roads, which can tak
 | --- | --- | --- | --- |
 | 6:10 pm | [Soekarno-Hatta Airport](https://maps.google.com/?cid=14888084557501466220) | Flight from KLIA | Immigration with the All Indonesia QR code, 45–60 min. Skytrain to the airport train |
 | 8:00 pm | [BNI City station](https://maps.google.com/?cid=3477371175840375572) | Airport train, about 48 min | Rp70,000–85,000; pay by card at the machine |
-| 8:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabBike or GrabCar, 3 km | Check in |
-| 9:15 pm | [Nasi Goreng Kambing Kebon Sirih](https://maps.google.com/?cid=13646187905219215065) | GrabBike, 10 min | Open about 10 am–1 am; order and pay first, cash only |
+| 8:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabCar, 3 km | Check in |
+| 9:15 pm | [Nasi Goreng Kambing Kebon Sirih](https://maps.google.com/?cid=13646187905219215065) | GrabCar, 10 min | Open about 10 am–1 am; order and pay first, cash only |
 
 After eating, walk back along Thamrin past Bundaran HI and Grand Indonesia. Other late-night options on Jalan Sabang: Sate Sabang Pak Heri (chicken skin satay), Sate Lamongan Jaya Agung, Bubur Ayam Bang Roby; hours are from older reviews, so check Google Maps.
 
@@ -176,11 +178,11 @@ Church and lunch at Pacific Place, then the National Museum, Istiqlal, the Cathe
 | 8:45 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabCar, 15–20 min |  |
 | 9:20 am | [Jakarta Central Church, Pacific Place](https://maps.google.com/?cid=14170022843724530636) |  | Mediterania Function Hall, Level P1. Lunch in the mall after (4th and 5th floors) |
 | 2:00 pm | [National Museum of Indonesia](https://maps.google.com/?cid=11823428236222683373) | GrabCar, 20–30 min | Open until 8 pm Saturdays; Rp50,000 adult (foreigner price may differ); allow about 2 hours |
-| 4:15 pm | [Istiqlal Mosque](https://maps.google.com/?cid=14626266909679815788) | Short Grab | Free guided tour from the information desk; last tour around 4:30 pm; pauses at prayer times. Cover shoulders and knees |
+| 4:15 pm | [Istiqlal Mosque](https://maps.google.com/?cid=14626266909679815788) | Short Grab | Visit on our own (no tour needed); pauses at prayer times. Cover shoulders and knees |
 | 5:00 pm | [Jakarta Cathedral](https://maps.google.com/?cid=282879771502902393) | Walk across the road | Grounds only by 5 pm; the museum inside is Tue–Sat 10 am–4 pm, free |
 | 5:30 pm | [Monas park](https://maps.google.com/?cid=4407571450964851912) | Walk 10 min or short Grab | Park free; sunset about 6:15 pm. Buy one JakCard at the ticket counter (Rp50,000 with Rp20,000 balance, shareable) and top it up to cover Rp24,000 each for the tower |
 | 6:15 pm | [Dinner on Jalan Sabang](https://www.google.com/maps/search/?api=1&query=Jalan+Sabang+Jakarta) | GrabCar, 5–10 min | Warungs and satay; after sunset |
-| 7:00 pm | [Monas tower](https://maps.google.com/?cid=4407571450964851912) | GrabCar, 5–10 min | Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue |
+| 7:00 pm | [Monas tower](https://maps.google.com/?cid=4407571450964851912) | GrabCar, 5–10 min | Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue. Tower closed for cleaning since 9 Sep 2026, reopening not yet announced, check @monumen.nasional |
 | 8:30 pm | [Grand Indonesia](https://maps.google.com/?cid=14770901448424878510) | GrabCar, 10 min | Shopping after sunset, then walk home |
 
 ### Church options
@@ -201,10 +203,10 @@ Take the KRL commuter train to Bogor for Southeast Asia's oldest botanical garde
 
 | Time | Stop | Getting there | Notes |
 | --- | --- | --- | --- |
-| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabCar or GrabBike, about 10 min | Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am) |
+| 7:00 am | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | GrabCar, about 10 min; Thamrin is closed for Car Free Day until 9 am, so walk 20 min if it detours | Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am) |
 | 7:30 am | [Gondangdia KRL station](https://www.google.com/maps/search/?api=1&query=Stasiun+Gondangdia) | KRL red Bogor line, no change | About 1h15–1h30 (unverified); fare about Rp6,000; tap the e-money card in and out |
 | 9:00 am | [Bogor Station](https://maps.google.com/?cid=834902125833036) | Walk 10–15 min or short Grab |  |
-| 9:15 am | [Bogor Botanical Gardens](https://maps.google.com/?cid=8498921878229057253) |  | Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire |
+| 9:15 am | [Bogor Botanical Gardens](https://maps.google.com/?cid=8498921878229057253) |  | Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry |
 | 12:30 pm | [Suryakencana food street](https://maps.google.com/?cid=6805044560449902528) | Short Grab | Bogor street food, halal options available |
 | 2:30 pm | [Bogor Station](https://maps.google.com/?cid=834902125833036) | Walk or short Grab | Leave before the Sunday evening crowd |
 | 4:30 pm | [Thamrin Residence](https://maps.google.com/?cid=11009683291770499837) | KRL to Gondangdia, then short Grab | Free evening; Sarinah or Jalan Sabang for dinner |
@@ -258,7 +260,7 @@ Grab or Gojek cars cover most trips; the airport train and KRL skip the traffic.
 
 | App or item | Use |
 | --- | --- |
-| Grab | Malaysian account works; GrabCar and GrabBike |
+| Grab | Malaysian account works; GrabCar only (no bikes) |
 | Gojek | GoCar, GoRide (motorbike), GoCar XL, GoBluebird; sign up before flying |
 | Google Maps | Directions, transit routes, live traffic |
 | Access by KAI | Airport train tickets (optional) |
@@ -339,6 +341,24 @@ Status key: **OK** = confirmed by a 2026 source · **Fixed** = the plan was wron
 | Airport by 5:00 pm | 2h25m before a 7:25 pm international flight is enough. Leave PIK by 4:30 pm; in rain, leave by 4:00. | OK | — |
 | Closed on Mondays | National Museum, Monas tower, Cathedral museum. Monday plan doesn't use any of them. | OK | Sources above |
 
+## Review 17 Dec 2026: timing and facts
+
+Full log: [docs/research/2026-12-17-plan-review.md](../docs/research/2026-12-17-plan-review.md).
+
+| Item | Finding | Status | Source |
+| --- | --- | --- | --- |
+| Monas tower | **Inside of the tower closed for cleaning since 9 Sep 2026.** Managers targeted reopening in Dec 2026, but no reopening was announced by 17 Dec. Park stays open. Plan note updated; if still closed, the 7 pm slot frees up | **Check** | [Gebrak, 7 Dec 2026](https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html), [Gebrak, Sep 2026](https://www.gebrak.id/2026/09/tugu-monas-ditutup-sementara-untuk-wisata-mulai-hari-ini-ini-alasannya.html), [Metro TV](https://www.metrotvnews.com/read/N6GCV936-tugu-monas-ditutup-sementara-untuk-wisatawan-ini-penyebabnya) |
+| Holidays | Confirmed: Isra Mi'raj is Tue 5 Jan 2027 (SKB signed 15 Sep 2026); nothing on 8–11 Jan | OK | [Setneg](https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027) |
+| Airport train | Weekday interval about 30 min (hourly at weekends); Friday is a weekday. Last train about 22:57 | OK | [Bisnis](https://ekonomi.bisnis.com/read/20250924/98/1914389/cek-jadwal-kereta-bandara-dari-soekarno-hatta-operasional-pukul-0557-2257-wib) |
+| National Museum | Tue–Sun 08:00–20:00, closed Mon; Rp50,000 adult | OK | [CNN Indonesia](https://www.cnnindonesia.com/gaya-hidup/20260106121120-269-1314016/museum-nasional-gratiskan-tiket-masuk-untuk-9-kalangan-ini), [Metro TV](https://www.metrotvnews.com/read/bw6CgMZr-harga-tiket-masuk-museum-nasional-indonesia-terbaru-2025) |
+| Istiqlal | Free; guides say tours about every half hour with the last near 4:30 pm; no official 2026 schedule found | Check | [SilverKris](https://silverkris.singaporeair.com/guide/indonesia/cgk/do-jakarta/istiqlal-mosque/) |
+| Bogor gardens | Weekend 07:00–16:00 (one 2026 guide: 08:00); Rp25,500 weekend; online tickets at tiketkebunraya.id | OK | [Metro TV](https://www.metrotvnews.com/read/N9nCyqjp-menikmati-kuliner-dan-taman-tematik-di-kebun-raya-bogor), [IDN Times](https://www.idntimes.com/travel/destination/tempat-wisata-di-bogor-untuk-libur-lebaran-2026-00-p3rq2-n4yskz) |
+| KRL Gondangdia–Bogor | About 1h16, trains about every 20 min (aggregator); Bogor–Manggarai 62 min officially | OK | [Rome2rio](https://www.rome2rio.com/s/Kebon-Sirih/Bogor), [Bisnis](https://ekonomi.bisnis.com/read/20231101/98/1710018/kecepatan-krl-tembus-80-kmjam-bogor-manggarai-cuma-62-menit) |
+| Mangrove park | Weekdays 08:00–18:00. Foreigner ticket last reported Rp125,000 weekday (2023); still unconfirmed | Check | [Orami](https://www.orami.co.id/magazine/wisata-mangrove-pik), [Popbela](https://www.popbela.com/lifestyle/travel/taman-wisata-alam-mangrove-angke-kapuk-n3v01-00-3hqh1-9hfk9r) |
+| Pagi Sore PIK | Hours still not published; no reservations through Chope | Unverified | [Chope](https://www.chope.co/jakarta-restaurants/restaurant/pagi-sore-pik) |
+
+**Timing to watch (recommendations, not applied):** Friday, BNI City at 8:00 pm is optimistic (land 6:10, immigration and bags, Skytrain, a 30-min train interval), so expect 8:15–8:45. Saturday, the Monas park → Sabang dinner → Monas tower loop leaves about 30 min to eat; eat after the tower or near Monas. Sunday, Car Free Day closes Thamrin until 9 am, so walk to Gondangdia (about 20 min) rather than take a car. Monday, Thamrin → PIK with bags at 9 am rush hour can be 60–90 min.
+
 ## Costs per person (4 sharing each car)
 
 Grab prices are my estimates from distance; check the app on the day.
@@ -398,6 +418,7 @@ Grab prices are my estimates from distance; check the app on the day.
 - Mangrove park foreigner price
 - Whether your Malaysian bank apps support DuitNow QR in Indonesia
 - New Transjakarta fare from 1 Jan 2027
+- Monas tower reopening after cleaning (Instagram @monumen.nasional)
 
 ---
 
@@ -419,6 +440,11 @@ Grab prices are my estimates from distance; check the app on the day.
 - [The Jakarta Post: Jalan Sabang warungs](https://www.thejakartapost.com/life/2017/01/29/five-must-visit-warungs-on-jl-sabang)
 - [Pluang: MYR to IDR rate](https://pluang.com/en/tools/currency-converter/myr-idr)
 - [Destination Asia: All Indonesia arrival card](https://www.destination-asia.com/news/indonesia-streamlines-arrivals-with-new-digital-entry-system/)
+- [Gebrak: Monas tower closed for cleaning (Sep 2026)](https://www.gebrak.id/2026/09/tugu-monas-ditutup-sementara-untuk-wisata-mulai-hari-ini-ini-alasannya.html)
+- [Setneg: 2027 holidays (SKB)](https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027)
+- [Bisnis: airport train hours and interval](https://ekonomi.bisnis.com/read/20250924/98/1914389/cek-jadwal-kereta-bandara-dari-soekarno-hatta-operasional-pukul-0557-2257-wib)
+- [Orami: mangrove park foreigner price (2023)](https://www.orami.co.id/magazine/wisata-mangrove-pik)
+- [IDN Times: Bogor gardens 2026](https://www.idntimes.com/travel/destination/tempat-wisata-di-bogor-untuk-libur-lebaran-2026-00-p3rq2-n4yskz)
 - Full checks with sources for every claim: [checks.md](checks.md)
 
 ---
@@ -531,6 +557,8 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-18 | No bikes: Friday and Sunday rides now GrabCar only (Sunday notes the Car Free Day detour and the walk); Istiqlal is a visit, no tour; bike hire removed from Bogor; decision logged; trip-planner told | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-17 | Plan review against current sources (docs/research/2026-12-17-plan-review.md): Monas tower note warns of the cleaning closure since Sep 2026; check notes updated for Monas, Istiqlal, mangrove park, Bogor gardens; checks.md review section; sources and todo added. No stops moved | claude/intelligent-faraday-04z8xy | Claude Code (trip-planner) |
 | 2026-12-17 | Added .claude/agents/trip-planner.md: a Claude Code subagent for the trip plan (itinerary, fact checks, budget, todo), following AGENTS.md; it leaves edits uncommitted for review | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | Group list API deployed to the Droplet over direct SSH from the owner's computer (backup taken first, health and integrity checked). SETUP.md now says SSH works from there; the Web Console is a fallback | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | Group list: Home shows who is going (name, initials, Trip owner / Editor / Member, "you"), with Manage for the owner. /api/plan gains `group` for every member, names and roles only; budgets, diet and constraints stay private. No schema change; appears for members once api.py is deployed. Guests see the four sample names. test_group.py added | claude/intelligent-faraday-04z8xy | Claude Code |
