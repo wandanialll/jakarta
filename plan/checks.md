@@ -66,6 +66,24 @@ Status key: **OK** = confirmed by a 2026 source · **Fixed** = the plan was wron
 | Airport by 5:00 pm | 2h25m before a 7:25 pm international flight is enough. Leave PIK by 4:30 pm; in rain, leave by 4:00. | OK | — |
 | Closed on Mondays | National Museum, Monas tower, Cathedral museum. Monday plan doesn't use any of them. | OK | Sources above |
 
+## Review 17 Dec 2026: timing and facts
+
+Full log: [docs/research/2026-12-17-plan-review.md](../docs/research/2026-12-17-plan-review.md).
+
+| Item | Finding | Status | Source |
+| --- | --- | --- | --- |
+| Monas tower | **Inside of the tower closed for cleaning since 9 Sep 2026.** Managers targeted reopening in Dec 2026, but no reopening was announced by 17 Dec. Park stays open. Plan note updated; if still closed, the 7 pm slot frees up | **Check** | [Gebrak, 7 Dec 2026](https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html), [Gebrak, Sep 2026](https://www.gebrak.id/2026/09/tugu-monas-ditutup-sementara-untuk-wisata-mulai-hari-ini-ini-alasannya.html), [Metro TV](https://www.metrotvnews.com/read/N6GCV936-tugu-monas-ditutup-sementara-untuk-wisatawan-ini-penyebabnya) |
+| Holidays | Confirmed: Isra Mi'raj is Tue 5 Jan 2027 (SKB signed 15 Sep 2026); nothing on 8–11 Jan | OK | [Setneg](https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027) |
+| Airport train | Weekday interval about 30 min (hourly at weekends); Friday is a weekday. Last train about 22:57 | OK | [Bisnis](https://ekonomi.bisnis.com/read/20250924/98/1914389/cek-jadwal-kereta-bandara-dari-soekarno-hatta-operasional-pukul-0557-2257-wib) |
+| National Museum | Tue–Sun 08:00–20:00, closed Mon; Rp50,000 adult | OK | [CNN Indonesia](https://www.cnnindonesia.com/gaya-hidup/20260106121120-269-1314016/museum-nasional-gratiskan-tiket-masuk-untuk-9-kalangan-ini), [Metro TV](https://www.metrotvnews.com/read/bw6CgMZr-harga-tiket-masuk-museum-nasional-indonesia-terbaru-2025) |
+| Istiqlal | Free; guides say tours about every half hour with the last near 4:30 pm; no official 2026 schedule found | Check | [SilverKris](https://silverkris.singaporeair.com/guide/indonesia/cgk/do-jakarta/istiqlal-mosque/) |
+| Bogor gardens | Weekend 07:00–16:00 (one 2026 guide: 08:00); Rp25,500 weekend; online tickets at tiketkebunraya.id | OK | [Metro TV](https://www.metrotvnews.com/read/N9nCyqjp-menikmati-kuliner-dan-taman-tematik-di-kebun-raya-bogor), [IDN Times](https://www.idntimes.com/travel/destination/tempat-wisata-di-bogor-untuk-libur-lebaran-2026-00-p3rq2-n4yskz) |
+| KRL Gondangdia–Bogor | About 1h16, trains about every 20 min (aggregator); Bogor–Manggarai 62 min officially | OK | [Rome2rio](https://www.rome2rio.com/s/Kebon-Sirih/Bogor), [Bisnis](https://ekonomi.bisnis.com/read/20231101/98/1710018/kecepatan-krl-tembus-80-kmjam-bogor-manggarai-cuma-62-menit) |
+| Mangrove park | Weekdays 08:00–18:00. Foreigner ticket last reported Rp125,000 weekday (2023); still unconfirmed | Check | [Orami](https://www.orami.co.id/magazine/wisata-mangrove-pik), [Popbela](https://www.popbela.com/lifestyle/travel/taman-wisata-alam-mangrove-angke-kapuk-n3v01-00-3hqh1-9hfk9r) |
+| Pagi Sore PIK | Hours still not published; no reservations through Chope | Unverified | [Chope](https://www.chope.co/jakarta-restaurants/restaurant/pagi-sore-pik) |
+
+**Timing to watch (recommendations, not applied):** Friday, BNI City at 8:00 pm is optimistic (land 6:10, immigration and bags, Skytrain, a 30-min train interval), so expect 8:15–8:45. Saturday, the Monas park → Sabang dinner → Monas tower loop leaves about 30 min to eat; eat after the tower or near Monas. Sunday, Car Free Day closes Thamrin until 9 am, so walk to Gondangdia (about 20 min) rather than take a car. Monday, Thamrin → PIK with bags at 9 am rush hour can be 60–90 min.
+
 ## Costs per person (4 sharing each car)
 
 Grab prices are my estimates from distance; check the app on the day.
@@ -125,3 +143,4 @@ Grab prices are my estimates from distance; check the app on the day.
 - Mangrove park foreigner price
 - Whether your Malaysian bank apps support DuitNow QR in Indonesia
 - New Transjakarta fare from 1 Jan 2027
+- Monas tower reopening after cleaning (Instagram @monumen.nasional)

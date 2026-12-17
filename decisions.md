@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-18 | No motorbikes or bikes of any kind (no GrabBike, GoRide, bike or e-scooter hire); cars, trains and walking only. Guided tours are optional: visiting on our own is fine | Group preference | Owner, in Claude Code |
 | 2026-12-15 | Every member sees who is on the trip (name, initials, role) | A group trip needs a visible group; names were already visible to members through the wallet | Owner via Claude Code |
 | 2026-12-15 | Four tabs (Home, Itinerary, Ideas, Wallet); the map is a switch inside Itinerary; page actions open sheets; maintenance lives on Profile | Explore repeated the itinerary, and long inline forms and footer tools pushed what people came for down the page | Owner gave Claude Code autonomy over UX flow |
 | 2026-12-15 | No backup outside the server. The daily encrypted snapshots stay on the Droplet with their key | Owner accepts that losing the Droplet loses the private plan and wallet | Owner |

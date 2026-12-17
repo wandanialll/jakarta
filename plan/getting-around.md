@@ -5,7 +5,7 @@ Grab or Gojek cars cover most trips; the airport train and KRL skip the traffic.
 
 | App or item | Use |
 | --- | --- |
-| Grab | Malaysian account works; GrabCar and GrabBike |
+| Grab | Malaysian account works; GrabCar only (no bikes) |
 | Gojek | GoCar, GoRide (motorbike), GoCar XL, GoBluebird; sign up before flying |
 | Google Maps | Directions, transit routes, live traffic |
 | Access by KAI | Airport train tickets (optional) |
