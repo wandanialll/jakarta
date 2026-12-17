@@ -17,3 +17,4 @@
 - [ ] Plug adapters (Indonesia: Type C/F)
 - [ ] Check each person's bank app supports DuitNow QR in Indonesia
 - [ ] Mangrove park foreigner price
+- [ ] Monas tower: confirm it has reopened after cleaning (@monumen.nasional); if not, decide what replaces the 7 pm slot

@@ -4,6 +4,8 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-18 | No bikes: Friday and Sunday rides now GrabCar only (Sunday notes the Car Free Day detour and the walk); Istiqlal is a visit, no tour; bike hire removed from Bogor; decision logged; trip-planner told | claude/intelligent-faraday-04z8xy | Claude Code |
+| 2026-12-17 | Plan review against current sources (docs/research/2026-12-17-plan-review.md): Monas tower note warns of the cleaning closure since Sep 2026; check notes updated for Monas, Istiqlal, mangrove park, Bogor gardens; checks.md review section; sources and todo added. No stops moved | claude/intelligent-faraday-04z8xy | Claude Code (trip-planner) |
 | 2026-12-17 | Added .claude/agents/trip-planner.md: a Claude Code subagent for the trip plan (itinerary, fact checks, budget, todo), following AGENTS.md; it leaves edits uncommitted for review | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | Group list API deployed to the Droplet over direct SSH from the owner's computer (backup taken first, health and integrity checked). SETUP.md now says SSH works from there; the Web Console is a fallback | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-15 | Group list: Home shows who is going (name, initials, Trip owner / Editor / Member, "you"), with Manage for the owner. /api/plan gains `group` for every member, names and roles only; budgets, diet and constraints stay private. No schema change; appears for members once api.py is deployed. Guests see the four sample names. test_group.py added | claude/intelligent-faraday-04z8xy | Claude Code |

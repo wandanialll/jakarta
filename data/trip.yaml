@@ -62,12 +62,12 @@ days:
   - time: 8:30 pm
     name: Thamrin Residence
     maps: https://maps.google.com/?cid=11009683291770499837
-    transport: GrabBike or GrabCar, 3 km
+    transport: GrabCar, 3 km
     notes: Check in
   - time: 9:15 pm
     name: Nasi Goreng Kambing Kebon Sirih
     maps: https://maps.google.com/?cid=13646187905219215065
-    transport: GrabBike, 10 min
+    transport: GrabCar, 10 min
     notes: Open about 10 am–1 am; order and pay first, cash only
     check:
       status: ok
@@ -101,10 +101,10 @@ days:
     name: Istiqlal Mosque
     maps: https://maps.google.com/?cid=14626266909679815788
     transport: Short Grab
-    notes: Free guided tour from the information desk; last tour around 4:30 pm; pauses at prayer times. Cover shoulders and knees
+    notes: Visit on our own (no tour needed); pauses at prayer times. Cover shoulders and knees
     check:
       status: check
-      note: Free guided tour; last tour around 4:30 pm; pauses at prayer times
+      note: 'Visiting without a tour (18 Dec decision). Asr about 3:15 pm, Maghrib about 6:15 pm'
       source: https://silverkris.singaporeair.com/guide/indonesia/cgk/do-jakarta/istiqlal-mosque/
   - time: 5:00 pm
     name: Jakarta Cathedral
@@ -133,10 +133,10 @@ days:
     name: Monas tower
     maps: https://maps.google.com/?cid=4407571450964851912
     transport: GrabCar, 5–10 min
-    notes: Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue
+    notes: Night session 7–10 pm; Rp24,000 by JakCard only; expect a queue. Tower closed for cleaning since 9 Sep 2026, reopening not yet announced, check @monumen.nasional
     check:
-      status: fix
-      note: Moved from 5:45 pm, when the tower is closed, to the 7–10 pm session
+      status: check
+      note: 'Tower (inside) closed for cleaning since 9 Sep 2026; Dec 2026 reopening target not confirmed as of 17 Dec. Sessions 8 am–4 pm and 7–10 pm when open'
       source: https://www.gebrak.id/2026/12/harga-tiket-monas-terbaru-2026-cek-cara-beli-dan-jam-bukanya-sebelum-berangkat.html
   - time: 8:30 pm
     name: Grand Indonesia
@@ -149,7 +149,7 @@ days:
   - time: 7:00 am
     name: Thamrin Residence
     maps: https://maps.google.com/?cid=11009683291770499837
-    transport: GrabCar or GrabBike, about 10 min
+    transport: GrabCar, about 10 min; Thamrin is closed for Car Free Day until 9 am, so walk 20 min if it detours
     notes: Optional quick look at Car Free Day on Jalan Thamrin (5:30–9 am)
     check:
       status: ok
@@ -175,10 +175,10 @@ days:
   - time: 9:15 am
     name: Bogor Botanical Gardens
     maps: https://maps.google.com/?cid=8498921878229057253
-    notes: Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry; e-scooters and bikes for hire
+    notes: Opens 7 am weekends, closes 4 pm; about Rp25,500 weekend entry
     check:
       status: ok
-      note: Weekends 7 am–4 pm; Rp25,500, same for foreigners
+      note: 'Weekends 7 am–4 pm (one 2026 guide says 8 am); Rp25,500 weekend; tickets online at tiketkebunraya.id'
       source: https://www.metrotvnews.com/read/N9nCyqjp-menikmati-kuliner-dan-taman-tematik-di-kebun-raya-bogor
   - time: 12:30 pm
     name: Suryakencana food street
@@ -218,7 +218,7 @@ days:
     notes: Open 8 am–6 pm Mondays; foreigner price higher; boat extra
     check:
       status: check
-      note: Weekdays 8 am–6 pm; foreigner price unpublished (resellers about USD 23.50)
+      note: 'Weekdays 8 am–6 pm (agreed). Foreigner price last reported Rp125,000 weekday (2023), unconfirmed for 2027'
       source: https://www.popbela.com/lifestyle/travel/taman-wisata-alam-mangrove-angke-kapuk-n3v01-00-3hqh1-9hfk9r
   - time: 12:00 pm
     name: Pagi Sore PIK
