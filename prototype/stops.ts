@@ -143,3 +143,39 @@ export function compare(old: Entry[], next: Entry[]) {
       });
   return changes;
 }
+
+/**
+ * Running late: move every upcoming stop `by` minutes later, up to the next
+ * protected stop (a flight or the stay), which never moves. Throws when the
+ * shifted stops would run into it or past midnight.
+ */
+export function shift(stops: Entry[], minute: number, by: number): Entry[] {
+  const mins = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const out = stops.map((s) => ({ ...s }));
+  let moved = 0;
+  for (let i = 0; i < out.length; i++) {
+    const s = out[i];
+    if (mins(s.time) <= minute) continue;
+    if (s.fixed) {
+      const last = out[i - 1];
+      if (moved && mins(last.time) >= mins(s.time))
+        throw Error(
+          `That runs into ${s.name} at ${s.time}. Change stops one by one.`,
+        );
+      break;
+    }
+    const t = mins(s.time) + by;
+    if (t >= 24 * 60)
+      throw Error("That runs past midnight. Change stops one by one.");
+    s.time =
+      String(Math.floor(t / 60)).padStart(2, "0") +
+      ":" +
+      String(t % 60).padStart(2, "0");
+    moved++;
+  }
+  if (!moved) throw Error("Nothing left to move today.");
+  return out;
+}

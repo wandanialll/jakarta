@@ -19,6 +19,8 @@ The field trial is 8–11 January 2027 in Asia/Jakarta. Jakarta is a standalone 
 | Activity feed and optional push, installable app and update prompt | activity.tsx, prototype/public/, PR #11 | Generic push alerts for other members, recent 60 events in feed. Browser sessions own subscriptions. |
 | Today and offline reading | today.tsx, clock.ts, offline.ts, public/sw.js | During 8–11 January (Jakarta time) Home shows the next stop, when to leave and the rest of the day. Opt-in per device: stop details only, read only, deleted on sign-out or removal. Tested with the server stopped in Chrome and WebKit, not yet on a real phone. No offline edits. |
 | Google Places | place.tsx, /api/maps | One place field: typed words are the stop name, opt-in Search Google links only the place ID (adapted from Mana). Search Google finds and verifies a location in the editor ("Verified on Google", Remove). The stop's Google Maps button opens the place ID (free). No in-app Google cards. Only Search Google is billed, against 1,000 free requests a month. All UI Kit content is pastel-tokened and never stored. Failures name the cause using Google's free IDs-only check. Persist an ID and traveller-written label. A linked listing is not proof of availability, hours or booking. Manual entry stays available. |
+| Live plan in the database | backend/api.py `save_day`, `/api/public/plan`, `api.py plan`, site/index.html | Since 18 December 2026 the public page and guest preview read the member database; assistants edit days over SSH through the app's checks (AGENTS.md). Repo plan files are background and fallback. |
+| Running late, checklist, offline wallet | today.tsx, stops.ts `shift`, checklist.tsx, /api/todos (schema 8), wallet.tsx | Editors move the rest of today 15, 30 or 60 min later from Today; protected stops never move. Before the trip Home shows the shared checklist. Wallet entries made without signal wait on the phone and send with their submission IDs. Since 26 December 2026. |
 | Wallet and AI trial | wallet.tsx, ledger.ts, backend/ledger.py, main.tsx, interpret.ts, docs/ai-trial.md | Shared wallet (schema 5) is live for signed-in members since 14 December 2026; guests see a labelled sample. Multiple payers and itemised bills exist in the engine and API but not yet in the form. Ideas are shared from a two-field sheet (ideas.tsx); pasted text, trial fragments and basic JSON fill it in. No v2 plan writes. |
 
 ## Decisions to preserve
@@ -48,7 +50,7 @@ Shipped: contract agreed as proposed (decisions.md, 14 December; [docs/wallet-co
 
 - [x] Multiple payers ("Several people"), weighted splits (Shares) and itemised bills with tax, service and fees spread in proportion (Items), in the UI. No server change: ledger.py already accepted any balanced payers and shares. Not yet tried on a real phone.
 - [ ] Optional personal money-changer exchange entries that supply a rate (decision 5).
-- [ ] Offline queue for wallet writes, replayed with the existing submission IDs.
+- [x] Offline queue for wallet writes, replayed with the existing submission IDs (26 December 2026; wallet.tsx, offline.ts `walletQueue`; cleared on sign-out).
 - [ ] Physical-device test with real members: add, split, settle, void, retry; confirm a non-participant (including the owner) sees nothing and wallet events stay out of the feed and push.
 - No receipt upload until a separate content, access and deletion policy is accepted. Never initiate a transfer.
 

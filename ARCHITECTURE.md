@@ -67,3 +67,9 @@ Back up and keep a separate encrypted copy before restarting. To roll back, stop
 Adds ideas.place and nothing else: NULL for an idea in words, an empty string for a place typed by hand, otherwise Google's place ID. Existing ideas stay NULL. POST /api/ideas accepts an optional `place`; GET returns it. /api/health lists `idea-place`, and the UI shows the Place toggle only then, so release the API before the UI. A place added to the plan becomes a stop with the ID `idea-<idea id>`; the card reads its status from the days, so moving, removing or undoing the stop needs no extra bookkeeping.
 
 Back up and keep a separate encrypted copy before restarting. To roll back, stop the service, take a fresh backup, archive the schema 7 database with WAL privately, and on a working copy run `ALTER TABLE ideas DROP COLUMN place` and set user_version=6 in a transaction. Verify integrity, install it and restart the schema 6 API. Places become ordinary ideas and lose their Google link; stops already in the plan are unaffected.
+
+## Schema 8: checklist before the trip
+
+Adds `todos` (text, optional assignee, who ticked it and when, creator, removed flag) and seeds it once with the open tasks from todo.md. GET /api/todos and POST /api/todos (add) and /api/todos/{id} (done, undo, assign, remove) are for signed-in members only; anyone ticks, adds or assigns, and only the creator or an editor removes. Seeded items have no creator, so only editors remove those. Items carry names only, never profile fields. /api/health lists `todos`. No activity or push events.
+
+Back up and keep a separate encrypted copy before restarting. To roll back, stop the service, take a fresh backup, archive the schema 8 database with WAL privately, and on a working copy run `DROP TABLE todos` and set user_version=7 in a transaction. Verify integrity, install it and restart the schema 7 API. The checklist is lost; nothing else changes.

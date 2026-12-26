@@ -4,6 +4,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-26 | Shared checklist before the trip: every member ticks, adds and assigns; only whoever added an item or an editor removes it. Running late is for editors and never moves protected stops | One list the group actually sees; small, reversible changes | Owner gave Claude Code free choice of features |
 | 2026-12-18 | The live trip plan is the member database: the public page and guest preview read /api/public/plan (stops only); assistants edit days with `api.py plan` over SSH through the app's checks. Repo plan files become background and fallback | Owner wants changes without merging and redeploying; public page shows the live plan | Owner, in Claude Code |
 | 2026-12-18 | No motorbikes or bikes of any kind (no GrabBike, GoRide, bike or e-scooter hire); cars, trains and walking only. Guided tours are optional: visiting on our own is fine | Group preference | Owner, in Claude Code |
 | 2026-12-15 | Every member sees who is on the trip (name, initials, role) | A group trip needs a visible group; names were already visible to members through the wallet | Owner via Claude Code |

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { Sheet } from "./shared";
+import { walletQueue } from "./offline";
 import { api, type Member } from "./members";
 import { fx, budget } from "./trip.json";
 import {
@@ -86,7 +87,8 @@ export function useWallet(user: Member | null, open: boolean) {
     [local, keep] = useState<Entry[]>(SAMPLE),
     [error, warn] = useState(""),
     [busy, wait] = useState(false),
-    [offline, failed] = useState(false);
+    [offline, failed] = useState(false),
+    [queued, waiting] = useState(() => (user ? walletQueue.list().length : 0));
   const seq = useRef(0);
   async function load() {
     if (!shared) return;
@@ -96,6 +98,7 @@ export function useWallet(user: Member | null, open: boolean) {
       if (n !== seq.current) return;
       set(b);
       failed(false);
+      void flush();
     } catch {
       if (n === seq.current) failed(true);
     }
@@ -109,9 +112,11 @@ export function useWallet(user: Member | null, open: boolean) {
     };
     const id = setInterval(again, 12000);
     window.addEventListener("focus", again);
+    window.addEventListener("online", again);
     return () => {
       clearInterval(id);
       window.removeEventListener("focus", again);
+      window.removeEventListener("online", again);
     };
   }, [open]);
   const sample = useMemo(
@@ -142,7 +147,25 @@ export function useWallet(user: Member | null, open: boolean) {
     warn("");
     try {
       if (shared) {
-        await api("wallet", { submission: p.id, ...body });
+        try {
+          await api("wallet", { submission: p.id, ...body });
+        } catch (e) {
+          // No signal: keep it on this phone and send it later, same IDs.
+          if (!(e instanceof TypeError)) throw e;
+          if (
+            !walletQueue.save([
+              ...walletQueue.list(),
+              { id: p.id, body, at: Date.now() },
+            ])
+          )
+            throw Error(
+              "No signal, and this phone couldn’t keep it. Try again later.",
+            );
+          waiting(walletQueue.list().length);
+          pending.current = null;
+          failed(true);
+          return true;
+        }
         await load();
       } else applyLocal(body);
       pending.current = null;
@@ -153,6 +176,33 @@ export function useWallet(user: Member | null, open: boolean) {
     } finally {
       wait(false);
     }
+  }
+  // Send what was kept without signal, oldest first. A refusal (say the entry
+  // changed meanwhile) is dropped with a message; no signal stops and waits.
+  const flushing = useRef(false);
+  async function flush() {
+    if (!shared || flushing.current) return;
+    flushing.current = true;
+    let sent = false;
+    try {
+      for (const q of walletQueue.list()) {
+        try {
+          await api("wallet", { submission: q.id, ...q.body });
+        } catch (e) {
+          if (e instanceof TypeError) break;
+          warn(
+            "Couldn’t record an expense saved offline: " +
+              (e instanceof Error ? e.message : String(e)),
+          );
+        }
+        walletQueue.save(walletQueue.list().filter((x) => x.id !== q.id));
+        sent = true;
+      }
+    } finally {
+      flushing.current = false;
+      waiting(walletQueue.list().length);
+    }
+    if (sent) void load();
   }
   function applyLocal(op: Record<string, unknown>) {
     if (op.op === "void")
@@ -172,6 +222,7 @@ export function useWallet(user: Member | null, open: boolean) {
     book: shared ? book : sample,
     error,
     offline,
+    queued,
     busy,
     write,
   };
@@ -214,6 +265,12 @@ export function WalletPage({
         <p className="notice lilac">Sample wallet · resets on refresh</p>
       )}
       {w.offline && <p role="alert">Offline. Amounts may be out of date.</p>}
+      {w.queued > 0 && (
+        <p className="notice lilac" role="status">
+          {w.queued === 1 ? "1 entry" : w.queued + " entries"} saved on this
+          phone · sends when you’re back online
+        </p>
+      )}
       <Positions b={b} />
       <button className="primary wide" onClick={() => add(true)}>
         <Plus size={18} /> Add expense

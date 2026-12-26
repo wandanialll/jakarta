@@ -29,10 +29,7 @@ function set(next: Partial<State>) {
 function worker(message: "keep" | "forget"): Promise<boolean> {
   if (!("serviceWorker" in navigator)) return Promise.resolve(false);
   return new Promise((done) => {
-    const id = setTimeout(
-      () => done(false),
-      message === "keep" ? 60000 : 3000,
-    );
+    const id = setTimeout(() => done(false), message === "keep" ? 60000 : 3000);
     const port = new MessageChannel();
     port.port1.onmessage = (e) => {
       clearTimeout(id);
@@ -100,3 +97,31 @@ export function when(at: number) {
     ? time
     : part(date) + ", " + time;
 }
+
+/*
+ * Wallet writes made without signal, waiting to be sent. Each keeps its
+ * submission ID, so sending it twice still records it once. Signing out
+ * deletes them with the plan copy.
+ */
+export type Queued = { id: string; body: Record<string, unknown>; at: number };
+const QUEUE = "jakarta:wallet-queue";
+export const walletQueue = {
+  list(): Queued[] {
+    try {
+      const q = JSON.parse(localStorage.getItem(QUEUE) ?? "[]");
+      return Array.isArray(q) ? q : [];
+    } catch {
+      return [];
+    }
+  },
+  save(q: Queued[]) {
+    try {
+      if (q.length) localStorage.setItem(QUEUE, JSON.stringify(q));
+      else localStorage.removeItem(QUEUE);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  forget: () => localStorage.removeItem(QUEUE),
+};

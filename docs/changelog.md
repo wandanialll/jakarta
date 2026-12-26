@@ -4,6 +4,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-26 | Offline wallet queue (entries without signal wait on the phone, sent once with the same submission ID); Running late on Today for editors (+15/+30/+60 min, protected stops stay); shared checklist on Home before the trip (schema 8, /api/todos, seeded from todo.md). Tests: test_todos.py, shift test, test_migrate updated | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-26 | Installed iPhone app: content kept below the status bar and the strip covered with the page colour, fixing the blurry top while scrolling | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-18 | Plan in the database: GET /api/public/plan (stops only, no members, reasons or reactions); `api.py plan show/save` for server-side edits through a shared save_day with the app's checks; public page and guest preview read the live plan with the repo copy as fallback; AGENTS.md and trip-planner updated; test_plan_db.py | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-18 | No bikes: Friday and Sunday rides now GrabCar only (Sunday notes the Car Free Day detour and the walk); Istiqlal is a visit, no tour; bike hire removed from Bogor; decision logged; trip-planner told | claude/intelligent-faraday-04z8xy | Claude Code |

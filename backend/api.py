@@ -56,6 +56,26 @@ def db():
         c.close()
 
 
+# The shared checklist starts with the open tasks from todo.md (Dec 2026).
+FIRST_TODOS = [
+    "Everyone: All Indonesia arrival card (allindonesia.imigrasi.go.id), within 3 days before landing",
+    "Passports valid 6+ months from 8 January",
+    "Airline and terminal for Friday arrival and Monday 7:25 pm flight",
+    "Airbnb: self check-in around 9 pm Friday; Monday checkout time",
+    "Church: confirm JCC Saturday service time on WhatsApp",
+    "Friend: OK with shopping on the Sabbath? Vegetarian?",
+    "E-money card for the Bogor train",
+    "By The Sea bag drop: check with @bytheseapik on Instagram",
+    "National Museum and mangrove park foreigner prices",
+    "eSIM bought; Grab and Gojek set up",
+    "Rupiah cash for Friday night (Kebon Sirih is cash only)",
+    "Travel insurance with flight-disruption cover",
+    "Plug adapters (Indonesia: Type C/F)",
+    "Check each bank app supports DuitNow QR in Indonesia",
+    "Monas tower: confirm it has reopened after cleaning (@monumen.nasional)",
+]
+
+
 def migrate():
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     with closing(sqlite3.connect(ROOT / "members.sqlite")) as c, c:
@@ -131,7 +151,16 @@ ALTER TABLE ideas ADD COLUMN place TEXT;
 PRAGMA user_version=7;
 COMMIT;
 """)
-        elif v != 7:
+        if v in (0, 1, 2, 3, 4, 5, 6, 7):
+            c.executescript("""
+BEGIN IMMEDIATE;
+CREATE TABLE todos(id INTEGER PRIMARY KEY,text TEXT NOT NULL,who TEXT REFERENCES members,done_by TEXT REFERENCES members,done_at INTEGER,creator TEXT REFERENCES members,stamp INTEGER NOT NULL,removed INTEGER NOT NULL DEFAULT 0);
+""")
+            for t in FIRST_TODOS:
+                c.execute("insert into todos(text,stamp) values(?,?)", (t, now()))
+            c.execute("pragma user_version=8")
+            c.execute("commit")
+        elif v != 8:
             raise RuntimeError("Unsupported database schema")
 
 
@@ -267,7 +296,7 @@ def health():
         return {
             "schema": c.execute("pragma user_version").fetchone()[0],
             # Lets a newer static UI offer actions only once this API has them.
-            "features": ["idea-delete", "wallet", "member-remove", "idea-place"],
+            "features": ["idea-delete", "wallet", "member-remove", "idea-place", "todos"],
         }
 
 
@@ -1148,6 +1177,87 @@ def save_day(c, u, day, version, old, rows, reason, confirm):
         if stop["id"] not in b or rows[b[stop["id"]]] != stop:
             c.execute("delete from reactions where day=? and stop=?", (day, stop["id"]))
     record(c, u["id"], "Updated day " + str(day + 1), reason, day)
+
+
+class Todo(Input):
+    text: str = Field(min_length=1, max_length=200)
+
+
+class TodoOp(Input):
+    op: Literal["done", "undo", "assign", "remove"]
+    who: str | None = Field(default=None, max_length=64)
+
+
+def todo_list(c):
+    names = {
+        r["id"]: json.loads(r["profile"])["name"]
+        for r in c.execute("select id,profile from members")
+    }
+    return [
+        dict(
+            id=r["id"],
+            text=r["text"],
+            who=r["who"],
+            whoName=names.get(r["who"]),
+            done=bool(r["done_at"]),
+            doneBy=names.get(r["done_by"]),
+            creator=r["creator"],
+        )
+        for r in c.execute("select * from todos where removed=0 order by id")
+    ]
+
+
+@app.get("/api/todos")
+def todos(request: Request):
+    """The group's checklist before the trip. Every member reads and ticks it."""
+    with db() as c:
+        member(c, request)
+        return todo_list(c)
+
+
+@app.post("/api/todos")
+def todo_add(p: Todo, request: Request):
+    with db() as c:
+        u = member(c, request)
+        require(
+            c.execute("select count(*) from todos where removed=0").fetchone()[0] < 100,
+            422,
+            "The checklist is full.",
+        )
+        c.execute(
+            "insert into todos(text,creator,stamp) values(?,?,?)", (p.text, u["id"], now())
+        )
+        return todo_list(c)
+
+
+@app.post("/api/todos/{i}")
+def todo_change(i: int, p: TodoOp, request: Request):
+    with db() as c:
+        u = member(c, request)
+        t = c.execute("select * from todos where id=? and removed=0", (i,)).fetchone()
+        require(t, 404, "That item is gone.")
+        if p.op == "done":
+            c.execute("update todos set done_by=?,done_at=? where id=?", (u["id"], now(), i))
+        elif p.op == "undo":
+            c.execute("update todos set done_by=NULL,done_at=NULL where id=?", (i,))
+        elif p.op == "assign":
+            if p.who:
+                require(
+                    c.execute(
+                        "select 1 from members where id=? and removed=0", (p.who,)
+                    ).fetchone(),
+                    422,
+                    "Choose someone on this trip.",
+                )
+            c.execute("update todos set who=? where id=?", (p.who, i))
+        else:
+            require(
+                t["creator"] == u["id"] or can_edit(c, u),
+                403,
+                "Only whoever added it or an editor can remove it.",
+            )
+            c.execute("update todos set removed=1 where id=?", (i,))
+        return todo_list(c)
 
 
 @app.get("/api/public/plan")

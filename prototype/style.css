@@ -1275,3 +1275,36 @@ body::before {
   background: var(--paper);
   z-index: 1200;
 }
+
+.upNext .late {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.upNext .late small {
+  margin-right: auto;
+}
+
+/* Checklist before the trip */
+.checklist .todo {
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.checklist .todo small {
+  display: block;
+  color: var(--quiet);
+}
+.checklist .todo select {
+  width: auto;
+  max-width: 120px;
+  height: 36px;
+}
+.checklist form {
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.checklist form input {
+  flex: 1;
+}
