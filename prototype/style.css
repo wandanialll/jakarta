@@ -1260,3 +1260,18 @@ footer {
   display: inline;
   font-weight: 400;
 }
+
+/* Installed iPhone app: the page runs under the status bar (viewport-fit=cover).
+ Keep content below it and cover that strip with the page colour, so iOS
+ has nothing to show through its frosted edge while scrolling. */
+body {
+  padding-top: env(safe-area-inset-top);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--paper);
+  z-index: 1200;
+}
