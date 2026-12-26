@@ -102,3 +102,23 @@ test("crossing a protected stop needs the owner", () => {
   };
   assert.ok(!compare(day, apply(day, later)).some((x) => x.locked));
 });
+
+test("shift moves upcoming stops and stops at a protected one", async () => {
+  const { shift } = await import("./stops.ts");
+  const d = [
+    stop("a", "08:00", { fixed: true }),
+    stop("b", "09:00"),
+    stop("c", "12:00"),
+    stop("d", "16:30", { fixed: true }),
+    stop("e", "18:00"),
+  ];
+  const out = shift(d, 8 * 60 + 30, 30);
+  assert.deepEqual(
+    out.map((s) => s.time),
+    ["08:00", "09:30", "12:30", "16:30", "18:00"],
+  );
+  assert.equal(d[1].time, "09:00");
+  assert.throws(() => shift(d, 8 * 60 + 30, 5 * 60), /runs into D/);
+  assert.throws(() => shift(d, 23 * 60, 30), /Nothing left/);
+  assert.throws(() => shift([stop("x", "23:50")], 0, 30), /midnight/);
+});

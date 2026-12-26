@@ -34,6 +34,7 @@ export function Today<S extends Stop>({
   maps,
   open,
   tomorrow,
+  late,
 }: {
   stops: S[];
   minute: number;
@@ -44,6 +45,8 @@ export function Today<S extends Stop>({
   maps: (stop: S) => string;
   open: (stop: S) => void;
   tomorrow?: S;
+  /** Editors: move the rest of today later for everyone. */
+  late?: (by: number) => void;
 }) {
   const { now, next } = position(stops, minute);
   const stop = stops[next];
@@ -84,6 +87,16 @@ export function Today<S extends Stop>({
               Google Maps <ExternalLink size={16} />
             </a>
           </div>
+          {late && (
+            <div className="late">
+              <small>Running late?</small>
+              {[15, 30, 60].map((by) => (
+                <button key={by} onClick={() => late(by)}>
+                  +{span(by)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <p>Nothing else planned today.</p>

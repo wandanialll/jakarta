@@ -12,7 +12,7 @@ import {
   type Op,
   type Target,
 } from "./shared";
-import { Clash, inverse } from "./stops";
+import { Clash, inverse, shift } from "./stops";
 import {
   Access,
   PhoneAccess,
@@ -25,8 +25,9 @@ import {
 import { IdeaCard, IdeaSamples, IdeaSheet } from "./ideas";
 import { useWallet, WalletPage, WalletSamples } from "./wallet";
 import { Group, SAMPLE_GROUP } from "./group";
-import { hhmm, tripDay, wib } from "./clock";
-import { offline, when, type Copy } from "./offline";
+import { Checklist } from "./checklist";
+import { hhmm, span, tripDay, wib } from "./clock";
+import { offline, walletQueue, when, type Copy } from "./offline";
 import { OfflineSwitch, Today, TodaySamples, useNow } from "./today";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -334,6 +335,32 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
       null,
     );
   const owner = user?.role === "owner";
+  // Running late: the rest of today moves later, protected stops stay put.
+  async function runLate(day: number, by: number) {
+    const current = shared.data?.days[day];
+    if (!current) return;
+    try {
+      const stops = shift(current.stops, wib(Date.now()).minute, by);
+      const n = stops.filter((s, i) => s.time !== current.stops[i].time).length;
+      if (
+        !confirm(
+          `Move the next ${n} stop${n > 1 ? "s" : ""} ${span(by)} later for everyone?`,
+        )
+      )
+        return;
+      await api("plan", {
+        day,
+        version: current.version,
+        stops,
+        reason: "Running " + span(by) + " late",
+      });
+      await shared.sync();
+      tell({ text: "Rest of today moved " + span(by) + " later" });
+    } catch (e) {
+      tell({ text: e instanceof Error ? e.message : String(e) });
+      void shared.sync();
+    }
+  }
   // Who is going. Members get it with the plan once the API sends it.
   const group = user ? shared.data?.group : SAMPLE_GROUP;
   useEffect(() => {
@@ -535,6 +562,11 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                   select(s);
                 }}
                 tomorrow={plans[today + 1]?.[0]}
+                late={
+                  shared.data?.edit
+                    ? (by) => void runLate(today, by)
+                    : undefined
+                }
               />
             ) : (
               <section className="hero">
@@ -593,6 +625,13 @@ function App({ user, saved }: { user: Member | null; saved?: Copy }) {
                     <Group
                       group={group}
                       manage={owner ? () => go("Profile") : undefined}
+                    />
+                  )}
+                  {today < 0 && (
+                    <Checklist
+                      signedIn={!!user}
+                      group={group}
+                      editor={!!shared.data?.edit}
                     />
                   )}
                   <article>
@@ -1105,6 +1144,7 @@ async function start() {
   let saved = offline.copy();
   try {
     const user = await (saved ? Promise.race([live, wait(4000)]) : live);
+    if (!user) walletQueue.forget();
     if (!user && saved) await offline.clear();
     root.render(<App key="live" user={user} />);
     return;
@@ -1121,6 +1161,7 @@ async function start() {
       clearInterval(id);
       window.removeEventListener("online", again);
       document.removeEventListener("visibilitychange", again);
+      if (!user) walletQueue.forget();
       if (!user) await offline.clear();
       root.render(<App key="live" user={user} />);
       trying = true;
