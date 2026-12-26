@@ -90,6 +90,7 @@ Newest first. Add a row whenever a choice is settled.
 
 | Date | Decision | Why | Source |
 | --- | --- | --- | --- |
+| 2026-12-26 | Shared checklist before the trip: every member ticks, adds and assigns; only whoever added an item or an editor removes it. Running late is for editors and never moves protected stops | One list the group actually sees; small, reversible changes | Owner gave Claude Code free choice of features |
 | 2026-12-18 | The live trip plan is the member database: the public page and guest preview read /api/public/plan (stops only); assistants edit days with `api.py plan` over SSH through the app's checks. Repo plan files become background and fallback | Owner wants changes without merging and redeploying; public page shows the live plan | Owner, in Claude Code |
 | 2026-12-18 | No motorbikes or bikes of any kind (no GrabBike, GoRide, bike or e-scooter hire); cars, trains and walking only. Guided tours are optional: visiting on our own is fine | Group preference | Owner, in Claude Code |
 | 2026-12-15 | Every member sees who is on the trip (name, initials, role) | A group trip needs a visible group; names were already visible to members through the wallet | Owner via Claude Code |
@@ -558,6 +559,7 @@ Newest first. Every change to the repo, with the pull request it came in and any
 
 | Date | Change | PR | By |
 | --- | --- | --- | --- |
+| 2026-12-26 | Offline wallet queue (entries without signal wait on the phone, sent once with the same submission ID); Running late on Today for editors (+15/+30/+60 min, protected stops stay); shared checklist on Home before the trip (schema 8, /api/todos, seeded from todo.md). Tests: test_todos.py, shift test, test_migrate updated | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-26 | Installed iPhone app: content kept below the status bar and the strip covered with the page colour, fixing the blurry top while scrolling | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-18 | Plan in the database: GET /api/public/plan (stops only, no members, reasons or reactions); `api.py plan show/save` for server-side edits through a shared save_day with the app's checks; public page and guest preview read the live plan with the repo copy as fallback; AGENTS.md and trip-planner updated; test_plan_db.py | claude/intelligent-faraday-04z8xy | Claude Code |
 | 2026-12-18 | No bikes: Friday and Sunday rides now GrabCar only (Sunday notes the Car Free Day detour and the walk); Istiqlal is a visit, no tour; bike hire removed from Bogor; decision logged; trip-planner told | claude/intelligent-faraday-04z8xy | Claude Code |
@@ -865,25 +867,6 @@ Proposed, then applied the same day at the owner's request: Saturday reorder (Mo
 
 ---
 
-<!-- file: notes/2026-12-15-claude-ux-pass.md -->
-
-# UX pass
-- Assistant: Claude Code (Opus 5.5)  ·  Date: 2026-12-15
-## Discussed
-- Owner asked for a full review of the design system and flows, with freedom to move pages. Findings in docs/ux-review-2026-12-15.md.
-## Changed (files)
-- prototype/main.tsx: Explore folded into Itinerary (Map/List), four tabs; Profile order; guest avatar icon; theme remembered; What if? 24-hour; Components link only on Profile.
-- prototype/wallet.tsx: Add expense in a sheet; page order balance, add, settle up, recent, spending.
-- prototype/members.tsx: signed-out Profile leads with Sign in; phone sign-in secondary.
-- prototype/activity.tsx: Check for updates only on Profile.
-- prototype/style.css, DESIGN_SYSTEM.md, decisions.md, docs/changelog.md, backend/smoke.py.
-- Checked as a guest at 375 px and 1280 px. Not signed in, not on a real phone; smoke test updated but not run.
-## Open questions
-- Rename Ideas and suggestions as one "Suggestions" with a pending count on Itinerary?
-- Browser Back between tabs.
-
----
-
 <!-- file: notes/2026-12-15-claude-wallet-splits.md -->
 
 # Wallet splits in the app
@@ -914,3 +897,17 @@ The owner wanted plan changes to land without merging and redeploying. The membe
 - `api.py plan show` and `api.py plan save DAY VERSION REASON [--confirm]` let an assistant edit over SSH. They go through `save_day`, which the app's `POST /api/plan` now also uses, so both paths share the checks: version, time order, protected stops and duplicate ids. A save is recorded as the owner, with "(via Claude)" added to the reason.
 - Tests: `backend/test_plan_db.py`; all 34 backend tests and 23 frontend tests pass. A local run showed an edit saved through the command appearing on both the public page and the guest preview.
 - Not yet tested: signed in, or on a phone.
+
+---
+
+<!-- file: notes/2026-12-26-claude-checklist-late-offline.md -->
+
+# Checklist, running late and offline wallet (Claude Code, 26 Dec 2026)
+
+The owner asked for new features and left the choice to Claude. These three were picked for the two weeks before the trip. "Leave by" was already on Today, so it was skipped.
+
+- **Offline wallet.** A wallet write that fails for lack of signal is kept in `localStorage` (`jakarta:wallet-queue`) with its submission ID. It is sent when the wallet loads again, on `online` and on the 12-second poll. The server ignores a repeat of the same submission, so sending twice records once. A refusal (for example, the entry changed meanwhile) drops the item and shows a message. Signing out clears the queue.
+- **Running late.** `shift()` in stops.ts moves every upcoming stop, up to the next protected one, and refuses if that would overlap it or run past midnight. Today shows the buttons to editors only; the change saves as a normal revision ("Running 30 min late").
+- **Checklist.** Schema 8 adds `todos`, seeded once from todo.md. The API is in api.py and the UI is checklist.tsx, shown on Home before the trip. Guests see a sample.
+
+Checked locally with a test member: the checklist API (tick, assign, add, removal refused for a non-creator, 401 without a session); an offline entry queued and then sent once; Running late moving the museum and later stops 30 minutes on a faked 9 January clock. Tests: 24 app tests and 35 server tests pass. Not yet checked on a real phone.
